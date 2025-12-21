@@ -1,0 +1,31 @@
+.canvas-wrapper {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: -1;
+    background-color: var(--bg-color);
+}
+
+.spline-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.5);
+    /* 50% permeable black layer */
+    pointer-events: none;
+    z-index: 1;
+    /* On top of the canvas */
+}
+
+canvas {
+    width: 100% !important;
+    height: 100% !important;
+    image-rendering: -webkit-optimize-contrast;
+    /* Try to sharpen */
+
+    /* transform: scale(1.5); Removed to fix blurriness, CSS scaling causes pixelation */
+}

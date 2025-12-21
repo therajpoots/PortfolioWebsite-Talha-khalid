@@ -1,0 +1,58 @@
+.experience-wrapper {
+    display: flex;
+    flex-direction: column;
+    gap: 5rem;
+}
+
+.timeline-container {
+    display: flex;
+    flex-direction: column;
+}
+
+.timeline-title {
+    color: #fff;
+    font-size: 24px;
+    font-weight: 700;
+    margin: 0;
+}
+
+.timeline-subtitle {
+    color: var(--text-secondary);
+    font-size: 16px;
+    font-weight: 600;
+    margin: 0 !important;
+}
+
+.timeline-description {
+    color: #ddd !important;
+    font-size: 14px !important;
+    font-weight: 400 !important;
+    line-height: 1.6;
+    margin-top: 1.25rem !important;
+}
+
+.timeline-status {
+    display: inline-block;
+    margin-top: 0.75rem;
+    padding: 0.25rem 0.75rem;
+    background: rgba(100, 255, 218, 0.2);
+    color: var(--accent-color);
+    font-size: 0.75rem;
+    border-radius: 9999px;
+}
+
+.timeline-tags {
+    margin-top: 1rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
+.timeline-tag {
+    padding: 0.25rem 0.5rem;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 0.25rem;
+    font-size: 0.75rem;
+    color: #ddd;
+}

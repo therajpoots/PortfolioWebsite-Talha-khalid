@@ -1,0 +1,110 @@
+.publications-container {
+    display: flex;
+    flex-direction: column;
+}
+
+.pubs-intro {
+    width: 100%;
+    display: flex;
+    margin-top: 1rem;
+}
+
+.pubs-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1.5rem;
+    margin-top: 5rem;
+}
+
+@media (min-width: 768px) {
+    .pubs-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+.pub-card {
+    background: linear-gradient(135deg, rgba(255, 255, 255, 0.05) 0%, rgba(255, 255, 255, 0) 100%);
+    border: 1px solid var(--border-color);
+    padding: 1.5rem;
+    border-radius: 1rem;
+    transition: border-color 0.3s ease;
+}
+
+.pub-card:hover {
+    border-color: rgba(100, 255, 218, 0.3);
+}
+
+.pub-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 1rem;
+}
+
+.pub-journal-info {
+    display: flex;
+    gap: 0.5rem;
+    color: var(--accent-color);
+    align-items: center;
+}
+
+.pub-journal-name {
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+}
+
+.pub-impact {
+    font-size: 0.75rem;
+    color: var(--text-secondary);
+    background: rgba(255, 255, 255, 0.05);
+    padding: 0.25rem 0.5rem;
+    border-radius: 0.25rem;
+    white-space: nowrap;
+}
+
+.pub-title {
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: #fff;
+    margin-bottom: 0.75rem;
+    transition: color 0.3s ease;
+}
+
+.pub-card:hover .pub-title {
+    color: #bbf7e6;
+}
+
+.pub-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+    font-size: 0.875rem;
+    color: var(--text-secondary);
+    margin-bottom: 1.5rem;
+}
+
+.pub-role {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+}
+
+.icon-yellow {
+    color: #fbbf24;
+}
+
+.pub-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.875rem;
+    color: var(--accent-color);
+    font-weight: 500;
+    transition: color 0.3s ease;
+}
+
+.pub-link:hover {
+    color: #4cdbb9;
+}
