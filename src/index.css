@@ -1,66 +1,37 @@
+/* Root CSS — minimal resets, Global.css handles most theming */
 :root {
-  --bg-color: #050510;
-  --text-primary: #ffffff;
-  --text-secondary: #a0a0a0;
-  --accent-color: #64ffda;
+    --bg-color: #050510;
+    --text-primary: #ffffff;
+    --text-secondary: #a0a0a0;
+    --accent-color: #64ffda;
+}
+
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+}
+
+html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    overflow-x: hidden;
 }
 
 body {
-  margin: 0;
-  padding: 0;
-  font-family: 'Inter', sans-serif;
-  background-color: var(--bg-color);
-  color: var(--text-primary);
-  overflow-x: hidden;
+    font-family: 'Inter', sans-serif;
+    background-color: var(--bg-color);
+    color: var(--text-primary);
+    /* overflow-y must be auto to allow scrolling */
+    overflow-y: auto;
 }
 
+/* App container must NOT have a fixed height — it needs to grow with content */
 .app-container {
-  position: relative;
-  width: 100vw;
-  height: 100vh;
-}
-
-.canvas-container {
-  position: absolute !important;
-  top: 0;
-  left: 0;
-  width: 100% !important;
-  height: 100% !important;
-  z-index: 0;
-}
-
-.overlay-content {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  z-index: 1;
-  pointer-events: none; /* Let clicks pass through to canvas if needed, or manage selectively */
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  text-align: center;
-}
-
-.hero-section {
-  pointer-events: auto;
-  background: rgba(255, 255, 255, 0.05);
-  backdrop-filter: blur(10px);
-  padding: 2rem 4rem;
-  border-radius: 20px;
-  border: 1px solid rgba(255, 255, 255, 0.1);
-}
-
-h1 {
-  font-size: 3rem;
-  margin-bottom: 0.5rem;
-  background: linear-gradient(90deg, #ffffff, #64ffda);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-}
-
-p {
-  color: var(--text-secondary);
-  font-size: 1.2rem;
+    position: relative;
+    width: 100%;
+    /* No height:100vh — that clips the entire page */
+    min-height: 100vh;
+    overflow-x: hidden;
 }

@@ -1,6 +1,6 @@
 import React from 'react';
 import { motion } from 'framer-motion';
-import { Github } from 'lucide-react';
+import { Github, ExternalLink } from 'lucide-react';
 import SectionWrapper from './SectionWrapper';
 import { PROJECTS } from '../constants';
 import '../styles/Projects.css';
@@ -8,10 +8,11 @@ import '../styles/Projects.css';
 const ProjectCard = ({ index, project }) => {
     return (
         <motion.div
-            initial={{ opacity: 0, scale: 0.9 }}
-            whileInView={{ opacity: 1, scale: 1 }}
+            initial={{ opacity: 0, y: 30 }}
+            whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
-            transition={{ duration: 0.5, delay: index * 0.1 }}
+            transition={{ duration: 0.5, delay: index * 0.05 }}
+            whileHover={{ y: -5 }}
             className="project-card"
         >
             <div className="project-image-container group">
@@ -27,20 +28,31 @@ const ProjectCard = ({ index, project }) => {
                             target="_blank"
                             rel="noopener noreferrer"
                             className="project-link-btn"
-                            title="View Code/Project"
+                            title="View Repository"
                         >
-                            <Github size={24} />
+                            <Github size={20} />
                         </a>
                     )}
                 </div>
             </div>
 
             <div className="project-content">
+                <div className="project-meta">
+                    <span className="project-date">{project.date}</span>
+                </div>
                 <h3 className="project-title">{project.title}</h3>
-                <p className="project-date">{project.date}</p>
                 <p className="project-description">
                     {project.description}
                 </p>
+                {project.tags && (
+                    <div className="project-tags">
+                        {project.tags.map((tag, idx) => (
+                            <span key={idx} className="project-tag-chip">
+                                {tag}
+                            </span>
+                        ))}
+                    </div>
+                )}
             </div>
         </motion.div>
     );
@@ -55,11 +67,9 @@ const Projects = () => {
             </motion.div>
 
             <div className="projects-intro">
-                <motion.p
-                    className="intro-text"
-                >
-                    Following projects showcases my skills and experience through real-world examples of my work. Each project is briefly described with links to code repositories and live demos in it.
-                </motion.p>
+                <p className="intro-text">
+                    Following projects showcase my engineering design skills, research implementations, and software development experience. Each project bridges hardware telemetry and advanced data models.
+                </p>
             </div>
 
             <div className="projects-grid">

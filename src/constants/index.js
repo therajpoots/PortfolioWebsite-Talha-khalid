@@ -13,8 +13,8 @@ import {
 
 export const PERSONAL_INFO = {
     name: "Rana Talha Khalid",
-    role: "Biomedical Engineer",
-    description: "Aspiring Biomedical Researcher specializing in Smart Biomaterials, AI-driven Biosensors, Wearable Technologies, End to End AI based applications based on biosignals like ECG, EEG, PCG, Medical image analysis using Advanced AI algorithms and personalized healthcare solutions.",
+    role: "Biomedical Engineer • AI-Integrated Diagnostics",
+    description: "Biomedical Engineer specializing in Smart Biomaterials, Wearable Biosensors, and AI-driven Diagnostics. Experienced in clinical device engineering, custom biosignal simulators, and deep-learning models for healthcare applications.",
     email: "talha.k.rajpoot@gmail.com",
     location: "Lahore, Pakistan",
     social: {
@@ -30,22 +30,23 @@ export const GOOGLE_ANALYTICS_ID = import.meta.env.VITE_GOOGLE_ANALYTICS_ID;
 
 export const NAV_LINKS = [
     { id: "about", title: "About" },
+    { id: "highlights", title: "Highlights" },
     { id: "education", title: "Education" },
-    { id: "publications", title: "Publications" },
     { id: "skills", title: "Skills" },
     { id: "experience", title: "Experience" },
     { id: "projects", title: "Projects" },
+    { id: "publications", title: "Publications" },
     { id: "courses", title: "Courses" },
     { id: "achievements", title: "Achievements" },
     { id: "contact", title: "Contact" },
 ];
 
 export const ABOUT = {
-    text: "Rana Talha Khalid is a passionate Biomedical Engineering graduate from Riphah International University, Lahore, Pakistan, dedicated to advancing Smart Biomaterials, AI-driven Biosensors, and Wearable Technologies for early disease detection and personalized healthcare management. Proficient in COMSOL Multiphysics (material and biosensor simulation), MATLAB, LabVIEW, and SolidWorks for modeling and design. Experienced in circuit simulation using Proteus, Multisim, and EasyEDA, and in microcontroller programming with Arduino, Raspberry Pi, and PIC. Skilled in AI model development using TensorFlow, PyTorch, and Python, focusing on biosignal processing, deep learning (CNN, LSTM, Transformers), and device optimization. Adept at Flutter and Dart for mobile health app development.",
+    text: "Rana Talha Khalid is a dedicated Biomedical Engineering graduate from Riphah International University, Lahore. He specializes in Smart Biomaterials, AI-driven Biosensors, and Wearable Technologies for clinical diagnostics and personalized health monitoring. With hands-on experience in COMSOL Multiphysics simulation, MATLAB, LabVIEW, and microcontroller prototyping, he bridges the gap between hardware instrumentation and advanced machine learning models (CNNs, LSTMs, Transformers). His work has been published in high-impact journals like Nano Energy and the Chemical Engineering Journal.",
     stats: [
-        { value: "5+", label: "Projects" },
-        { value: "6", label: "Publications" }, // Removed asterisk, treat as verified
-        { value: "1+", label: "Lab Experience" }
+        { value: "8+", label: "Projects" },
+        { value: "6", label: "Publications" },
+        { value: "1+", label: "Years Lab Experience" }
     ]
 };
 
@@ -56,7 +57,11 @@ export const EDUCATION = [
         date: "Oct 2021 – Jun 2025",
         status: "Completed",
         description: "Specialized in biomedical systems, materials processing, and engineering simulation. Developed strong analytical, programming, and research skills with a focus on innovation and technology integration in healthcare.",
-        details: ["CGPA: 3.77 / 4.00", "IELTS: 7 Bands Overall"]
+        details: [
+            "CGPA: 3.80 / 4.00",
+            "Mukhawat Scholarship (50% tuition waiver)",
+            "Tameer Scholarship (Top 1st–2nd in class)"
+        ]
     }
 ];
 
@@ -148,10 +153,10 @@ export const SKILLS = [
 export const EXPERIENCE = [
     {
         role: "Lab Engineer",
-        company: "Riphah International University Lahore, Pakistan",
+        company: "Riphah International University, Lahore, Pakistan",
         date: "Oct 2025 – Present",
         status: "Current",
-        description: "Conduct lab sessions and experiments, guiding students through hands-on activities to reinforce engineering concepts and ensure safe, effective use of laboratory equipment. Perform administrative tasks, and supervise student projects."
+        description: "Design and deliver BME lab sessions; mentor capstone projects in instrumentation, circuit design, and digital signal processing. Establish laboratory SOPs and safety protocols; supervise student research activities and provide structured academic evaluations."
     },
     {
         role: "Undergrad Research Assistant",
@@ -160,57 +165,81 @@ export const EXPERIENCE = [
         description: "Worked on Modeling and Simulation of Hydrogel-based Heart Rate sensors using COMSOL Multiphysics. Developed a hybrid AI model (Transformer + CNN) using TensorFlow for ECG classification, achieving 92% accuracy."
     },
     {
-        role: "Biomedical Trainee",
+        role: "Biomedical Engineering Trainee",
         company: "ENDOKARE, Pakistan",
-        date: "August 2024 – September 2024",
-        description: "Worked on endoscopic systems focusing on CCD and CMOS sensors for real-time imaging. Assisted in preparing technical documentation and client-facing presentations."
+        date: "Aug – Sep 2024",
+        description: "Characterised CCD/CMOS sensors in endoscopic imaging systems; prepared regulatory and client-facing technical documentation."
     },
     {
-        role: "Biomedical Trainee",
-        company: "Doctors Hospital and Medical Centre, Lahore",
-        date: "August 2023 – September 2023",
-        description: "Analyzed operational principles of cardiac monitors, ventilators, and MRI systems. Assisted in regulatory compliance and audit during the Punjab Healthcare Commission visit."
+        role: "Biomedical Engineering Trainee",
+        company: "Doctors Hospital & Medical Centre, Lahore, Pakistan",
+        date: "Aug – Sep 2023",
+        description: "Analysed cardiac monitors, ventilators, and 1.5 T MRI systems; assisted Punjab Healthcare Commission compliance audit team."
     }
 ];
 
 export const PROJECTS = [
     {
-        title: "UPEC: A Multi-Modal AI-Powered Device",
+        title: "Biosignal Simulator",
+        date: "2025",
+        description: "Open-source Python library for generating realistic synthetic biosignals (ECG, EEG, EMG, PPG). Supports configurable noise models, artefact injection, and multi-channel export for algorithm development and benchmarking.",
+        image: "/biosim.jpg",
+        link: "https://github.com/therajpoots/Biosim",
+        featured: true,
+        tags: ["Python", "Biosignal Processing", "Algorithm Design", "Open Source"]
+    },
+    {
+        title: "UPEC: Multi-Modal Portable Cardiac Diagnostics Device",
         date: "2024 – 2025",
-        description: "Multi-Modal AI-Powered Device for Portable ECG, PCG, and PPG Cardiac Diagnostics. Developed a compact handheld device classifying diseases using a Hybrid LSTM-CNN network (AUC >97%).",
+        description: "Handheld system capturing ECG, PCG, and PPG signals simultaneously. A hybrid LSTM-CNN classifier (AUC > 97%) delivers real-time cardiopulmonary disease detection and arrhythmia alerts.",
         image: "/ucpe.jpg",
-        link: "https://github.com/therajpoots/UPEC-A-Multi-Modal-AI-Powered-Device-for-Portable-ECG-PCG-and-PPG-Cardiac-Diagnostics"
+        link: "https://github.com/therajpoots/UPEC-A-Multi-Modal-AI-Powered-Device-for-Portable-ECG-PCG-and-PPG-Cardiac-Diagnostics",
+        tags: ["Hardware", "LSTM-CNN", "ECG/PPG/PCG", "Clinical AI"]
+    },
+    {
+        title: "MedArgue: Adversarial Clinical Decision-Support System",
+        date: "2025",
+        description: "15-node adversarial multi-agent debate pipeline (DeepSeek-V3/R1) for differential diagnosis. Includes an Android Kotlin companion app, a 5-category MCP tool server, and local-first PHI boundary.",
+        image: "/medargue.png",
+        link: "https://github.com/therajpoots",
+        tags: ["Multi-Agent AI", "DeepSeek", "Kotlin", "MCP Server"]
+    },
+    {
+        title: "ECG Cardiac Age Estimation",
+        date: "2025",
+        description: "ResNet-based deep-learning framework estimating biological cardiac age from 12-lead ECG. Features an Integrated Gradients and Grad-CAM visualization pipeline for demographic explainability.",
+        image: "/cardiac-age.png",
+        link: "https://github.com/therajpoots",
+        tags: ["Deep Learning", "ResNet", "Explainable AI", "Grad-CAM"]
     },
     {
         title: "EEG-Driven Motor Imagery Classification",
         date: "2025",
         description: "Gamified Stroke Rehabilitation system using CNN-Transformer–based EEG classification (88% accuracy). Powers a neurorehabilitation platform with real-time biofeedback.",
         image: "/eeg.jpg",
-        link: "https://github.com/therajpoots/EEG-Driven-Motor-Imagery-Classification-for-Gamified-Stroke-Rehabilitation"
+        link: "https://github.com/therajpoots/EEG-Driven-Motor-Imagery-Classification-for-Gamified-Stroke-Rehabilitation",
+        tags: ["EEG", "Transformers", "Neurorehab", "Python"]
     },
     {
         title: "PVA Hydrogel-Based Heart Rate Model",
         date: "2024",
         description: "Modeled and simulated hydrogel-based heart rate sensor using COMSOL Multiphysics to explore bio-mechanical response and performance characteristics.",
-        image: "/pva.jpg"
+        image: "/pva.jpg",
+        tags: ["COMSOL", "Biosensors", "Hydrogels", "Biophysics"]
     },
     {
         title: "CardioRespiAnalyzer",
         date: "2023",
         description: "Designed a MATLAB app for cardiovascular and respiratory sound analysis using advanced filtering, spectral analysis, and real-time visualization tools.",
-        image: "/cb.jpg"
+        image: "/cb.jpg",
+        tags: ["MATLAB", "Signal Processing", "App Dev"]
     },
     {
         title: "Gesture-Controlled Robotic Arm",
         date: "2023",
         description: "Built a robotic arm using MPU6050 sensor and Arduino to control motion based on hand gestures, enhancing intuitive robotics design.",
-        image: "/robot.jpg"
-    },
-    {
-        title: "Hepatic Cancer Therapy Model",
-        date: "2024",
-        description: "Modeled and simulated multimodal hepatic cancer therapy in COMSOL, integrating thermal and drug transport models for treatment optimization.",
-        image: "/cancer.jpg"
+        image: "/robot.jpg",
+        tags: ["Arduino", "Hardware", "PID Control", "Sensors"]
     }
 ];
 

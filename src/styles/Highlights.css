@@ -1,0 +1,648 @@
+/* ============================================================
+   Highlights Section — Mobile-First, fully responsive
+   Desktop: position:fixed panel driven by spacer scroll
+   ============================================================ */
+
+/* ─── SHARED ─────────────────────────────────────────────── */
+.highlights-header {
+    padding: 0;
+    z-index: 10;
+    position: relative;
+}
+
+.highlights-header .sub-title {
+    font-size: 0.82rem;
+    font-weight: 700;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    display: inline-block;
+    margin-bottom: 8px;
+}
+
+.highlights-header .section-title {
+    font-size: 2rem;
+    font-weight: 800;
+    margin: 0 0 8px 0;
+    font-family: 'Montserrat', sans-serif;
+    letter-spacing: -0.02em;
+}
+
+.highlights-header .section-desc {
+    color: #a0aec0;
+    font-size: 0.9rem;
+    max-width: 600px;
+    margin: 0;
+}
+
+/* ─── DESKTOP: Fixed-panel + spacer approach ──────────────── */
+
+/* 
+ * Spacer creates scroll room. The fixed panel overlays the viewport
+ * only while the spacer is actively driving scroll progress.
+ * height: 300vh = 100vh locked viewport + 200vh animation range
+ * This gives ~67vh of scroll per panel transition (very smooth).
+ */
+.highlights-spacer {
+    height: 300vh;
+    width: 100%;
+    display: block;
+    background: transparent;
+}
+
+/* 
+ * Fixed panel: covers the full viewport while active.
+ * Uses opacity transition for smooth enter/exit.
+ * z-index: 50 → above sections (z-index: 10), below navbar (z-index: 100)
+ */
+.highlights-fixed-panel {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    background: #000000;
+    overflow: hidden;
+    z-index: 50;
+    display: flex;
+    flex-direction: column;
+    /* Hidden by default, appears only when .is-active */
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.35s ease;
+}
+
+.highlights-fixed-panel.is-active {
+    opacity: 1;
+    pointer-events: all;
+}
+
+/* Desktop header overlay inside fixed panel */
+.highlights-fixed-panel .desktop-header {
+    position: absolute;
+    top: 80px; /* below navbar (navbar ~70px height) */
+    left: 8vw;
+    right: 8vw;
+    z-index: 20;
+    pointer-events: none;
+}
+
+.highlights-fixed-panel .desktop-header .sub-title {
+    font-size: 0.68rem;
+    letter-spacing: 0.18em;
+    margin-bottom: 3px;
+}
+
+.highlights-fixed-panel .desktop-header .section-title {
+    font-size: 1.15rem;
+    font-weight: 800;
+    margin: 0 0 2px 0;
+    letter-spacing: -0.01em;
+}
+
+.highlights-fixed-panel .desktop-header .section-desc {
+    font-size: 0.72rem;
+    color: #718096;
+    margin: 0;
+}
+
+/* Horizontally animated track */
+.highlights-track {
+    display: flex;
+    height: 100vh;
+    width: 400vw;
+    will-change: transform;
+}
+
+/* Individual panels inside track */
+.highlight-panel {
+    width: 100vw;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0 8vw;
+    padding-top: 160px; /* room for header + navbar */
+    box-sizing: border-box;
+    flex-shrink: 0;
+}
+
+.panel-grid {
+    display: grid;
+    grid-template-columns: 1.1fr 0.9fr;
+    gap: 60px;
+    width: 100%;
+    height: 100%;
+    max-height: calc(100vh - 180px);
+    align-items: center;
+}
+
+.panel-info-col {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}
+
+.badge-container {
+    margin-bottom: 15px;
+}
+
+.panel-badge {
+    background: rgba(0, 242, 255, 0.1);
+    border: 1px solid rgba(0, 242, 255, 0.3);
+    color: var(--accent-cyan);
+    padding: 6px 14px;
+    border-radius: 20px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    box-shadow: 0 0 15px rgba(0, 242, 255, 0.1);
+    display: inline-block;
+}
+
+.panel-info-col h3 {
+    font-size: 2.4rem;
+    font-weight: 800;
+    margin: 0 0 18px 0;
+    font-family: 'Montserrat', sans-serif;
+    letter-spacing: -0.02em;
+    color: #ffffff;
+}
+
+.panel-text {
+    font-size: 1rem;
+    color: #cbd5e0;
+    line-height: 1.7;
+    margin-bottom: 22px;
+}
+
+.highlights-feature-points {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-bottom: 25px;
+}
+
+.feature-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    color: #e2e8f0;
+}
+
+.feature-icon {
+    color: var(--accent-cyan);
+    flex-shrink: 0;
+    margin-top: 2px;
+    filter: drop-shadow(0 0 5px rgba(0, 242, 255, 0.5));
+}
+
+.feature-item span {
+    font-size: 0.9rem;
+    line-height: 1.5;
+}
+
+.panel-info-col .tech-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 28px;
+}
+
+.panel-info-col .tech-tags span {
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid var(--glass-border);
+    color: #a0aec0;
+    padding: 4px 11px;
+    border-radius: 6px;
+    font-size: 0.78rem;
+    font-weight: 500;
+    transition: all 0.3s ease;
+}
+
+.panel-info-col .tech-tags span:hover {
+    border-color: var(--accent-purple);
+    color: #ffffff;
+}
+
+.panel-buttons {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+/* Desktop visual column */
+.panel-visual-col {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 100%;
+}
+
+.visual-card-wrapper {
+    width: 100%;
+    height: 420px;
+    border-radius: 16px;
+    position: relative;
+    overflow: hidden;
+    background: rgba(255, 255, 255, 0.02);
+    border: 1px solid var(--glass-border);
+    box-shadow: 0 15px 35px rgba(0, 0, 0, 0.5);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.img-container-glass {
+    backdrop-filter: blur(10px);
+    background: rgba(255, 255, 255, 0.01);
+    transition: all 0.5s ease;
+}
+
+.img-container-glass:hover {
+    border-color: var(--accent-cyan);
+    box-shadow: 0 0 30px rgba(0, 242, 255, 0.2);
+}
+
+.showcase-cover-img {
+    max-width: 90%;
+    max-height: 90%;
+    object-fit: contain;
+    border-radius: 8px;
+}
+
+/* Desktop Carousel */
+.carousel-wrapper {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+}
+
+.carousel-main {
+    flex: 1;
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #050505;
+}
+
+.carousel-img {
+    max-width: 95%;
+    max-height: 70%;
+    object-fit: contain;
+    border-radius: 8px;
+    filter: drop-shadow(0 0 15px rgba(0, 242, 255, 0.15));
+    transition: transform 0.5s ease;
+}
+
+.carousel-caption {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background: linear-gradient(transparent, rgba(0, 0, 0, 0.9));
+    padding: 12px 16px;
+    text-align: center;
+}
+
+.carousel-caption h4 {
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--accent-cyan);
+    margin: 0 0 3px 0;
+}
+
+.carousel-caption p {
+    font-size: 0.82rem;
+    color: #cbd5e0;
+    margin: 0;
+}
+
+.carousel-controls {
+    height: 48px;
+    background: rgba(0, 0, 0, 0.6);
+    border-top: 1px solid var(--glass-border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 16px;
+}
+
+.carousel-arrow {
+    background: none;
+    border: none;
+    color: #ffffff;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0.6;
+    transition: opacity 0.3s;
+    padding: 6px;
+}
+
+.carousel-arrow:hover {
+    opacity: 1;
+    color: var(--accent-cyan);
+}
+
+.carousel-dots {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    max-width: 200px;
+    justify-content: center;
+}
+
+.carousel-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.2);
+    cursor: pointer;
+    transition: all 0.3s;
+    flex-shrink: 0;
+}
+
+.carousel-dot.active {
+    background: var(--accent-cyan);
+    width: 18px;
+    border-radius: 4px;
+    box-shadow: 0 0 8px var(--accent-cyan);
+}
+
+/* Scanner line for Cardiac Age panel */
+.scanner-frame {
+    position: relative;
+    border-color: rgba(188, 19, 254, 0.3);
+    overflow: hidden;
+    transition: all 0.5s ease;
+}
+
+.scanner-frame:hover {
+    border-color: var(--accent-purple);
+    box-shadow: 0 0 30px rgba(188, 19, 254, 0.2);
+}
+
+.scanner-line {
+    position: absolute;
+    width: 100%;
+    height: 3px;
+    background: linear-gradient(to right, transparent, var(--accent-purple), var(--accent-cyan), var(--accent-purple), transparent);
+    left: 0;
+    top: 0;
+    z-index: 5;
+    pointer-events: none;
+    box-shadow: 0 0 12px 2px rgba(188, 19, 254, 0.8);
+    animation: scanAnimation 4s linear infinite;
+}
+
+@keyframes scanAnimation {
+    0%   { top: 0%; }
+    50%  { top: 100%; }
+    100% { top: 0%; }
+}
+
+/* ─── MOBILE MODE ────────────────────────────────────────── */
+.highlights-section.mobile-mode {
+    background-color: #000000;
+    color: #ffffff;
+    width: 100%;
+    padding-bottom: 40px;
+}
+
+/* Mobile header */
+.highlights-section.mobile-mode .highlights-header {
+    padding: 40px 1rem 16px;
+    max-width: 1280px;
+    margin: 0 auto;
+}
+
+/* Horizontal snap scroller */
+.highlights-mobile-scroller {
+    display: flex;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scroll-snap-type: x mandatory;
+    -webkit-overflow-scrolling: touch;
+    gap: 0;
+    padding: 8px 1rem 20px;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+    width: 100%;
+    box-sizing: border-box;
+}
+
+.highlights-mobile-scroller::-webkit-scrollbar {
+    display: none;
+}
+
+/* Mobile panel cards */
+.highlight-panel-card {
+    flex: 0 0 calc(min(88vw, 360px));
+    min-width: 0;
+    max-width: 360px;
+    scroll-snap-align: start;
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid var(--glass-border);
+    border-radius: 14px;
+    padding: 18px;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    margin-right: 12px;
+}
+
+.highlight-panel-card:last-child {
+    margin-right: 1rem;
+}
+
+.highlight-panel-card .panel-badge {
+    font-size: 0.68rem;
+    padding: 4px 10px;
+    margin-bottom: 8px;
+}
+
+.highlight-panel-card h3 {
+    font-size: 1.2rem;
+    font-weight: 800;
+    margin: 0 0 10px 0;
+    font-family: 'Montserrat', sans-serif;
+    color: #ffffff;
+    line-height: 1.3;
+}
+
+.highlight-panel-card .panel-text {
+    font-size: 0.82rem;
+    color: #cbd5e0;
+    margin-bottom: 12px;
+    line-height: 1.55;
+    display: -webkit-box;
+    -webkit-line-clamp: 5;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+.highlight-panel-card .tech-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    margin-bottom: 12px;
+}
+
+.highlight-panel-card .tech-tags span {
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid var(--glass-border);
+    color: #a0aec0;
+    padding: 3px 8px;
+    border-radius: 5px;
+    font-size: 0.68rem;
+}
+
+/* Mobile image showcase */
+.panel-image-showcase {
+    width: 100%;
+    height: 150px;
+    border-radius: 10px;
+    border: 1px solid var(--glass-border);
+    background: #050505;
+    position: relative;
+    overflow: hidden;
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.highlight-main-img {
+    max-width: 95%;
+    max-height: 85%;
+    object-fit: cover;
+    border-radius: 6px;
+}
+
+.highlight-main-img.fit-contain {
+    object-fit: contain;
+    max-height: 90%;
+    max-width: 90%;
+}
+
+/* Mobile carousel overlay info */
+.carousel-info {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background: linear-gradient(transparent, rgba(0, 0, 0, 0.92));
+    padding: 8px 10px;
+    text-align: left;
+}
+
+.carousel-info .carousel-title {
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: var(--accent-cyan);
+    display: block;
+}
+
+.carousel-info .carousel-desc {
+    font-size: 0.65rem;
+    color: #a0aec0;
+    margin: 2px 0 0;
+    display: block;
+}
+
+/* Mobile carousel nav buttons */
+.carousel-actions {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    background: rgba(0, 0, 0, 0.72);
+    padding: 3px 7px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    border: 1px solid var(--glass-border);
+}
+
+.carousel-btn {
+    background: none;
+    border: none;
+    color: #ffffff;
+    cursor: pointer;
+    padding: 0;
+    display: flex;
+    align-items: center;
+    line-height: 1;
+}
+
+.carousel-counter {
+    font-size: 0.7rem;
+    color: #cbd5e0;
+    font-weight: 600;
+}
+
+/* Mobile panel buttons */
+.highlight-panel-card .panel-buttons {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-top: auto;
+    padding-top: 8px;
+}
+
+.highlight-panel-card .panel-buttons .btn {
+    font-size: 0.75rem;
+    padding: 0.55rem 1rem;
+    width: 100%;
+    justify-content: center;
+}
+
+/* ─── RESPONSIVE BREAKPOINTS — DESKTOP ───────────────────── */
+@media (max-width: 1280px) {
+    .highlight-panel {
+        padding: 0 5vw;
+        padding-top: 160px;
+    }
+
+    .panel-grid {
+        gap: 36px;
+    }
+
+    .panel-info-col h3 {
+        font-size: 2rem;
+    }
+
+    .visual-card-wrapper {
+        height: 360px;
+    }
+}
+
+@media (max-width: 1023px) {
+    .highlights-fixed-panel .desktop-header .section-title {
+        font-size: 1rem;
+    }
+}
+
+/* Very small phones (< 360px wide) */
+@media (max-width: 359px) {
+    .highlight-panel-card {
+        flex: 0 0 92vw;
+        max-width: 92vw;
+        padding: 14px;
+        border-radius: 10px;
+    }
+
+    .panel-image-showcase {
+        height: 130px;
+    }
+
+    .highlight-panel-card h3 {
+        font-size: 1.05rem;
+    }
+}

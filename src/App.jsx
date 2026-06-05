@@ -2,12 +2,16 @@ import React, { Suspense, useEffect } from 'react';
 import Navbar from './components/Navbar';
 import Hero from './components/Hero';
 import About from './components/About';
+import Highlights from './components/Highlights';
+import Education from './components/Education';
+import Skills from './components/Skills';
 import Experience from './components/Experience';
 import Projects from './components/Projects';
 import Publications from './components/Publications';
+import Courses from './components/Courses';
+import Achievements from './components/Achievements';
 import Contact from './components/Contact';
 import Background3D from './components/Background3D';
-import FinalYearProject from './components/FinalYearProject'; // Import FYP
 import './styles/Global.css';
 
 import ReactGA from "react-ga4";
@@ -25,9 +29,12 @@ const App = () => {
         document.querySelectorAll('a[href^="#"]').forEach(anchor => {
             anchor.addEventListener('click', function (e) {
                 e.preventDefault();
-                document.querySelector(this.getAttribute('href')).scrollIntoView({
-                    behavior: 'smooth'
-                });
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({
+                        behavior: 'smooth'
+                    });
+                }
             });
         });
     }, []);
@@ -39,10 +46,14 @@ const App = () => {
             <div className="relative z-0">
                 <Hero />
                 <About />
+                <Highlights />
+                <Education />
+                <Skills />
                 <Experience />
-                <FinalYearProject />
                 <Projects />
                 <Publications />
+                <Courses />
+                <Achievements />
                 <div className="relative z-0">
                     <Contact />
                 </div>

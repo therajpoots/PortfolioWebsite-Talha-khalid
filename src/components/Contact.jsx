@@ -23,15 +23,15 @@ const Contact = () => {
         if (canvas) {
             const ctx = canvas.getContext('2d');
             ctx.clearRect(0, 0, canvas.width, canvas.height);
-            ctx.fillStyle = '#112240'; // Background
+            ctx.fillStyle = '#0b0f12'; // Background
             ctx.fillRect(0, 0, canvas.width, canvas.height);
             ctx.font = '18px Arial'; // Smaller font for smaller canvas
-            ctx.fillStyle = '#64ffda'; // Text Color
+            ctx.fillStyle = '#00f2ff'; // Text Color (Neon Cyan)
             ctx.fillText(`${n1} + ${n2} = ?`, 10, 24); // Adjusted position
 
             // Add some noise lines
             for (let i = 0; i < 3; i++) { // Less noise for smaller area
-                ctx.strokeStyle = 'rgba(100, 255, 218, 0.2)';
+                ctx.strokeStyle = 'rgba(0, 242, 255, 0.2)';
                 ctx.beginPath();
                 ctx.moveTo(Math.random() * 150, Math.random() * 50);
                 ctx.lineTo(Math.random() * 150, Math.random() * 50);

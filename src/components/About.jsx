@@ -1,7 +1,7 @@
 import React from 'react';
 import { motion } from 'framer-motion';
 import SectionWrapper from './SectionWrapper';
-import { ABOUT, SKILLS } from '../constants';
+import { ABOUT } from '../constants';
 import '../styles/About.css';
 
 const About = () => {
@@ -14,6 +14,10 @@ const About = () => {
 
             <motion.p
                 className="about-text"
+                initial={{ opacity: 0 }}
+                whileInView={{ opacity: 1 }}
+                viewport={{ once: true }}
+                transition={{ duration: 0.6 }}
             >
                 {ABOUT.text}
             </motion.p>
@@ -21,36 +25,16 @@ const About = () => {
             {/* Stats */}
             <div className="stats-container">
                 {ABOUT.stats.map((stat, index) => (
-                    <div key={index} className="stat-item">
-                        <span className="stat-number">{stat.value}</span>
-                        <span className="stat-label">{stat.label}</span>
-                    </div>
-                ))}
-            </div>
-
-            {/* Skills Grid */}
-            <div className="skills-grid">
-                {SKILLS.map((skill, index) => (
-                    <motion.div
-                        key={skill.category}
-                        className="skill-card"
+                    <motion.div 
+                        key={index} 
+                        className="stat-item"
                         initial={{ opacity: 0, y: 20 }}
                         whileInView={{ opacity: 1, y: 0 }}
                         viewport={{ once: true }}
-                        transition={{ delay: index * 0.1 }}
+                        transition={{ delay: index * 0.1, duration: 0.5 }}
                     >
-                        <div className="skill-icon-wrapper">
-                            <skill.icon size={24} />
-                        </div>
-                        <h3 className="skill-title">{skill.category}</h3>
-                        <ul className="skill-list">
-                            {skill.items.map((item, idx) => (
-                                <li key={idx} className="skill-list-item">
-                                    <span className="dot" />
-                                    {item}
-                                </li>
-                            ))}
-                        </ul>
+                        <span className="stat-number">{stat.value}</span>
+                        <span className="stat-label">{stat.label}</span>
                     </motion.div>
                 ))}
             </div>
