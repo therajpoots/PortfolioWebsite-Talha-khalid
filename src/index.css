@@ -16,7 +16,7 @@ html, body {
     margin: 0;
     padding: 0;
     width: 100%;
-    overflow-x: hidden;
+    overflow-x: clip;
     /* Lenis takes over scroll — disable native smooth so they don't conflict */
     scroll-behavior: auto !important;
 }
@@ -43,5 +43,5 @@ body {
     width: 100%;
     /* No height:100vh — that clips the entire page */
     min-height: 100vh;
-    overflow-x: hidden;
+    overflow-x: clip;
 }

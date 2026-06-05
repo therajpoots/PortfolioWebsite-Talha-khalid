@@ -64,4 +64,24 @@
     .timeline-title {
         font-size: 18px;
     }
+
+    /* Tighten vertical timeline spacing and padding on mobile */
+    .vertical-timeline-element {
+        margin: 1.25rem 0 !important;
+    }
+
+    .vertical-timeline-element-content {
+        padding: 1.25rem !important;
+    }
+
+    .vertical-timeline-element-icon {
+        width: 32px !important;
+        height: 32px !important;
+        left: 2px !important;
+    }
+    
+    .vertical-timeline-element-icon svg {
+        width: 16px !important;
+        height: 16px !important;
+    }
 }

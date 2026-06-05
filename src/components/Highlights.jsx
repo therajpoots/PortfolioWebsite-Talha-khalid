@@ -1,16 +1,20 @@
 import React, { useRef, useState, useEffect } from 'react';
-import { useMotionValue, useTransform, motion, AnimatePresence } from 'framer-motion';
+import { useScroll, useTransform, motion } from 'framer-motion';
 import { Github, Activity, Award, Cpu, Shield, Database, ChevronLeft, ChevronRight } from 'lucide-react';
 import '../styles/Highlights.css';
 
 const Highlights = () => {
-    const spacerRef = useRef(null);
+    const sectionRef = useRef(null);
     const [isMobile, setIsMobile] = useState(false);
-    const [isActive, setIsActive] = useState(false);
 
-    // Framer motion value for smooth interpolation
-    const progress = useMotionValue(0);
-    const x = useTransform(progress, [0, 1], ['0%', '-75%']);
+    const { scrollYProgress } = useScroll({
+        target: sectionRef,
+        offset: ["start start", "end end"]
+    });
+
+    const x = useTransform(scrollYProgress, [0, 1], ['0%', '-75%']);
+
+    const stickyWrapperRef = useRef(null);
 
     // Carousel state for Biosignal Simulator waveforms
     const biosimImages = [
@@ -36,45 +40,45 @@ const Highlights = () => {
         return () => window.removeEventListener('resize', handleResize);
     }, []);
 
-    // Desktop scroll driver — uses scroll listener on spacer rect instead of framer useScroll
-    // This eliminates the blank-space issue caused by sticky + overflow:hidden
+    // High-performance DOM scroll pinning Polyfill (Sticky emulation)
     useEffect(() => {
         if (isMobile) return;
 
-        const handleScroll = () => {
-            const el = spacerRef.current;
-            if (!el) return;
-            const rect = el.getBoundingClientRect();
+        const updatePin = () => {
+            const el = stickyWrapperRef.current;
+            const sec = sectionRef.current;
+            if (!el || !sec) return;
+
+            const rect = sec.getBoundingClientRect();
             const vh = window.innerHeight;
-            const scrollable = el.offsetHeight - vh; // total scroll range driving the animation
 
-            // Activate as soon as ANY part of the spacer is in the viewport
-            // (not waiting for spacer top to reach viewport top — eliminates blank gap)
-            const anyPartVisible = rect.top < vh && rect.bottom > 0;
-
-            if (anyPartVisible) {
-                setIsActive(true);
-                if (rect.top <= 0 && rect.bottom >= vh) {
-                    // Fully in scroll zone: animate progress
-                    const p = Math.max(0, Math.min(1, -rect.top / scrollable));
-                    progress.set(p);
-                } else if (rect.top > 0) {
-                    // Spacer entering from below: hold at panel 1
-                    progress.set(0);
-                } else {
-                    // Spacer exiting from top: hold at panel 4
-                    progress.set(1);
-                }
+            if (rect.top > 0) {
+                // Above the scroll zone: Absolute at top
+                el.style.position = 'absolute';
+                el.style.top = '0px';
+                el.style.bottom = 'auto';
+            } else if (rect.bottom < vh) {
+                // Below the scroll zone: Absolute at bottom of container
+                el.style.position = 'absolute';
+                el.style.top = 'auto';
+                el.style.bottom = '0px';
             } else {
-                setIsActive(false);
-                progress.set(rect.top >= 0 ? 0 : 1);
+                // Inside scroll zone: Fixed lock to screen
+                el.style.position = 'fixed';
+                el.style.top = '0px';
+                el.style.bottom = 'auto';
             }
         };
 
-        window.addEventListener('scroll', handleScroll, { passive: true });
-        handleScroll(); // initialize on mount
-        return () => window.removeEventListener('scroll', handleScroll);
-    }, [isMobile, progress]);
+        window.addEventListener('scroll', updatePin, { passive: true });
+        window.addEventListener('resize', updatePin);
+        updatePin(); // initial run
+
+        return () => {
+            window.removeEventListener('scroll', updatePin);
+            window.removeEventListener('resize', updatePin);
+        };
+    }, [isMobile]);
 
     // ─── MOBILE RENDER ───────────────────────────────────────────────────────────
     if (isMobile) {
@@ -203,20 +207,12 @@ const Highlights = () => {
     }
 
     // ─── DESKTOP RENDER ──────────────────────────────────────────────────────────
-    // A tall spacer div drives the scroll animation.
-    // AnimatePresence handles the mount/unmount fade — panel is fully removed from DOM
-    // when not active (no ghost z-index, no rendering cost).
+    // A relative container of height 300vh creates the scrolling range.
+    // The sticky wrapper sits at top:0 and remains fixed inside the viewport
+    // while the track translates horizontally based on scrollYProgress.
     return (
-        <div id="highlights" style={{ position: 'relative' }}>
-            <AnimatePresence>
-                {isActive && (
-                    <motion.div
-                        className="highlights-fixed-panel"
-                        initial={{ opacity: 0 }}
-                        animate={{ opacity: 1 }}
-                        exit={{ opacity: 0 }}
-                        transition={{ duration: 0.15, ease: 'easeOut' }}
-                    >
+        <div ref={sectionRef} id="highlights" className="highlights-scroll-container">
+            <div ref={stickyWrapperRef} className="highlights-sticky-wrapper">
                 {/* Header overlay */}
                 <div className="highlights-header desktop-header">
                     <span className="sub-title text-gradient">HIGHLIGHTS</span>
@@ -430,15 +426,7 @@ const Highlights = () => {
                     </div>
 
                 </motion.div>{/* end highlights-track */}
-
-                    </motion.div>
-                )}
-            </AnimatePresence>
-
-            {/* Scroll spacer — creates the scroll room that drives the animation.
-                Height = 100vh (one viewport "lock") + 200vh (animation range) = 300vh total.
-                No content inside — just empty scroll space. */}
-            <div ref={spacerRef} className="highlights-spacer" aria-hidden="true" />
+            </div>
         </div>
     );
 };

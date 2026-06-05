@@ -21,7 +21,7 @@
 }
 
 html {
-    overflow-x: hidden;
+    overflow-x: clip;
     width: 100%;
     /* scroll-behavior removed — Lenis handles smooth scroll via JS */
     scroll-behavior: auto !important;
@@ -33,7 +33,7 @@ body {
     background-color: var(--bg-color);
     color: var(--text-primary);
     font-family: var(--font-body);
-    overflow-x: hidden;
+    overflow-x: clip;
     width: 100%;
     position: relative;
     /* Prevent layout-triggering text repaint on scroll */
