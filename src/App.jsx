@@ -18,7 +18,6 @@ import ReactGA from "react-ga4";
 import { GOOGLE_ANALYTICS_ID } from './constants';
 
 const App = () => {
-    // Smooth scroll behavior for anchor links
     useEffect(() => {
         // Initialize Google Analytics
         if (GOOGLE_ANALYTICS_ID && GOOGLE_ANALYTICS_ID !== "G-XXXXXXXXXX") {
@@ -26,17 +25,22 @@ const App = () => {
             ReactGA.send({ hitType: "pageview", page: window.location.pathname });
         }
 
-        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
-            anchor.addEventListener('click', function (e) {
-                e.preventDefault();
-                const target = document.querySelector(this.getAttribute('href'));
-                if (target) {
-                    target.scrollIntoView({
-                        behavior: 'smooth'
-                    });
-                }
-            });
-        });
+        // Use Lenis scrollTo for anchor links — gives the same buttery momentum
+        // to navbar clicks as to wheel/touch scrolling.
+        const handleAnchorClick = function (e) {
+            e.preventDefault();
+            const href = this.getAttribute('href');
+            const target = document.querySelector(href);
+            if (target && window.__lenis) {
+                window.__lenis.scrollTo(target, { offset: -80, duration: 1.4 });
+            } else if (target) {
+                target.scrollIntoView({ behavior: 'smooth' });
+            }
+        };
+
+        const anchors = document.querySelectorAll('a[href^="#"]');
+        anchors.forEach(a => a.addEventListener('click', handleAnchorClick));
+        return () => anchors.forEach(a => a.removeEventListener('click', handleAnchorClick));
     }, []);
 
     return (

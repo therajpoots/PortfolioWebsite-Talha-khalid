@@ -17,14 +17,24 @@ html, body {
     padding: 0;
     width: 100%;
     overflow-x: hidden;
+    /* Lenis takes over scroll — disable native smooth so they don't conflict */
+    scroll-behavior: auto !important;
+}
+
+html {
+    /* Hint to the browser to keep a compositor layer ready for scroll */
+    will-change: scroll-position;
 }
 
 body {
     font-family: 'Inter', sans-serif;
     background-color: var(--bg-color);
     color: var(--text-primary);
-    /* overflow-y must be auto to allow scrolling */
     overflow-y: auto;
+    /* GPU text rendering — prevents re-rasterization on scroll */
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeSpeed;
 }
 
 /* App container must NOT have a fixed height — it needs to grow with content */

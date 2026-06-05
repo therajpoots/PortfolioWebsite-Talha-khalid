@@ -10,9 +10,9 @@
 }
 
 .navbar.scrolled {
-    background: rgba(0, 0, 0, 0.7);
-    backdrop-filter: blur(25px);
-    -webkit-backdrop-filter: blur(25px);
+    background: rgba(0, 0, 0, 0.75);
+    backdrop-filter: blur(16px);       /* Was 25px — 16px is much cheaper on GPU */
+    -webkit-backdrop-filter: blur(16px);
     border-bottom: 1px solid rgba(255, 255, 255, 0.08);
     padding: 1rem 0;
 }
@@ -128,9 +128,9 @@
 
 @media (max-width: 768px) {
     .navbar {
-        background: rgba(0, 0, 0, 0.85) !important;
-        backdrop-filter: blur(20px) !important;
-        -webkit-backdrop-filter: blur(20px) !important;
+        background: rgba(0, 0, 0, 0.88) !important;
+        backdrop-filter: blur(16px) !important;
+        -webkit-backdrop-filter: blur(16px) !important;
         border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important;
         padding: 0.85rem 0 !important;
     }

@@ -6,7 +6,11 @@
     height: 100%;
     z-index: -1;
     background-color: #000000;
-    pointer-events: none; /* Canvas blocks mouse from page — must be none */
+    pointer-events: none;
+    /* Force GPU compositor layer — keeps animation off the scroll main thread */
+    transform: translateZ(0);
+    will-change: transform;
+    contain: strict;
 }
 
 /* Allow mouse events to pass through the overlay but not interfere */
@@ -22,6 +26,8 @@
     width: 100%;
     height: 100%;
     z-index: 0;
-    /* Critical: allow mouse events through to page content */
     pointer-events: none;
+    /* GPU layer for canvas — prevents scroll-induced repaint cost */
+    will-change: contents;
+    transform: translateZ(0);
 }
