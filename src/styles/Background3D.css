@@ -5,56 +5,23 @@
     width: 100%;
     height: 100%;
     z-index: -1;
-    background-color: var(--bg-color);
-    pointer-events: none;
+    background-color: #000000;
+    pointer-events: none; /* Canvas blocks mouse from page — must be none */
 }
 
+/* Allow mouse events to pass through the overlay but not interfere */
 .spline-overlay {
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    background: rgba(0, 0, 0, 0.45);
-    /* 45% permeable black layer */
-    pointer-events: none;
-    z-index: 1;
-    /* On top of the canvas */
+    display: none; /* No longer needed — removed the dark overlay that was for Spline */
 }
 
-canvas {
-    width: 100% !important;
-    height: 100% !important;
-    image-rendering: -webkit-optimize-contrast;
-}
-
-.fallback-canvas {
+/* Neural canvas — full viewport, absolutely positioned behind all content */
+.neural-canvas {
     position: absolute;
     top: 0;
     left: 0;
     width: 100%;
     height: 100%;
     z-index: 0;
+    /* Critical: allow mouse events through to page content */
+    pointer-events: none;
 }
-
-.spline-loading-placeholder {
-    width: 100%;
-    height: 100%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    background: #000000;
-}
-
-.spinner {
-    width: 50px;
-    height: 50px;
-    border: 3px solid rgba(0, 242, 255, 0.1);
-    border-radius: 50%;
-    border-top-color: var(--accent-cyan);
-    animation: spin 1s ease-in-out infinite;
-}
-
-@keyframes spin {
-    to { transform: rotate(360deg); }
-}

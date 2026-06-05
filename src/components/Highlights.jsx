@@ -1,5 +1,5 @@
 import React, { useRef, useState, useEffect } from 'react';
-import { useMotionValue, useTransform, motion } from 'framer-motion';
+import { useMotionValue, useTransform, motion, AnimatePresence } from 'framer-motion';
 import { Github, Activity, Award, Cpu, Shield, Database, ChevronLeft, ChevronRight } from 'lucide-react';
 import '../styles/Highlights.css';
 
@@ -48,19 +48,26 @@ const Highlights = () => {
             const vh = window.innerHeight;
             const scrollable = el.offsetHeight - vh; // total scroll range driving the animation
 
-            if (rect.top <= 0 && rect.bottom >= vh) {
-                // Actively scrolling through the section
-                const p = Math.max(0, Math.min(1, -rect.top / scrollable));
-                progress.set(p);
+            // Activate as soon as ANY part of the spacer is in the viewport
+            // (not waiting for spacer top to reach viewport top — eliminates blank gap)
+            const anyPartVisible = rect.top < vh && rect.bottom > 0;
+
+            if (anyPartVisible) {
                 setIsActive(true);
-            } else if (rect.top > 0) {
-                // Haven't entered yet
-                progress.set(0);
-                setIsActive(false);
+                if (rect.top <= 0 && rect.bottom >= vh) {
+                    // Fully in scroll zone: animate progress
+                    const p = Math.max(0, Math.min(1, -rect.top / scrollable));
+                    progress.set(p);
+                } else if (rect.top > 0) {
+                    // Spacer entering from below: hold at panel 1
+                    progress.set(0);
+                } else {
+                    // Spacer exiting from top: hold at panel 4
+                    progress.set(1);
+                }
             } else {
-                // Scrolled past section
-                progress.set(1);
                 setIsActive(false);
+                progress.set(rect.top >= 0 ? 0 : 1);
             }
         };
 
@@ -197,12 +204,19 @@ const Highlights = () => {
 
     // ─── DESKTOP RENDER ──────────────────────────────────────────────────────────
     // A tall spacer div drives the scroll animation.
-    // A position:fixed panel overlays the viewport only while spacer is active.
-    // This eliminates blank space between Highlights and Education.
+    // AnimatePresence handles the mount/unmount fade — panel is fully removed from DOM
+    // when not active (no ghost z-index, no rendering cost).
     return (
         <div id="highlights" style={{ position: 'relative' }}>
-            {/* Fixed overlay panel — shows only when scrolling through highlights */}
-            <div className={`highlights-fixed-panel ${isActive ? 'is-active' : ''}`}>
+            <AnimatePresence>
+                {isActive && (
+                    <motion.div
+                        className="highlights-fixed-panel"
+                        initial={{ opacity: 0 }}
+                        animate={{ opacity: 1 }}
+                        exit={{ opacity: 0 }}
+                        transition={{ duration: 0.15, ease: 'easeOut' }}
+                    >
                 {/* Header overlay */}
                 <div className="highlights-header desktop-header">
                     <span className="sub-title text-gradient">HIGHLIGHTS</span>
@@ -415,8 +429,11 @@ const Highlights = () => {
                         </div>
                     </div>
 
-                </motion.div>
-            </div>
+                </motion.div>{/* end highlights-track */}
+
+                    </motion.div>
+                )}
+            </AnimatePresence>
 
             {/* Scroll spacer — creates the scroll room that drives the animation.
                 Height = 100vh (one viewport "lock") + 200vh (animation range) = 300vh total.

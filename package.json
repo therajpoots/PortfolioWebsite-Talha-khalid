@@ -7,8 +7,6 @@
     "@emailjs/browser": "^4.4.1",
     "@react-three/drei": "^10.7.7",
     "@react-three/fiber": "^9.4.2",
-    "@splinetool/react-spline": "^4.1.0",
-    "@splinetool/runtime": "^1.12.27",
     "@vitejs/plugin-react": "^4.7.0",
     "base64-js": "^1.5.1",
     "bidi-js": "^1.0.3",

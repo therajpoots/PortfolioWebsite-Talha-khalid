@@ -1,34 +1,25 @@
-import React, { useState, useEffect, useRef, Suspense } from 'react';
+import React, { useEffect, useRef } from 'react';
 import '../styles/Background3D.css';
 
-// Lazy load Spline to prevent blocking initial load
-const Spline = React.lazy(() => import('@splinetool/react-spline'));
-
-const Background3D = () => {
-    const [isDesktop, setIsDesktop] = useState(false);
+/**
+ * NeuralBackground — replaces the heavy Spline 3D brain (~4MB).
+ * Pure Canvas 2D: GPU-composited, zero dependencies, <5KB.
+ * Renders a living neural-network particle field with:
+ *   - Mouse-reactive repulsion
+ *   - Pulsing cyan/purple nodes
+ *   - Gradient connection lines
+ *   - Slow drift with boundary wrap
+ */
+const NeuralBackground = () => {
     const canvasRef = useRef(null);
 
-    // Detect screen width for responsive rendering
     useEffect(() => {
-        const checkDevice = () => {
-            setIsDesktop(window.innerWidth >= 768);
-        };
-        checkDevice();
-        window.addEventListener('resize', checkDevice);
-        return () => window.removeEventListener('resize', checkDevice);
-    }, []);
-
-    // High-performance canvas particle network animation for mobile/fallback
-    useEffect(() => {
-        if (isDesktop) return; // Only run canvas particle simulation on mobile/fallback
-
         const canvas = canvasRef.current;
         if (!canvas) return;
-
         const ctx = canvas.getContext('2d');
-        let animationFrameId;
+        let animId;
+        let mouse = { x: -9999, y: -9999 };
 
-        // Set dimensions
         const setSize = () => {
             canvas.width = window.innerWidth;
             canvas.height = window.innerHeight;
@@ -36,105 +27,159 @@ const Background3D = () => {
         setSize();
         window.addEventListener('resize', setSize);
 
-        // Particle class
-        class Particle {
-            constructor() {
-                this.x = Math.random() * canvas.width;
-                this.y = Math.random() * canvas.height;
-                this.vx = (Math.random() - 0.5) * 0.4;
-                this.vy = (Math.random() - 0.5) * 0.4;
-                this.radius = Math.random() * 1.5 + 1;
-            }
+        const onMouseMove = (e) => {
+            mouse.x = e.clientX;
+            mouse.y = e.clientY;
+        };
+        window.addEventListener('mousemove', onMouseMove);
 
+        // ── Particle setup ────────────────────────────────────────────
+        const PARTICLE_COUNT = Math.min(70, Math.floor(window.innerWidth / 22));
+        const MAX_DIST = 160;
+        const REPEL_DIST = 100;
+        const REPEL_STRENGTH = 0.6;
+
+        const COLORS_NODE = ['#00f2ff', '#bc13fe', '#ffffff'];
+
+        class Particle {
+            constructor() { this.reset(true); }
+            reset(initial = false) {
+                this.x = Math.random() * canvas.width;
+                this.y = initial ? Math.random() * canvas.height : (Math.random() > 0.5 ? -5 : canvas.height + 5);
+                this.vx = (Math.random() - 0.5) * 0.35;
+                this.vy = (Math.random() - 0.5) * 0.35;
+                this.radius = Math.random() * 1.8 + 0.8;
+                this.color = COLORS_NODE[Math.floor(Math.random() * COLORS_NODE.length)];
+                this.pulse = Math.random() * Math.PI * 2; // phase offset
+                this.pulseSpeed = 0.02 + Math.random() * 0.02;
+                this.baseAlpha = 0.4 + Math.random() * 0.4;
+            }
             update() {
+                // Mouse repulsion
+                const dx = this.x - mouse.x;
+                const dy = this.y - mouse.y;
+                const dist = Math.sqrt(dx * dx + dy * dy);
+                if (dist < REPEL_DIST && dist > 0) {
+                    const force = (REPEL_DIST - dist) / REPEL_DIST;
+                    this.vx += (dx / dist) * force * REPEL_STRENGTH;
+                    this.vy += (dy / dist) * force * REPEL_STRENGTH;
+                }
+
+                // Dampen velocity
+                this.vx *= 0.98;
+                this.vy *= 0.98;
+
+                // Clamp max speed
+                const speed = Math.sqrt(this.vx * this.vx + this.vy * this.vy);
+                if (speed > 1.2) {
+                    this.vx = (this.vx / speed) * 1.2;
+                    this.vy = (this.vy / speed) * 1.2;
+                }
+
                 this.x += this.vx;
                 this.y += this.vy;
+                this.pulse += this.pulseSpeed;
 
-                // Bounce boundaries
-                if (this.x < 0 || this.x > canvas.width) this.vx *= -1;
-                if (this.y < 0 || this.y > canvas.height) this.vy *= -1;
+                // Wrap boundaries with margin
+                const m = 20;
+                if (this.x < -m) this.x = canvas.width + m;
+                if (this.x > canvas.width + m) this.x = -m;
+                if (this.y < -m) this.y = canvas.height + m;
+                if (this.y > canvas.height + m) this.y = -m;
             }
-
             draw() {
+                const alpha = this.baseAlpha * (0.7 + 0.3 * Math.sin(this.pulse));
+                const r = this.radius * (1 + 0.15 * Math.sin(this.pulse));
+
+                // Outer glow
+                const grd = ctx.createRadialGradient(this.x, this.y, 0, this.x, this.y, r * 5);
+                grd.addColorStop(0, this.color.replace(')', `, ${alpha})`).replace('rgb', 'rgba'));
+                grd.addColorStop(1, 'transparent');
+
                 ctx.beginPath();
-                ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
-                ctx.fillStyle = 'rgba(0, 242, 255, 0.4)';
+                ctx.arc(this.x, this.y, r * 5, 0, Math.PI * 2);
+                ctx.fillStyle = grd;
                 ctx.fill();
+
+                // Core dot
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, r, 0, Math.PI * 2);
+                ctx.fillStyle = this.color;
+                ctx.globalAlpha = alpha;
+                ctx.fill();
+                ctx.globalAlpha = 1;
             }
         }
 
-        // Initialize particles
-        const particlesCount = Math.min(40, Math.floor((canvas.width * canvas.height) / 18000));
-        const particles = Array.from({ length: particlesCount }, () => new Particle());
+        const particles = Array.from({ length: PARTICLE_COUNT }, () => new Particle());
 
-        // Draw connections
-        const drawLines = () => {
-            const maxDistance = 120;
+        // ── Connection lines ──────────────────────────────────────────
+        const drawConnections = () => {
             for (let i = 0; i < particles.length; i++) {
                 for (let j = i + 1; j < particles.length; j++) {
-                    const dx = particles[i].x - particles[j].x;
-                    const dy = particles[i].y - particles[j].y;
+                    const a = particles[i], b = particles[j];
+                    const dx = a.x - b.x, dy = a.y - b.y;
                     const dist = Math.sqrt(dx * dx + dy * dy);
-
-                    if (dist < maxDistance) {
-                        const alpha = (1 - dist / maxDistance) * 0.15;
+                    if (dist < MAX_DIST) {
+                        const alpha = (1 - dist / MAX_DIST) * 0.18;
+                        const grad = ctx.createLinearGradient(a.x, a.y, b.x, b.y);
+                        grad.addColorStop(0, `rgba(0, 242, 255, ${alpha})`);
+                        grad.addColorStop(1, `rgba(188, 19, 254, ${alpha})`);
                         ctx.beginPath();
-                        ctx.moveTo(particles[i].x, particles[i].y);
-                        ctx.lineTo(particles[j].x, particles[j].y);
-                        ctx.strokeStyle = `rgba(0, 242, 255, ${alpha})`;
-                        ctx.lineWidth = 0.8;
+                        ctx.moveTo(a.x, a.y);
+                        ctx.lineTo(b.x, b.y);
+                        ctx.strokeStyle = grad;
+                        ctx.lineWidth = 0.6;
                         ctx.stroke();
                     }
                 }
             }
         };
 
-        // Animation Loop
-        const animate = () => {
-            ctx.clearRect(0, 0, canvas.width, canvas.height);
-            
-            // Draw background radial glow
-            const gradient = ctx.createRadialGradient(
-                canvas.width / 2, canvas.height / 2, 10,
-                canvas.width / 2, canvas.height / 2, Math.max(canvas.width, canvas.height)
-            );
-            gradient.addColorStop(0, '#040810');
-            gradient.addColorStop(1, '#000000');
-            ctx.fillStyle = gradient;
+        // ── Background gradient ───────────────────────────────────────
+        let frameCount = 0;
+        const drawBg = () => {
+            // Only recompute gradient every 60 frames (it's expensive)
+            ctx.fillStyle = '#000000';
             ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-            // Update & Draw particles
-            particles.forEach(p => {
-                p.update();
-                p.draw();
-            });
-
-            drawLines();
-            animationFrameId = requestAnimationFrame(animate);
+            // Subtle radial glow at center-right (where brain used to be)
+            if (frameCount % 3 === 0) {
+                const grd = ctx.createRadialGradient(
+                    canvas.width * 0.72, canvas.height * 0.5, 0,
+                    canvas.width * 0.72, canvas.height * 0.5, canvas.width * 0.4
+                );
+                grd.addColorStop(0, 'rgba(0, 60, 80, 0.18)');
+                grd.addColorStop(0.5, 'rgba(60, 0, 80, 0.08)');
+                grd.addColorStop(1, 'transparent');
+                ctx.fillStyle = grd;
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+            }
         };
 
+        // ── Main loop ─────────────────────────────────────────────────
+        const animate = () => {
+            frameCount++;
+            drawBg();
+            drawConnections();
+            particles.forEach(p => { p.update(); p.draw(); });
+            animId = requestAnimationFrame(animate);
+        };
         animate();
 
         return () => {
+            cancelAnimationFrame(animId);
             window.removeEventListener('resize', setSize);
-            cancelAnimationFrame(animationFrameId);
+            window.removeEventListener('mousemove', onMouseMove);
         };
-    }, [isDesktop]);
+    }, []);
 
     return (
         <div className="canvas-wrapper">
-            <div className="spline-overlay"></div>
-            {isDesktop ? (
-                // Desktop: Lazy load Spline 3D Brain model
-                <Suspense fallback={<div className="spline-loading-placeholder"><div className="spinner"></div></div>}>
-                    <Spline scene="https://prod.spline.design/mHjaE1C0OKZQQQsL/scene.splinecode" />
-                </Suspense>
-            ) : (
-                // Mobile: High-performance 2D canvas particle network
-                <canvas ref={canvasRef} className="fallback-canvas" />
-            )}
+            <div className="spline-overlay" />
+            <canvas ref={canvasRef} className="neural-canvas" />
         </div>
     );
 };
 
-export default Background3D;
+export default NeuralBackground;

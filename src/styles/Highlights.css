@@ -65,15 +65,6 @@
     z-index: 50;
     display: flex;
     flex-direction: column;
-    /* Hidden by default, appears only when .is-active */
-    opacity: 0;
-    pointer-events: none;
-    transition: opacity 0.35s ease;
-}
-
-.highlights-fixed-panel.is-active {
-    opacity: 1;
-    pointer-events: all;
 }
 
 /* Desktop header overlay inside fixed panel */
