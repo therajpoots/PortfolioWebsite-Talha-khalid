@@ -34,6 +34,7 @@ export const NAV_LINKS = [
     { id: "education", title: "Education" },
     { id: "skills", title: "Skills" },
     { id: "experience", title: "Experience" },
+    { id: "supervised", title: "Mentorship" },
     { id: "projects", title: "Projects" },
     { id: "publications", title: "Publications" },
     { id: "courses", title: "Courses" },
@@ -44,8 +45,8 @@ export const NAV_LINKS = [
 export const ABOUT = {
     text: "Rana Talha Khalid is a dedicated Biomedical Engineering graduate from Riphah International University, Lahore. He specializes in Smart Biomaterials, AI-driven Biosensors, and Wearable Technologies for clinical diagnostics and personalized health monitoring. With hands-on experience in COMSOL Multiphysics simulation, MATLAB, LabVIEW, and microcontroller prototyping, he bridges the gap between hardware instrumentation and advanced machine learning models (CNNs, LSTMs, Transformers). His work has been published in high-impact journals like Nano Energy and the Chemical Engineering Journal.",
     stats: [
-        { value: "8+", label: "Projects" },
-        { value: "6", label: "Publications" },
+        { value: "10+", label: "Projects" },
+        { value: "9", label: "Publications" },
         { value: "1+", label: "Years Lab Experience" }
     ]
 };
@@ -67,52 +68,114 @@ export const EDUCATION = [
 
 export const PUBLICATIONS = [
     {
+        title: "Emerging Trends in Conductive PVA Hydrogels for Wearable Personalised Health Monitoring",
+        journal: "Progress in Materials Science",
+        impact: "Impact Factor: 42.9 (Q1)",
+        role: "Co-Author",
+        doi: "10.1016/j.pmatsci.2026.101769",
+        link: "https://www.sciencedirect.com/journal/progress-in-materials-science",
+        year: "2026",
+        featured: true
+    },
+    {
         title: "Advances in Polyvinylidene Fluoride (PVDF) for Self-Powered Wearable Physiological Monitoring and Energy Harvesting Applications",
         journal: "Nano Energy",
         impact: "Impact Factor: 17.1 (Q1)",
         role: "Co – First Author",
         doi: "10.1016/j.nanoen.2025.111296",
-        link: "https://doi.org/10.1016/j.nanoen.2025.111296"
+        link: "https://doi.org/10.1016/j.nanoen.2025.111296",
+        year: "2025"
     },
     {
         title: "Reshaping the Healthcare World by AI-Integrated Wearable Sensors Following COVID-19",
         journal: "Chemical Engineering Journal",
-        impact: "Impact Factor: 13.2 (Q1)",
+        impact: "Impact Factor: 12.5 (Q1)",
         role: "Co – First Author",
         doi: "10.1016/j.cej.2025.159478",
-        link: "https://doi.org/10.1016/j.cej.2025.159478"
+        link: "https://doi.org/10.1016/j.cej.2025.159478",
+        year: "2025"
     },
     {
-        title: "Electrospun Nanofibers for Wearable Cardiovascular Health Monitoring",
-        journal: "Journal of Science: Advanced Materials and Devices",
-        impact: "Impact Factor: 6.7 (Q1)",
-        role: "Co – First Author",
-        doi: "10.1016/j.jsamd.2025.101030",
-        link: "https://doi.org/10.1016/j.jsamd.2025.101030"
-    },
-    {
-        title: "Next-generation wearable ECG systems: Soft materials, AI integration, and personalized healthcare applications",
+        title: "Next-Generation Wearable ECG Systems: Soft Materials, AI Integration, and Personalized Healthcare Applications",
         journal: "Chemical Engineering Journal",
-        impact: "Impact Factor: 13.2 (Q1)",
+        impact: "Impact Factor: 12.5 (Q1)",
         role: "Co – First Author",
         doi: "10.1016/j.cej.2025.170117",
-        link: "https://doi.org/10.1016/j.cej.2025.170117"
+        link: "https://doi.org/10.1016/j.cej.2025.170117",
+        year: "2025"
+    },
+    {
+        title: "MXene‐Based Piezoelectric and Triboelectric Energy Harvesters for Personalized Monitoring and Therapeutics",
+        journal: "Small",
+        impact: "Impact Factor: 11.8 (Q1)",
+        role: "Co – First Author",
+        doi: "10.1002/smll.74020",
+        link: "https://doi.org/10.1002/smll.74020",
+        year: "2026"
     },
     {
         title: "Hybrid Sensor Integration in Wearable Devices for Improved Cardiovascular Health Monitoring",
         journal: "Journal of Science: Advanced Materials and Devices",
-        impact: "Impact Factor: 6.7 (Q1)",
+        impact: "Impact Factor: 6.8 (Q1)",
         role: "4th Author",
         doi: "10.1016/j.jsamd.2025.100889",
-        link: "https://doi.org/10.1016/j.jsamd.2025.100889"
+        link: "https://doi.org/10.1016/j.jsamd.2025.100889",
+        year: "2025"
+    },
+    {
+        title: "Electrospun Nanofibers for Wearable Cardiovascular Health Monitoring",
+        journal: "Journal of Science: Advanced Materials and Devices",
+        impact: "Impact Factor: 6.8 (Q1)",
+        role: "Co – First Author",
+        doi: "10.1016/j.jsamd.2025.101030",
+        link: "https://doi.org/10.1016/j.jsamd.2025.101030",
+        year: "2025"
+    },
+    {
+        title: "Advancements in Ultrasound Gel Pad Technologies: Enhancing Diagnostic Precision, Procedural Efficiency, and Therapeutic Applications",
+        journal: "Gels",
+        impact: "Impact Factor: 6.4 (Q1)",
+        role: "3rd Author",
+        doi: "10.3390/gels12050447",
+        link: "https://doi.org/10.3390/gels12050447",
+        year: "2025"
     },
     {
         title: "A Semi-Automated Framework for Standardized Vertebral Measurement with Enhanced Reproducibility in Lumbar Spine MRI Analysis",
-        journal: "Material Proceedings",
+        journal: "Materials Proceedings",
         impact: "Proceedings Paper",
         role: "Co – First Author",
         doi: "10.3390/materproc2025023005",
-        link: "https://doi.org/10.3390/materproc2025023005"
+        link: "https://doi.org/10.3390/materproc2025023005",
+        year: "2025"
+    }
+];
+
+export const SUPERVISED_PROJECTS = [
+    {
+        title: "HealthFi: An End-to-End AI Architecture for Multi-Channel ICU Signal Processing, Real-Time Anomaly Detection, and Automated Clinical Documentation",
+        description: "End-to-end AI framework for ICU environments, enabling multi-channel biosignal processing, real-time anomaly detection, and automated clinical documentation.",
+        tags: ["ICU Monitoring", "Anomaly Detection", "Clinical NLP", "Real-Time AI"]
+    },
+    {
+        title: "Model Context Protocol-Server Framework for Transparent Breast Cancer Diagnostics and Automated Reporting",
+        description: "MCP-server based diagnostic pipeline for breast cancer detection with transparent, explainable AI outputs and automated radiology report generation.",
+        tags: ["MCP Architecture", "Cancer Diagnostics", "Explainable AI", "Automation"]
+    },
+    {
+        title: "Adaptive Rehabilitation System for ACL Injury Patients",
+        description: "Smart rehabilitation system with adaptive exercise protocols for ACL injury recovery, using real-time sensor feedback and personalized progression algorithms.",
+        tags: ["Rehabilitation", "Wearable Sensors", "Adaptive Algorithms", "Biomechanics"]
+    },
+    {
+        title: "VeriDX: An MCP-Enabled Graph Retrieval-Augmented Generation Framework for Differential Diagnosis of Protein-Related Diseases",
+        description: "Graph-based RAG framework using MCP protocols for differential diagnosis of protein-related diseases with retrieval-augmented reasoning.",
+        tags: ["Graph RAG", "MCP", "Differential Diagnosis", "Proteomics"]
+    },
+    {
+        title: "IoT-Enabled Indoor Air Quality Monitoring and Active Mitigation System with Edge AI and Quantum-Enhanced Multi-Zone Optimization",
+        description: "IoT air quality monitoring platform combining edge AI inference with quantum-enhanced optimization for multi-zone environmental management.",
+        tags: ["IoT", "Air Quality", "Edge AI", "Quantum Optimization"]
     }
 ];
 
@@ -179,6 +242,14 @@ export const EXPERIENCE = [
 ];
 
 export const PROJECTS = [
+    {
+        title: "Conformal Fusion for Robust Cross-Hardware EEG Motor Imagery Decoding",
+        date: "2026",
+        description: "GeoFlowNet — a multi-source information fusion architecture integrating heterogeneous EEG signals through spherical spline interpolation to a unified montage, encoding subject-specific resting-state covariance as a Fréchet-mean physiological fingerprint on the Riemannian manifold, and dynamically generating HyperSPDNet weights via a Subject-Conditioned Riemannian Hypernetwork. Wrapped by a geodesic conformal predictor with formal coverage guarantees. Achieves 93.4% ± 3.2% leave-one-subject-out accuracy across 27 subjects and three datasets (3- to 64-channel).",
+        image: "/eeg-proj.png",
+        link: "https://github.com/therajpoots",
+        tags: ["Information Fusion", "BCI", "Riemannian Geometry", "Hypernetworks", "Conformal Prediction", "Uncertainty Quantification"]
+    },
     {
         title: "Biosignal Simulator",
         date: "2025",

@@ -6,6 +6,7 @@ import Highlights from './components/Highlights';
 import Education from './components/Education';
 import Skills from './components/Skills';
 import Experience from './components/Experience';
+import SupervisedProjects from './components/SupervisedProjects';
 import Projects from './components/Projects';
 import Publications from './components/Publications';
 import Courses from './components/Courses';
@@ -54,6 +55,7 @@ const App = () => {
                 <Education />
                 <Skills />
                 <Experience />
+                <SupervisedProjects />
                 <Projects />
                 <Publications />
                 <Courses />

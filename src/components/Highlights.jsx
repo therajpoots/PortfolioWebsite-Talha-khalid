@@ -12,7 +12,7 @@ const Highlights = () => {
         offset: ["start start", "end end"]
     });
 
-    const x = useTransform(scrollYProgress, [0, 1], ['0%', '-75%']);
+    const x = useTransform(scrollYProgress, [0, 1], ['0%', '-80%']);
 
     const stickyWrapperRef = useRef(null);
 
@@ -91,6 +91,30 @@ const Highlights = () => {
                 </div>
 
                 <div className="highlights-mobile-scroller">
+                    {/* PANEL 0: Conformal Fusion */}
+                    <div className="highlight-panel-card">
+                        <div className="panel-content-wrap">
+                            <span className="panel-badge">EEG Information Fusion</span>
+                            <h3>Conformal Fusion for Robust BCI</h3>
+                            <p className="panel-text">
+                                GeoFlowNet architecture integrating heterogeneous EEG signals through spherical spline interpolation, encoding subject-specific covariance on the Riemannian manifold, and generating HyperSPDNet weights via a Riemannian Hypernetwork. Wrapped by a geodesic conformal predictor.
+                            </p>
+                            <div className="tech-tags">
+                                <span>Riemannian Geometry</span>
+                                <span>Hypernetworks</span>
+                                <span>Conformal Prediction</span>
+                            </div>
+                            <div className="panel-image-showcase">
+                                <img src="/eeg-proj.png" alt="Conformal Fusion EEG" className="highlight-main-img fit-contain" />
+                            </div>
+                            <div className="panel-buttons">
+                                <a href="https://github.com/therajpoots" target="_blank" rel="noopener noreferrer" className="btn btn-primary">
+                                    <Github size={18} /> View GitHub Code
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+
                     {/* PANEL 1: Biosignal Simulator */}
                     <div className="highlight-panel-card">
                         <div className="panel-content-wrap">
@@ -222,6 +246,51 @@ const Highlights = () => {
 
                 {/* Horizontally animated track */}
                 <motion.div style={{ x }} className="highlights-track">
+
+                    {/* PANEL 0: Conformal Fusion */}
+                    <div className="highlight-panel">
+                        <div className="panel-grid">
+                            <div className="panel-info-col">
+                                <div className="badge-container">
+                                    <span className="panel-badge">EEG Information Fusion</span>
+                                </div>
+                                <h3>Conformal Fusion for Robust BCI</h3>
+                                <p className="panel-text">
+                                    GeoFlowNet — a multi-source information fusion architecture integrating heterogeneous EEG signals through spherical spline interpolation to a unified montage, encoding subject-specific resting-state covariance as a Fréchet-mean physiological fingerprint on the Riemannian manifold, and dynamically generating HyperSPDNet weights via a Subject-Conditioned Riemannian Hypernetwork.
+                                </p>
+                                <div className="highlights-feature-points">
+                                    <div className="feature-item">
+                                        <Cpu size={18} className="feature-icon" />
+                                        <span>Achieves 93.4% ± 3.2% leave-one-subject-out accuracy</span>
+                                    </div>
+                                    <div className="feature-item">
+                                        <Activity size={18} className="feature-icon" />
+                                        <span>Geodesic conformal predictor with formal coverage guarantees</span>
+                                    </div>
+                                    <div className="feature-item">
+                                        <Database size={18} className="feature-icon" />
+                                        <span>Tested across 27 subjects and three datasets (3- to 64-channel)</span>
+                                    </div>
+                                </div>
+                                <div className="tech-tags">
+                                    <span>Information Fusion</span>
+                                    <span>Riemannian Geometry</span>
+                                    <span>Hypernetworks</span>
+                                    <span>Conformal Prediction</span>
+                                </div>
+                                <div className="panel-buttons">
+                                    <a href="https://github.com/therajpoots" target="_blank" rel="noopener noreferrer" className="btn btn-primary">
+                                        <Github size={18} /> View GitHub Code
+                                    </a>
+                                </div>
+                            </div>
+                            <div className="panel-visual-col">
+                                <div className="visual-card-wrapper img-container-glass">
+                                    <img src="/eeg-proj.png" alt="Conformal Fusion EEG" className="showcase-cover-img" />
+                                </div>
+                            </div>
+                        </div>
+                    </div>
 
                     {/* PANEL 1: Biosignal Simulator */}
                     <div className="highlight-panel">

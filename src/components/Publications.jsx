@@ -1,9 +1,59 @@
 import React from 'react';
 import { motion } from 'framer-motion';
-import { BookOpen, ExternalLink, Award } from 'lucide-react';
+import { BookOpen, ExternalLink, Award, Star, TrendingUp } from 'lucide-react';
 import SectionWrapper from './SectionWrapper';
 import { PUBLICATIONS } from '../constants';
 import '../styles/Publications.css';
+
+const FeaturedPublicationCard = ({ pub }) => {
+    return (
+        <motion.div
+            initial={{ opacity: 0, y: 30 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.7 }}
+            className="pub-featured-card"
+        >
+            <div className="pub-featured-glow" />
+            <div className="pub-featured-content">
+                <div className="pub-featured-top-row">
+                    <div className="pub-featured-badge">
+                        <Star size={14} />
+                        <span>Featured Review Paper</span>
+                    </div>
+                    <div className="pub-featured-year">{pub.year}</div>
+                </div>
+
+                <h3 className="pub-featured-title">{pub.title}</h3>
+
+                <div className="pub-featured-meta-row">
+                    <div className="pub-featured-journal">
+                        <BookOpen size={18} />
+                        <span>{pub.journal}</span>
+                    </div>
+                    <div className="pub-featured-if">
+                        <TrendingUp size={16} />
+                        <span className="pub-featured-if-value">IF 42.9</span>
+                    </div>
+                </div>
+
+                <div className="pub-featured-role">
+                    <Award size={14} className="icon-yellow" />
+                    <span>{pub.role}</span>
+                </div>
+
+                <a
+                    href={pub.link}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="pub-featured-link"
+                >
+                    Read Paper <ExternalLink size={14} />
+                </a>
+            </div>
+        </motion.div>
+    );
+};
 
 const PublicationCard = ({ index, pub }) => {
     return (
@@ -33,6 +83,7 @@ const PublicationCard = ({ index, pub }) => {
                     <Award size={14} className="icon-yellow" />
                     {pub.role}
                 </span>
+                {pub.year && <span className="pub-year">{pub.year}</span>}
             </div>
 
             <a
@@ -48,6 +99,9 @@ const PublicationCard = ({ index, pub }) => {
 };
 
 const Publications = () => {
+    const featuredPub = PUBLICATIONS.find(p => p.featured);
+    const otherPubs = PUBLICATIONS.filter(p => !p.featured);
+
     return (
         <div className="publications-container">
             <motion.div>
@@ -63,8 +117,10 @@ const Publications = () => {
                 </motion.p>
             </div>
 
+            {featuredPub && <FeaturedPublicationCard pub={featuredPub} />}
+
             <div className="pubs-grid">
-                {PUBLICATIONS.map((pub, index) => (
+                {otherPubs.map((pub, index) => (
                     <PublicationCard key={`pub-${index}`} index={index} pub={pub} />
                 ))}
             </div>
