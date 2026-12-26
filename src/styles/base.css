@@ -52,6 +52,10 @@ ul {
   list-style: none;
 }
 
+[hidden] {
+  display: none !important;
+}
+
 img,
 video {
   display: block;

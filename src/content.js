@@ -9,13 +9,13 @@ export const person = {
   nameUrdu: 'رانا طلحہ خالد',
   place: 'Lahore, Pakistan',
   cv: '/Rana-Talha-Khalid-CV.pdf',
-  // Put together in the browser on request, so that mail harvesters do not find it in the page.
-  mail: { user: 'talha.k.rajpoot', host: 'gmail.com' },
+  // Mail address and phone number are sealed in src/contact.json, see tools/build_contact.py.
   links: {
     linkedin: 'https://www.linkedin.com/in/rana-talha-khalid-a0759923b',
     scholar: 'https://scholar.google.com/citations?user=5fxhlsQAAAAJ&hl=en',
     researchgate: 'https://www.researchgate.net/profile/Rana-Khalid-11',
     github: 'https://github.com/therajpoots',
+    linktree: 'https://linktr.ee/talha.khaliid',
   },
 };
 
@@ -27,7 +27,7 @@ export const site = {
 };
 
 export const opening = {
-  lead: 'Biomedical engineer from Lahore. I build sensors, devices and models that read the body’s signals.',
+  lead: 'Biomedical engineer from Lahore. I build sensors, devices and models that turn messy real-world signals into clear, useful answers.',
 };
 
 export const rhythms = [
@@ -43,25 +43,28 @@ const unpublished = 'Unpublished manuscript. The results come here with the pape
 
 // ---------------------------------------------------------------- the heart
 
+// The title of a project is its real name, `what` says what it is, and the text begins with the story.
 export const heart = [
   {
     cue: 'wards',
-    when: '2023',
-    title: 'First I learned the machines.',
+    when: '2023 and 2024',
+    title: 'Clinical training',
+    what: 'Doctors Hospital in Lahore, then Endokare',
     text: [
-      'Two months at Doctors Hospital in Lahore with cardiac monitors, ventilators and a 1.5 T MRI scanner. A year later, at Endokare, the image sensors inside endoscopes.',
+      'First I learned the machines. Two months with cardiac monitors, ventilators and a 1.5 T MRI scanner at the hospital, and a year later the image sensors inside endoscopes at Endokare.',
     ],
-    skills: ['Patient monitors', 'Ventilators', 'MRI', 'CCD and CMOS sensors'],
+    skills: ['Patient monitors', 'Ventilators', 'MRI', 'CCD and CMOS sensors', 'Technical documentation'],
   },
   {
     cue: 'upec',
     when: '2024 to 2025',
-    title: 'Then I built my own.',
+    title: 'UPEC',
+    what: 'Multi-modal portable cardiac diagnostics device',
     text: [
-      'UPEC sits on the chest and records ECG, heart sounds and pulse at the same moment. A hybrid neural network reads them and flags arrhythmia and heart disease in real time, with an AUC above 97%.',
+      'Then I built my own machine. UPEC records ECG, heart sounds and pulse at the same moment. A hybrid neural network reads them and flags arrhythmia and heart disease in real time, with an AUC above 97%.',
       'It was my final-year project, from the analogue front end to the classifier.',
     ],
-    skills: ['Analogue front end', 'ESP32', 'PCB design', 'Wavelet denoising', 'CNN-Transformer'],
+    skills: ['Analogue front end', 'ESP32', 'PCB design', 'Wavelet denoising', 'CNN-Transformer', 'Final-year project lead'],
     link: {
       label: 'UPEC on GitHub',
       href: 'https://github.com/therajpoots/UPEC-A-Multi-Modal-AI-Powered-Device-for-Portable-ECG-PCG-and-PPG-Cardiac-Diagnostics',
@@ -70,12 +73,13 @@ export const heart = [
   {
     cue: 'age',
     when: '2026',
-    title: 'How old does a heart look?',
+    title: 'ECG cardiac age estimation',
+    what: 'How old does a heart look?',
     text: [
       'An ECG carries your age. I train networks that read it from twelve leads, and I look inside them to see which part of the heartbeat gave it away.',
     ],
     note: unpublished,
-    skills: ['PyTorch', 'ResNet', 'Transfer learning', 'Integrated gradients'],
+    skills: ['PyTorch', 'ResNet', 'Transfer learning', 'Integrated gradients', 'Explainable AI'],
   },
 ];
 
@@ -90,22 +94,24 @@ export const brain = [
   {
     cue: 'decoder',
     when: '2026',
-    title: 'Every brain says “left” in its own way.',
+    title: 'EEG motor imagery decoding',
+    what: 'Across people and across headsets',
     text: [
-      'Imagine closing your left hand, and a rhythm over the right side of your brain goes quiet. How it goes quiet differs from person to person and from headset to headset.',
-      'I work on decoders that have to cope with both, and that admit when they are not sure.',
+      'Imagine closing your left hand, and a rhythm over the right side of your brain goes quiet. Every brain says “left” in its own way, and every headset hears it differently.',
+      'I work on decoders that cope with both, and that admit when they are not sure.',
     ],
     note: unpublished,
-    skills: ['Riemannian geometry', 'Conformal prediction', 'MNE-Python', 'EEG'],
+    skills: ['Riemannian geometry', 'Conformal prediction', 'MNE-Python', 'EEG processing', 'Brain-computer interfaces'],
   },
   {
     cue: 'rehab',
     when: '2025',
-    title: 'Think of moving, and the hand moves.',
+    title: 'EEG-driven stroke rehabilitation',
+    what: 'Motor imagery classification in a game',
     text: [
-      'A game for people relearning to use a hand after a stroke. A CNN-Transformer reads a single EEG channel, drives an animated hand and hands out medals for effort. Test accuracy on the 3D-ARM-Gaze dataset is 88.3%.',
+      'Think of moving, and the hand moves: a game for people relearning to use a hand after a stroke. A CNN-Transformer reads a single EEG channel and drives an animated hand. Test accuracy on the 3D-ARM-Gaze dataset is 88.3%.',
     ],
-    skills: ['TensorFlow', 'Signal cleaning', 'Real-time feedback'],
+    skills: ['TensorFlow', 'CNN-Transformer', 'EEG cleaning', 'Real-time feedback', 'Python'],
     link: {
       label: 'Stroke rehabilitation on GitHub',
       href: 'https://github.com/therajpoots/EEG-Driven-Motor-Imagery-Classification-for-Gamified-Stroke-Rehabilitation',
@@ -114,11 +120,12 @@ export const brain = [
   {
     cue: 'medargue',
     when: '2025',
-    title: 'A diagnosis should survive an argument.',
+    title: 'MedArgue',
+    what: 'Adversarial clinical decision-support system',
     text: [
-      'MedArgue gives a patient case to a panel of AI agents whose job is to disagree. Fifteen steps later the clinician has a ranked differential with every citation checked against its DOI, and no raw patient data has left the machine.',
+      'A diagnosis should survive an argument. MedArgue gives a patient case to a panel of AI agents whose job is to disagree. Fifteen steps later the clinician has a ranked differential with every citation checked against its DOI, and no raw patient data has left the machine.',
     ],
-    skills: ['DeepSeek-V3 and R1', 'MCP server', 'FastAPI', 'Kotlin', 'De-identification'],
+    skills: ['Multi-agent AI', 'DeepSeek-V3 and R1', 'MCP server', 'FastAPI', 'Kotlin for Android', 'De-identification'],
     card: {
       suit: 'A',
       title: 'MedArgue at work',
@@ -174,9 +181,10 @@ const pulseRepository = 'https://github.com/therajpoots/pulse-system-monitor';
 
 export const pulse = {
   repository: pulseRepository,
-  title: 'Then I took the pulse of a computer.',
+  title: 'Pulse',
+  what: 'Performance monitor for Windows and Linux',
   text: [
-    'Pulse is a performance monitor for Windows and Linux: one 12 MB file, written in Rust, in the place of five separate tools. It watches a machine the way a ward monitor watches a patient. What a PC does not report, it calls “not reported” instead of guessing.',
+    'Then I took the pulse of a computer. Pulse is one 12 MB file, written in Rust, in the place of five separate tools. It watches a machine the way a ward monitor watches a patient. What a PC does not report, it calls “not reported” instead of guessing.',
   ],
   skills: ['Rust', 'HLSL', 'OpenGL', 'GPU drivers', 'Windows and Linux internals'],
   version: '0.7.4',
@@ -279,12 +287,13 @@ export const pulse = {
 };
 
 export const biosim = {
-  title: 'Break it before a patient does.',
+  title: 'Biosim',
+  what: 'BioSignal Simulator, a Python library',
   text: [
-    'An algorithm that has only seen clean recordings fails on real people. Biosim, my Python library, makes realistic body signals and then ruins them the way life does.',
+    'Break it before a patient does: an algorithm that has only seen clean recordings fails on real people. Biosim makes realistic ECG, EEG, EMG, PPG, EDA and breathing signals, and then ruins them the way life does.',
     'The front line is clean, every line behind it is worse off. The heartbeats on this page come from Biosim too.',
   ],
-  skills: ['Python', 'Signal processing', 'Packaging on PyPI', 'EDF and WFDB formats'],
+  skills: ['Python', 'Signal processing', 'Physiological modelling', 'Packaging on PyPI', 'EDF and WFDB formats'],
   install: 'pip install biosignal-simulator',
   links: [
     { label: 'Biosim on PyPI', href: 'https://pypi.org/project/biosignal-simulator/' },
@@ -314,30 +323,42 @@ export const workshop = {
   // `id` is the object in src/film/workshop.js.
   items: [
     {
+      // Not published yet: only its shape and no more than this. No circuit, no figures, no parts.
+      id: 'recorder',
+      when: '2026',
+      title: 'Xlectrographer',
+      text: 'A handheld recorder for the electrical signals of the body. It is not published yet, so its circuits stay under their shields here.',
+      skills: ['Analogue circuit design', 'PCB layout in KiCad', 'Circuit simulation in ngspice'],
+    },
+    {
       id: 'arm',
       when: '2023',
-      title: 'A robotic arm that copies a hand',
-      text: 'An MPU6050 motion sensor reads the hand, an Arduino with a PID controller moves the arm. This one reaches for wherever you point.',
+      title: 'Gesture-controlled robotic arm',
+      text: 'It copies a hand: an MPU6050 motion sensor reads the gesture, and an Arduino moves the arm. This one reaches for wherever you point.',
+      skills: ['Arduino', 'Motion sensing', 'PID control', 'Servo mechanics'],
       photo: { src: '/media/robot-arm.webp', width: 480, height: 480, alt: 'The robotic arm: white printed parts, black servos and an open claw.' },
     },
     {
       id: 'lungs',
       when: '2023',
-      title: 'An ear for hearts and lungs',
-      text: 'CardioRespiAnalyzer, an app I wrote in MATLAB, filters what a stethoscope hears and reads heart rate and breathing from it.',
+      title: 'CardioRespiAnalyzer',
+      text: 'An app for heart and lung sounds. It filters what a stethoscope hears and reads heart rate and breathing from it.',
+      skills: ['MATLAB app development', 'Digital filters', 'Spectral analysis', 'Live plots'],
     },
     {
       id: 'beams',
       when: '2024',
-      title: 'A pulse sensor of hydrogel',
-      text: 'Five beams of PVA hydrogel, 300 to 350 µm long, simulated in COMSOL. The longer the beam, the further a pulse bends it.',
+      title: 'PVA hydrogel heart-rate sensor',
+      text: 'Five beams of PVA hydrogel, 300 to 350 µm long, under the pressure of a pulse. The longer the beam, the further it bends.',
+      skills: ['COMSOL Multiphysics', 'Hydrogel mechanics', 'Sensor design'],
       photo: { src: '/media/hydrogel-beams.webp', width: 983, height: 594, alt: 'COMSOL plots of the five beams, coloured by how far they bend.' },
     },
     {
       id: 'liver',
       when: '2024',
-      title: 'Heat against liver cancer',
-      text: 'A COMSOL model of a heating probe in the liver. It shows how far the heat reaches and how a drug spreads around it.',
+      title: 'Hepatic cancer therapy model',
+      text: 'A heating probe in the liver, simulated. It shows how far the heat reaches and how a drug spreads around it.',
+      skills: ['COMSOL Multiphysics', 'Heat transfer in tissue', 'Drug transport'],
     },
   ],
 };
@@ -348,11 +369,19 @@ export const teaching = {
   when: 'Since October 2025',
   title: 'Now I teach it.',
   text: [
-    'I am a lab engineer at Riphah International University in Lahore, where I studied. I run the biomedical labs and supervise student projects, five so far.',
+    'I am a lab engineer at Riphah International University in Lahore, where I studied. I run the biomedical labs and mentor final-year projects, five so far.',
+    'I try to lead by working alongside people rather than above them. What matters most to me is work that actually helps someone.',
   ],
+  skills: ['Lab sessions', 'Mentoring', 'Laboratory procedures and safety', 'Academic evaluation'],
   // True as long as NAME in src/film/helix.js says so.
   code: 'A cell passes on what it knows by copying it. This helix is written in real codons: read as a protein, it spells RANATALHAKHALID.',
-  listTitle: 'Student projects',
+  coursesTitle: 'Courses taught',
+  courses: [
+    { when: 'Fall 2026', list: ['Medical Image Processing', 'Applications of ICT', 'Basic Electronics', 'Basic Electrical Engineering'] },
+    { when: 'Spring 2026', list: ['Biomedical Signal Processing', 'Artificial Intelligence', 'Object Oriented Programming', 'Circuit Analysis'] },
+    { when: 'Fall 2025', list: ['Applications of ICT', 'Basic Electrical Engineering', 'Signals and Systems', 'Biochemistry'] },
+  ],
+  listTitle: 'Student projects supervised',
   portrait: {
     src: '/media/portrait.webp',
     small: '/media/portrait-small.webp',
@@ -363,16 +392,16 @@ export const teaching = {
   projects: [
     {
       title: 'HealthFi',
-      text: 'ICU signals in real time: anomaly detection and automatic clinical notes',
+      text: 'End-to-end AI for multi-channel ICU signals, with real-time anomaly detection and automated clinical documentation',
       field: 'Critical care',
       href: 'https://github.com/therajpoots/ICU-patient-Sim',
     },
-    { title: 'VeriDX', text: 'Graph retrieval for the differential diagnosis of protein-related diseases', field: 'Diagnostics' },
-    { title: 'Transparent breast cancer diagnostics', text: 'An MCP server that explains its result and writes the report', field: 'Oncology' },
-    { title: 'After an ACL injury', text: 'Rehabilitation that adapts to sensor feedback', field: 'Rehabilitation' },
+    { title: 'Transparent breast cancer diagnostics', text: 'An MCP server framework with explained results and automated reporting', field: 'Oncology' },
+    { title: 'Adaptive rehabilitation system', text: 'For patients with an ACL injury, adjusted by sensor feedback', field: 'Rehabilitation' },
+    { title: 'VeriDX', text: 'MCP-enabled graph retrieval-augmented generation for the differential diagnosis of protein-related diseases', field: 'Diagnostics' },
     {
-      title: 'Indoor air',
-      text: 'Edge AI that measures air quality and acts on it, zone by zone',
+      title: 'IoT indoor air quality system',
+      text: 'Monitoring and active mitigation, zone by zone, with edge AI',
       field: 'Environmental health',
       href: 'https://doi.org/10.2991/978-94-6239-903-7_16',
     },
@@ -385,9 +414,9 @@ export const credits = [
   {
     title: 'Experience',
     rows: [
-      { left: 'Lab Engineer', right: 'Riphah International University, Lahore', note: 'Oct 2025 to present' },
-      { left: 'Undergraduate Research Assistant', right: 'Biosensors Lab, Riphah International University', note: 'May 2024 to Jun 2025. Hydrogel heart-rate sensor in COMSOL, Transformer-CNN for ECG classification with 92% accuracy' },
-      { left: 'Biomedical Engineering Trainee', right: 'Endokare, Pakistan', note: 'Aug to Sep 2024' },
+      { left: 'Lab Engineer', right: 'Riphah International University, Lahore', note: 'Oct 2025 to present. Lab sessions, capstone projects in instrumentation, circuit design and signal processing, laboratory procedures and safety' },
+      { left: 'Undergraduate Research Assistant', right: 'Biosensors Lab, Riphah International University', note: 'May 2024 to Jun 2025. Biosignal processing, multimodal sensing, deep learning and explainable healthcare applications' },
+      { left: 'Biomedical Engineering Trainee', right: 'Endokare, Pakistan', note: 'Aug to Sep 2024. CCD and CMOS sensors in endoscopic imaging, regulatory and client-facing documentation' },
       { left: 'Biomedical Engineering Trainee', right: 'Doctors Hospital & Medical Centre, Lahore', note: 'Aug to Sep 2023. Also supported the Punjab Healthcare Commission compliance audit' },
     ],
   },
@@ -400,25 +429,30 @@ export const credits = [
   {
     title: 'Projects',
     rows: [
+      { left: 'Xlectrographer', right: 'Handheld recorder for the electrical signals of the body', note: '2026, not published yet' },
       { left: 'Pulse', right: 'Performance monitor for Windows and Linux, written in Rust', note: '2026, open source', href: pulse.repository },
       { left: 'Biosim', right: 'Python library for realistic body signals and their noise', note: '2026, open source, on PyPI', href: biosim.links[1].href },
-      { left: 'MedArgue', right: 'AI agents that argue about a diagnosis until the evidence holds', note: '2025' },
-      { left: 'Stroke rehabilitation game', right: 'Steered by a single EEG channel through a CNN-Transformer', note: '2025', href: brain[1].link.href },
-      { left: 'UPEC', right: 'Chest device for ECG, heart sounds and pulse, with its classifier', note: '2024 to 2025, final-year project', href: heart[1].link.href },
-      { left: 'Hydrogel pulse sensor', right: 'Five beams of PVA hydrogel, modelled in COMSOL', note: '2024' },
-      { left: 'Liver cancer therapy', right: 'Heat and drug transport around a probe, modelled in COMSOL', note: '2024' },
+      { left: 'MedArgue', right: 'Adversarial clinical decision-support system, a panel of AI agents', note: '2025' },
+      { left: 'EEG-driven stroke rehabilitation', right: 'A game steered by a single EEG channel through a CNN-Transformer', note: '2025', href: brain[1].link.href },
+      { left: 'UPEC', right: 'Multi-modal portable cardiac diagnostics device', note: '2024 to 2025, final-year project', href: heart[1].link.href },
+      { left: 'PVA hydrogel heart-rate sensor', right: 'Five beams, modelled in COMSOL', note: '2024' },
+      { left: 'Hepatic cancer therapy model', right: 'Heat and drug transport around a probe, modelled in COMSOL', note: '2024' },
       { left: 'CardioRespiAnalyzer', right: 'MATLAB app for heart and lung sounds', note: '2023' },
-      { left: 'Robotic arm', right: 'Follows a hand through a motion sensor, with PID control', note: '2023' },
+      { left: 'Gesture-controlled robotic arm', right: 'Follows a hand through a motion sensor, with PID control', note: '2023' },
     ],
   },
   {
     title: 'Skills',
     rows: [
-      { left: 'Machine learning', right: 'PyTorch, TensorFlow, CNN, LSTM, Transformer, ResNet, integrated gradients, Grad-CAM' },
-      { left: 'Biosignals', right: 'ECG, EEG and EMG feature extraction, wavelet denoising, digital signal processing' },
-      { left: 'Simulation', right: 'COMSOL Multiphysics, MATLAB and Simulink, LabVIEW, Multisim, Proteus, SolidWorks' },
-      { left: 'Hardware', right: 'PCB design, ESP32, Arduino, Raspberry Pi, PIC18' },
-      { left: 'Software', right: 'Python, C++, C#, MATLAB, Flutter and Dart, Kotlin' },
+      { left: 'AI and machine learning', right: 'PyTorch, TensorFlow, CNN, LSTM, Transformer, ResNet, integrated gradients, Grad-CAM, LIME, agentic AI workflows' },
+      { left: 'Signals and images', right: 'ECG, EEG and EMG feature extraction, wavelet denoising, image processing and data analysis in MATLAB and Python' },
+      { left: 'Simulation', right: 'COMSOL Multiphysics, MATLAB and Simulink, LabVIEW' },
+      { left: 'Electronics', right: 'Circuit design, simulation and PCB layout in KiCad, EasyEDA, Multisim and Proteus' },
+      { left: 'Microcontrollers', right: 'ESP32, Arduino, Raspberry Pi, PIC18' },
+      { left: 'Device design', right: 'Housings and chassis in SolidWorks and SketchUp' },
+      { left: 'Mobile', right: 'Flutter and Dart, Kotlin, SQLite, Firebase' },
+      { left: 'Programming', right: 'Python with PyQt, C++, C#, MATLAB, Rust' },
+      { left: 'With people', right: 'Leading several teams, mentoring, resolving conflicts, managing risk' },
       { left: 'Languages', right: 'English (professional), Urdu (native)' },
     ],
   },
@@ -435,20 +469,21 @@ export const credits = [
   {
     title: 'Leadership and service',
     rows: [
-      { left: 'Co-founder and technical lead', right: 'Riphah Society of Engineering and Sciences', note: 'Since 2023. 8+ workshops, 3 industry events' },
+      { left: 'Co-founder and technical team lead', right: 'Riphah Society of Engineering and Sciences', note: '2023 to 2025. 8+ technical workshops, 3 industry events, student research with the faculty' },
       { left: 'Blood donation', right: '34 drives, with Al-Khidmat Foundation for thalassaemia patients' },
       { left: 'Crisis Text Line', right: 'Volunteer crisis counsellor' },
+      { left: 'Ramadan', right: 'Organised iftar drives' },
     ],
   },
   {
     title: 'Certificates',
     rows: [
-      { left: 'Machine Learning Specialization', right: 'DeepLearning.AI and Stanford', note: '2025' },
+      { left: 'Machine Learning Specialization', right: 'DeepLearning.AI and Stanford University', note: '2025' },
       { left: 'Cancer Biology Specialization', right: 'Johns Hopkins University', note: '2025' },
-      { left: 'Healthcare Systems Engineering', right: 'Johns Hopkins University', note: '2023' },
-      { left: 'Writing a Scientific Paper', right: 'École Polytechnique', note: '2023' },
+      { left: 'Foundations of Healthcare Systems Engineering', right: 'Johns Hopkins University', note: '2023' },
+      { left: 'How to Write and Publish a Scientific Paper', right: 'École Polytechnique', note: '2023' },
       { left: 'Healthcare Data Literacy', right: 'UC San Diego', note: '2023' },
-      { left: 'MATLAB and App Building', right: 'MathWorks', note: '2023' },
+      { left: 'MATLAB Onramp and App Building', right: 'MathWorks', note: '2023' },
     ],
   },
 ];
@@ -456,6 +491,7 @@ export const credits = [
 export const contact = {
   title: 'Write to me.',
   text: 'About research, a device, or a question on one of the papers.',
+  gate: 'This keeps robots away from my address.',
 };
 
 export const colophon = [

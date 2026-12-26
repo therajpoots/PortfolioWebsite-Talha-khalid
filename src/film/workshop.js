@@ -1,11 +1,12 @@
-// The workshop: four older projects on one long bench. The camera travels from one to the next; which
-// one is on follows workshop.items in src/content.js.
+// The workshop: a new recorder and four older projects on one long bench. The camera travels from one
+// to the next; which one is on follows workshop.items in src/content.js.
 
 import { Scene } from 'three';
 import { createArm } from './arm.js';
 import { createBeams } from './beams.js';
 import { createLiver } from './liver.js';
 import { createLungs } from './lungs.js';
+import { createRecorder } from './recorder.js';
 import { Track, smooth } from './track.js';
 
 const APART = 46;
@@ -13,6 +14,7 @@ const APART = 46;
 // How the camera sees each object: from where at first, and how it moves on while one reads. On a
 // phone `narrowX` moves it aside for its photograph or its labels, and `fit` steps back.
 const VIEWS = {
+  recorder: { y: -0.4, distance: 50, azimuth: [-30, 24], elevation: [56, 31], roll: [-12, 4], fit: 1.05 },
   arm: { y: 7.6, distance: 47, azimuth: [-34, 8], elevation: [6, 14], roll: [-4, 0], narrowX: 0.12 },
   lungs: { y: -1.6, distance: 60, azimuth: [-24, 30], elevation: [-6, 8], roll: [5, -3] },
   beams: { x: 4.6, y: -1.7, distance: 46, azimuth: [-26, 26], elevation: [38, 22], roll: [-7, 3], narrowX: -0.06, fit: 1.14, room: 2 },
@@ -20,7 +22,7 @@ const VIEWS = {
 };
 
 export async function createWorkshop({ items, light = false } = {}) {
-  const makers = { arm: createArm, lungs: createLungs, beams: createBeams, liver: createLiver };
+  const makers = { recorder: createRecorder, arm: createArm, lungs: createLungs, beams: createBeams, liver: createLiver };
   const things = await Promise.all(items.map((id) => makers[id]({ light })));
   const scene = new Scene();
   things.forEach(({ object }, i) => {
@@ -63,7 +65,7 @@ export async function createWorkshop({ items, light = false } = {}) {
       scene.updateMatrixWorld(true);
       things.forEach((thing, i) => {
         // Only the one in question and, on the way, its neighbour.
-        const near = i === 0 && place < 0 ? 1 : 1 - smooth(0.52, 0.86, Math.abs(place - i - 0.5));
+        const near = i === 0 && place < 0 ? 1 : 1 - smooth(0.38, 0.62, Math.abs(place - i - 0.5));
         const shown = fade * near;
         thing.object.visible = shown > 0.004;
         if (thing.object.visible) thing.update({ stage, delta, fade: shown });

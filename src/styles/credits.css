@@ -27,10 +27,24 @@
   color: var(--grade);
 }
 
+.courses {
+  margin-bottom: 2.6rem;
+}
+
+.courses div,
 .students li {
   display: grid;
   gap: 0.1rem 1.4rem;
   padding: 0.85rem 0;
+}
+
+.courses div + div {
+  border-top: 1px solid var(--ivory-line);
+}
+
+.courses dt {
+  color: var(--ivory);
+  font-weight: 500;
 }
 
 .students li + li {
@@ -63,9 +77,14 @@
     margin-inline: auto 0;
   }
 
+  .courses div,
+  .students li {
+    grid-template-columns: 11.5rem 1fr;
+    align-items: baseline;
+  }
+
   .students li {
     grid-template-columns: 11.5rem 1fr auto;
-    align-items: baseline;
   }
 }
 
@@ -180,26 +199,110 @@
   }
 }
 
-.mail {
-  min-height: 1.7em;
-  font-family: var(--title);
-  font-stretch: 118%;
-  font-size: clamp(1.05rem, 1.9vw, 1.5rem);
+@media (min-width: 900px) and (min-height: 520px) and (max-height: 800px) {
+  .act--contact .beat__card {
+    gap: 0.95rem;
+    padding-bottom: 1rem;
+  }
+
+  .colophon .signature {
+    margin-bottom: 0.2rem;
+    line-height: 1.8;
+  }
+}
+
+/* The check before the address: a picture, five letters, and a way out. */
+.gate {
+  --r: 24px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem 1.4rem;
+  width: 100%;
+  max-width: 24rem;
+  padding: 0.6rem 0.6rem 1.1rem;
+  border-radius: calc(var(--r) * var(--gain));
+  corner-shape: squircle;
+  background: rgb(10 5 7 / 0.86);
+  box-shadow: inset 0 0 0 1px var(--ivory-line);
+}
+
+.gate__picture {
+  width: 100%;
+  height: auto;
+  border-radius: calc((var(--r) - 9.6px) * var(--gain));
+  corner-shape: squircle;
+  background: #0a0507;
+}
+
+.gate__side {
+  display: grid;
+  gap: 0.6rem;
+  align-content: center;
+  padding-inline: 0.7rem;
+}
+
+.gate__side label {
+  font-size: 1rem;
+  line-height: 1.4;
+}
+
+.gate__answer {
+  flex: 1;
+  width: 0;
+  min-width: 0;
+  min-height: 2.4rem;
+  padding: 0;
+  border: 0;
+  outline: 0;
+  background: none;
   color: var(--ivory);
+  font-family: var(--title);
+  font-size: 1.25rem;
+  font-stretch: 130%;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+}
+
+.gate .command:focus-within {
+  box-shadow: inset 0 0 0 1px var(--grade);
+}
+
+.gate__ways {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem 1.3rem;
+}
+
+.gate .link,
+.reached .link {
+  font-size: 0.9375rem;
+}
+
+.reached {
+  display: grid;
+  gap: 1rem;
+}
+
+.act--contact .reached .actions {
+  max-width: none;
+}
+
+.reached__lines {
+  color: var(--ivory);
+  font-variant-numeric: tabular-nums;
   overflow-wrap: anywhere;
 }
 
-.mail a {
-  text-decoration-color: var(--grade);
-  text-decoration-thickness: 1px;
-  text-underline-offset: 0.3em;
-}
+@media (min-width: 900px) and (min-height: 520px) {
+  .gate {
+    grid-template-columns: 21rem minmax(0, 1fr);
+    max-width: 45rem;
+    padding: 0.6rem;
+  }
 
-.mail__state {
-  margin-left: 0.8rem;
-  font-family: var(--text);
-  font-size: 0.9375rem;
-  color: var(--ivory-soft);
+  .gate__side {
+    padding-inline: 0 0.8rem;
+  }
 }
 
 .colophon {

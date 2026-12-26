@@ -4,7 +4,7 @@ The portfolio of a biomedical engineer, told as a film you scroll: **[talha-biom
 
 ![Eighteen moments of the film](docs/scenes.jpg)
 
-The page is one long camera move, and your scroll position is the playhead. It starts at a beating heart, goes through an MRI scanner, takes the ECG device UPEC apart, flies up the carotid artery to the brain and follows a nerve into a hand. Then come the papers as a mountain range, a computer that opens for [Pulse](https://github.com/therajpoots/pulse-system-monitor), [Biosim](https://github.com/therajpoots/Biosim) running live, four older projects on a workbench, and the credits between two strands of DNA. Screenshots are dealt like playing cards.
+The page is one long camera move, and your scroll position is the playhead. It starts at a beating heart, goes through an MRI scanner, takes the ECG device UPEC apart, flies up the carotid artery to the brain and follows a nerve into a hand. Then come the papers as a mountain range, a computer that opens for [Pulse](https://github.com/therajpoots/pulse-system-monitor), [Biosim](https://github.com/therajpoots/Biosim) running live, a new recorder and four older projects on a workbench, and the credits between two strands of DNA. Screenshots are dealt like playing cards.
 
 ## What is real in it
 
@@ -22,7 +22,7 @@ The page is one long camera move, and your scroll position is the playhead. It s
 | Liver | the heat equation around a probe, one contour line for every two degrees |
 | DNA | B-DNA in its real proportions. The sequence is written in human codons: `ATG CGG GCC AAC GCC ACC GCC CTG CAC GCC AAG CAC GCC CTG ATC GAC TAA`, start, RANATALHAKHALID, stop |
 
-Made up are the people under the electrodes, the words of the seven agents and the exercises of the robotic arm. Work that is not published yet is named without results.
+Made up are the people under the electrodes, the words of the seven agents and the exercises of the robotic arm. Work that is not published yet is named without results, and of the Xlectrographer there is only its outside: outline, sockets, buttons and closed shields, no circuit and no tracks.
 
 Everything is drawn with contour lines, and every corner of the interface follows the same rule: one superellipse, with nested corners as offset contours (`src/styles/tokens.css`).
 
@@ -40,6 +40,15 @@ powershell -File tools\scholar-from-this-pc.ps1 -Install   # and -Remove to end 
 ```
 
 A journal that is missing in `src/journals.json` gives a flat ring until somebody enters its impact factor there.
+
+## The address behind the picture
+
+Email and phone number are nowhere in this repository or in the page, only an encrypted copy of them. To open it a visitor reads five letters that rise out of contour lines. The letters become the key (PBKDF2, then AES-GCM), in the browser, without a server and without a third party. For a new address or new pictures:
+
+```bash
+pip install numpy pillow scipy cryptography
+python tools/build_contact.py "Anybody[wdth,wght].ttf" <mail address> <phone number>
+```
 
 ## Light
 
@@ -69,6 +78,7 @@ Netlify builds and publishes every push to `main`. With `[skip netlify]` in the 
 | `src/main.js` | texts, lists, menu, live numbers |
 | `src/deck.js` | the playing cards |
 | `src/yours.js` | what the visitor's browser tells about its machine |
+| `src/contact.js`, `src/contact.json` | the check before the address, and the sealed address |
 | `src/film/index.js` | the director: acts, playhead, input, resolution |
 | `src/film/*.js` | one file per scene or object, each says at the top what it shows |
 | `src/film/solids.js` | the construction kit for all machines: plates, drums, pipes, frames |
@@ -76,6 +86,7 @@ Netlify builds and publishes every push to `main`. With `[skip netlify]` in the 
 | `tools/update-papers.mjs` | the daily job |
 | `tools/build_geometry.py` | builds the anatomy in `public/film` from the atlas |
 | `tools/build_noise.py` | adds the kinds of noise, made with Biosim |
+| `tools/build_contact.py` | draws the pictures of the check and seals the address |
 | `tools/build_fonts.py` | cuts the fonts down to the letters in use |
 
 ## Credits

@@ -396,7 +396,8 @@ export async function createFilm({ canvas, stripCanvas, cues, papers, stops, ben
       const { createBrain } = await import('./brain.js');
       await open('brain', () => createBrain({ light }));
     } },
-    { cue: 'rehab', load: async () => {
+    // The hand hangs in the scene of the brain.
+    { cue: 'rehab', after: 'decoder', load: async () => {
       const { createHand } = await import('./hand.js');
       await join(acts.brain, 'hand', () => createHand({ light }));
     } },
@@ -439,8 +440,10 @@ export async function createFilm({ canvas, stripCanvas, cues, papers, stops, ben
     await started;
     while (scenes.length) {
       scenes.sort((a, b) => distance(a) - distance(b));
+      const next = scenes.find(({ cue }) => cue === scenes[0].after) ?? scenes[0];
+      scenes.splice(scenes.indexOf(next), 1);
       try {
-        await scenes.shift().load();
+        await next.load();
       } catch (error) {
         // One scene less; the page and the other scenes go on.
         console.warn('A scene could not be opened.', error);

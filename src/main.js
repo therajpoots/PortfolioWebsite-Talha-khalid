@@ -1,4 +1,4 @@
-import { biosim, chapters, metrics, papers, person, pulse, workshop } from './content.js';
+import { biosim, chapters, metrics, papers, pulse, workshop } from './content.js';
 import { Cues } from './cues.js';
 import { Deck } from './deck.js';
 import { FrameCounter, describeMachine } from './yours.js';
@@ -281,7 +281,7 @@ document.addEventListener('focusin', ({ target }) => {
   if (window.scrollY < first - 1 || window.scrollY > last + 1) window.scrollTo({ top: Math.ceil(first), behavior: 'auto' });
 });
 
-// ------------------------------------------------------------------ menu, copy, mail
+// ------------------------------------------------------------------ menu, copy, contact
 
 const menu = $('#menu');
 const menuButton = $('.bar__menu');
@@ -338,17 +338,13 @@ $$('[data-copy]').forEach((button) => {
   });
 });
 
-$('#mail').addEventListener('click', async (event) => {
-  const address = `${person.mail.user}@${person.mail.host}`;
-  const line = $('#mail-line');
-  const link = document.createElement('a');
-  link.href = `mailto:${address}`;
-  link.textContent = address;
-  const note = document.createElement('span');
-  note.className = 'mail__state';
-  line.replaceChildren(link, note);
-  if (await copy(address)) note.textContent = 'Copied to your clipboard';
-  event.target.textContent = 'Copy it again';
+// Email and WhatsApp open behind a picture that only people can read, see src/contact.js.
+$('#reach-open').addEventListener('click', async ({ currentTarget }) => {
+  if (currentTarget.getAttribute('aria-expanded') === 'true') return;
+  currentTarget.setAttribute('aria-expanded', 'true');
+  const { openGate } = await import('./contact.js');
+  openGate();
+  remeasure(true);
 });
 
 // ------------------------------------------------------------------ numbers that stay current

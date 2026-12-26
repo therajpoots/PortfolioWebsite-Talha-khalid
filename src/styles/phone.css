@@ -403,6 +403,11 @@
 /* ------------------------------------------------------------------ small phones */
 
 @media (max-height: 700px) {
+  /* Buttons need the room of two lines. */
+  .js .beat__card:has(.controls):not(.beat__card--open) .beat__text p {
+    -webkit-line-clamp: 4;
+  }
+
   .beat__card p,
   .view__more p {
     font-size: 1rem;

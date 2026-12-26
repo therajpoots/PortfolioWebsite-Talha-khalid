@@ -12,7 +12,10 @@ const external = html`target="_blank" rel="noopener"`;
 const paragraphs = (text) => text.map((part) => html`<p>${part}</p>`);
 
 const skills = (list) => html`
-  <p class="took"><span class="took__label">What it took</span> ${list.join(', ')}</p>`;
+  <p class="took"><span class="took__label">Skills</span> ${list.join(', ')}</p>`;
+
+/** What a project is, under its name. */
+const what = (words) => words && html`<p class="what">${words}</p>`;
 
 const textLink = ({ href, label }) => html`<a class="link" href="${href}" ${external}>${label}</a>`;
 
@@ -96,6 +99,7 @@ function beat(entry, options = {}) {
       <article class="beat__card beat__card--${side}">
         <p class="when">${entry.when}</p>
         <h3 class="beat__title">${entry.title}</h3>
+        ${what(entry.what)}
         <div class="beat__text">${paragraphs(entry.text)}</div>
         ${extra}
         ${more(
@@ -242,12 +246,13 @@ function papersAct() {
 /** A list whose entries open one after the other while the film moves on. */
 const steps = (cue, entries) => html`
   <ol class="steps">
-    ${entries.map(({ title, text, when, id }, index) => html`
+    ${entries.map(({ title, text, when, id, skills: used }, index) => html`
       <li class="view" data-index="${index}">
         <h3><button type="button" class="view__row" aria-expanded="true" aria-controls="${cue}-${index}">${title}</button></h3>
         <div class="view__more" id="${cue}-${index}"><div>
           ${when && html`<p class="when">${when}</p>`}
           <p>${text}</p>
+          ${used && skills(used)}
           ${cue === 'machine' && html`<p class="yours" data-yours="${id}" hidden></p>`}
         </div></div>
       </li>`)}
@@ -259,6 +264,7 @@ function pulseAct() {
       <div class="beat" data-cue="pulse" style="--length: 1.9">
         <div class="beat__card beat__card--left">
           <h2 class="act__title" id="pulse-title">${pulse.title}</h2>
+          ${what(pulse.what)}
           <div class="beat__text">${paragraphs(pulse.text)}</div>
           <p class="actions">
             <a class="button" href="${pulse.windows}">Download for Windows</a>
@@ -303,6 +309,7 @@ function biosimAct() {
       <div class="beat" data-cue="biosim" style="--length: 2.1">
         <div class="beat__card beat__card--left">
           <h2 class="act__title" id="biosim-title">${biosim.title}</h2>
+          ${what(biosim.what)}
           <div class="beat__text">${paragraphs(biosim.text)}</div>
           <div class="controls" data-needs-film>
             <div class="choice" role="group" aria-label="Signal">
@@ -353,7 +360,7 @@ function teachingAct() {
           <p class="when">${teaching.when}</p>
           <h2 class="act__title" id="teaching-title">${teaching.title}</h2>
           <div class="beat__text">${paragraphs(teaching.text)}</div>
-          <p class="fine" data-needs-film>${teaching.code}</p>
+          ${more('teaching', skills(teaching.skills), html`<p class="fine" data-needs-film>${teaching.code}</p>`)}
         </div>
       </div>
       <div class="teaching">
@@ -368,6 +375,11 @@ function teachingAct() {
           })}</div>
         </div>
         <div class="teaching__list">
+          <h3>${teaching.coursesTitle}</h3>
+          <dl class="courses">
+            ${teaching.courses.map(({ when, list }) => html`
+              <div><dt>${when}</dt><dd>${list.join(', ')}</dd></div>`)}
+          </dl>
           <h3>${teaching.listTitle}</h3>
           <ul class="students">
             ${teaching.projects.map((project) => html`
@@ -406,6 +418,29 @@ function creditsAct() {
     </section>`;
 }
 
+/** The check before the address. What happens in it stands in src/contact.js. */
+const gate = () => html`
+  <form class="gate" id="gate" hidden>
+    <img class="gate__picture" id="gate-picture" width="720" height="264" alt="Five letters, drawn as mountains in contour lines">
+    <div class="gate__side">
+      <label for="gate-answer">Which five letters rise out of the lines?</label>
+      <div class="command">
+        <input class="gate__answer" id="gate-answer" type="text" maxlength="9" autocomplete="off" autocapitalize="characters" spellcheck="false" enterkeyhint="go">
+        <button type="submit" class="command__copy" id="gate-open">Open</button>
+      </div>
+      <p class="fine" id="gate-note" role="status">${contact.gate}</p>
+      <p class="gate__ways"><button type="button" class="link" id="gate-other">Another picture</button> ${textLink({ href: person.links.linkedin, label: 'LinkedIn instead' })}</p>
+    </div>
+  </form>
+  <div class="reached" id="reached" hidden>
+    <p class="actions">
+      <a class="button" id="reached-mail">Write an email</a>
+      <a class="button" id="reached-chat" ${external}>Message on WhatsApp</a>
+      <a class="button button--quiet" href="${person.links.linkedin}" ${external}>LinkedIn</a>
+    </p>
+    <p class="reached__lines"><span id="reached-address"></span> <button type="button" class="link" data-copy="reached-address">Copy</button><br><span id="reached-number"></span> <button type="button" class="link" data-copy="reached-number">Copy</button></p>
+  </div>`;
+
 function contactAct() {
   const { links } = person;
   return html`
@@ -414,15 +449,16 @@ function contactAct() {
         <div class="beat__card beat__card--left">
           <h2 class="act__title" id="contact-title">${contact.title}</h2>
           <p>${contact.text}</p>
-          <p class="actions">
-            <button class="button" type="button" id="mail">Show my email</button>
+          <p class="actions" id="reach">
+            <button class="button" type="button" id="reach-open" aria-expanded="false" aria-controls="gate">Email and WhatsApp</button>
             <a class="button button--quiet" href="${links.linkedin}" ${external}>LinkedIn</a>
           </p>
-          <p class="mail" id="mail-line" aria-live="polite"></p>
+          ${gate()}
           <p class="actions actions--links">
             ${textLink({ href: links.scholar, label: 'Google Scholar' })}
             ${textLink({ href: links.researchgate, label: 'ResearchGate' })}
             ${textLink({ href: links.github, label: 'GitHub' })}
+            ${textLink({ href: links.linktree, label: 'Linktree' })}
           </p>
           <p class="fine">${person.place}</p>
         </div>
