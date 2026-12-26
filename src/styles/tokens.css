@@ -1,0 +1,81 @@
+@font-face {
+  font-family: 'Anybody';
+  src: url('/fonts/anybody.woff2') format('woff2');
+  font-weight: 200 700;
+  font-stretch: 75% 150%;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Mona Sans';
+  src: url('/fonts/mona-sans.woff2') format('woff2');
+  font-weight: 300 700;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Signature Urdu';
+  src: url('/fonts/signature.woff2') format('woff2');
+  font-display: swap;
+}
+
+@property --grade {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #ff5964;
+}
+
+/*
+  Contours.
+
+  Every corner on this page is the same curve, a superellipse, whose curvature starts at zero
+  instead of jumping like a circular corner. Shapes inside each other are offset contours:
+  they share one centre of curvature, so  inner radius = outer radius - gap.
+
+  Set --r on a shape. A child that sits --gap inside it takes calc(var(--r) - var(--gap)).
+  Browsers without corner-shape draw circular corners with the same concentric radii.
+*/
+:root {
+  --gap: 5px;
+  --gain: 1;
+
+  --theatre: #000;
+  --ink: #060304;
+  --ivory: #f8e9e0;
+  --ivory-text: rgb(248 233 224 / 0.84);
+  --ivory-soft: rgb(248 233 224 / 0.62);
+  --ivory-line: rgb(248 233 224 / 0.16);
+
+  --margin: 6px;
+  --side: 1.4rem;
+  --r-frame: 26px;
+  --bar: 4.4rem;
+
+  --title: 'Anybody', 'Mona Sans', system-ui, sans-serif;
+  --text: 'Mona Sans', system-ui, sans-serif;
+
+  --settle: cubic-bezier(0.16, 1, 0.3, 1);
+
+  transition: --grade 1.2s linear;
+}
+
+@supports (corner-shape: squircle) {
+  :root {
+    --gain: 1.55;
+  }
+}
+
+@media (min-width: 900px) {
+  :root {
+    --margin: 10px;
+    --side: clamp(2.6rem, 5.4vw, 6.5rem);
+    --r-frame: 34px;
+  }
+}
+
+:root[data-grade='heart'] { --grade: #ff5964; }
+:root[data-grade='brain'] { --grade: #a8c0ff; }
+:root[data-grade='papers'] { --grade: #ffc48c; }
+:root[data-grade='pulse'] { --grade: #9fdf2f; }
+:root[data-grade='biosim'] { --grade: #ffb0a4; }
+:root[data-grade='credits'] { --grade: #f3d9cb; }

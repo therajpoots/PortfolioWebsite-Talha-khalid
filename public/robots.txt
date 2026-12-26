@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://talha-biomedical.netlify.app/sitemap.xml

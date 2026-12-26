@@ -1,0 +1,53 @@
+// Where every stretch of the page is, in scroll pixels. The film and the texts read the same marks.
+
+export class Cues {
+  constructor() {
+    this.elements = new Map(
+      [...document.querySelectorAll('[data-cue]')].map((element) => [element.dataset.cue, element]),
+    );
+    this.sections = [...document.querySelectorAll('main > section')].map((element) => ({
+      id: element.id,
+      grade: element.dataset.grade,
+      top: 0,
+      element,
+    }));
+    this.marks = new Map();
+    this.measure();
+  }
+
+  measure() {
+    this.view = window.innerHeight;
+    this.elements.forEach((element, name) => {
+      const box = element.getBoundingClientRect();
+      this.marks.set(name, { top: box.top + window.scrollY, height: box.height });
+    });
+    this.sections.forEach((section) => {
+      section.top = section.element.getBoundingClientRect().top + window.scrollY;
+    });
+    this.length = document.documentElement.scrollHeight - this.view;
+  }
+
+  /** The section in the middle of the screen. */
+  section(position) {
+    const middle = position + this.view * 0.5;
+    return this.sections.findLast((section) => section.top <= middle) ?? this.sections[0];
+  }
+
+  top(name) {
+    return this.marks.get(name).top;
+  }
+
+  /** How far one can scroll while the text of a cue stands still. */
+  span(name) {
+    return Math.max(1, this.marks.get(name).height - this.view);
+  }
+
+  /** 0 is the moment the text comes to rest, 1 the moment it leaves. Before and after count in screens. */
+  at(name, part) {
+    const { top } = this.marks.get(name);
+    const span = this.span(name);
+    if (part < 0) return top + part * this.view;
+    if (part > 1) return top + span + (part - 1) * this.view;
+    return top + part * span;
+  }
+}

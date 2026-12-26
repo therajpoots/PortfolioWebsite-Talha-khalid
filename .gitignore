@@ -1,6 +1,14 @@
 node_modules
+dist
 
 # local env files
 .env
 .env.local
 .env.*.local
+
+# downloads of tools/build_geometry.py
+tools/.cache
+__pycache__
+
+# local design notes, not part of the site
+ui-ux-pro-max-skill-main

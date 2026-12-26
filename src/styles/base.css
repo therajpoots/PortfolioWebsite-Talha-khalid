@@ -1,0 +1,277 @@
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  background: var(--theatre);
+  color: var(--ivory-text);
+  font-family: var(--text);
+  font-size: 100%;
+  -webkit-text-size-adjust: 100%;
+  scrollbar-color: rgb(248 233 224 / 0.28) var(--theatre);
+}
+
+/* On very large screens everything grows together. */
+@media (min-width: 1700px) {
+  html {
+    font-size: clamp(16px, 0.92vw, 27px);
+  }
+}
+
+body {
+  margin: 0;
+  overflow-x: clip;
+  font-size: 1.0625rem;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+
+@media (min-width: 900px) {
+  body {
+    font-size: 1.125rem;
+  }
+}
+
+h1,
+h2,
+h3,
+p,
+ol,
+ul,
+dl,
+dd,
+figure {
+  margin: 0;
+  padding: 0;
+}
+
+ol,
+ul {
+  list-style: none;
+}
+
+img,
+video {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+}
+
+a {
+  color: inherit;
+}
+
+strong {
+  font-weight: 600;
+  color: var(--ivory);
+}
+
+::selection {
+  background: var(--grade);
+  color: #14090a;
+}
+
+:focus-visible {
+  outline: 2px solid var(--grade);
+  outline-offset: 4px;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.skip {
+  position: fixed;
+  z-index: 60;
+  left: 50%;
+  top: calc(var(--margin) + 0.8rem);
+  padding: 0.7rem 1.2rem;
+  border-radius: calc(18px * var(--gain));
+  corner-shape: squircle;
+  background: var(--ivory);
+  color: #14090a;
+  transform: translate(-50%, -6rem);
+}
+
+.skip:focus {
+  transform: translate(-50%, 0);
+}
+
+/* A button is a contour; pointing at it draws the next two contours outside. */
+.button {
+  --r: 20px;
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  min-height: 3.1rem;
+  padding: 0.55rem 1.6rem 0.6rem;
+  border-radius: calc(var(--r) * var(--gain));
+  corner-shape: squircle;
+  background: var(--ivory);
+  color: #17090a;
+  font-weight: 500;
+  line-height: 1.2;
+  text-decoration: none;
+  transition: background-color 0.3s;
+}
+
+.button::before,
+.button::after {
+  content: '';
+  position: absolute;
+  inset: calc(var(--ring) * -1);
+  border: 1px solid var(--grade);
+  border-radius: calc((var(--r) + var(--ring)) * var(--gain));
+  corner-shape: squircle;
+  opacity: 0;
+  transform: scale(0.96);
+  transition: opacity 0.35s, transform 0.55s var(--settle);
+  pointer-events: none;
+}
+
+.button::before { --ring: var(--gap); }
+.button::after { --ring: calc(var(--gap) * 2); }
+
+.button:hover::before,
+.button:focus-visible::before {
+  opacity: 0.85;
+  transform: none;
+}
+
+.button:hover::after,
+.button:focus-visible::after {
+  opacity: 0.4;
+  transform: none;
+  transition-delay: 0.06s;
+}
+
+.button--quiet {
+  background: rgb(248 233 224 / 0.1);
+  color: var(--ivory);
+}
+
+.button--quiet:hover {
+  background: rgb(248 233 224 / 0.16);
+}
+
+@media (max-width: 899px) {
+  .button--wide-only {
+    display: none;
+  }
+}
+
+.button--small {
+  --r: 15px;
+  min-height: 2.4rem;
+  padding: 0.35rem 1.05rem 0.4rem;
+  font-size: 1rem;
+}
+
+.link {
+  color: var(--ivory);
+  text-decoration: underline;
+  text-decoration-color: var(--grade);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.28em;
+  transition: text-underline-offset 0.3s var(--settle);
+}
+
+.link:hover {
+  text-underline-offset: 0.42em;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem 1.2rem;
+}
+
+/* Choices: one outer contour, the options are the contour one gap further in. */
+.choice {
+  --r: 18px;
+  display: inline-flex;
+  flex-wrap: wrap;
+  padding: var(--gap);
+  border-radius: calc(var(--r) * var(--gain));
+  corner-shape: squircle;
+  background: rgb(30 14 16 / 0.62);
+  box-shadow: inset 0 0 0 1px var(--ivory-line);
+}
+
+.choice button {
+  min-height: 2.4rem;
+  padding: 0.3rem 0.95rem 0.36rem;
+  border-radius: calc((var(--r) - var(--gap)) * var(--gain));
+  corner-shape: squircle;
+  color: var(--ivory-text);
+  font-size: 0.9875rem;
+  line-height: 1.2;
+  transition: background-color 0.25s, color 0.25s;
+}
+
+.choice button:hover {
+  color: var(--ivory);
+  background: rgb(248 233 224 / 0.08);
+}
+
+.choice button[aria-pressed='true'] {
+  background: var(--grade);
+  color: #14090a;
+  font-weight: 500;
+}
+
+.command {
+  --r: 18px;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  max-width: 100%;
+  padding: var(--gap) var(--gap) var(--gap) 1.1rem;
+  border-radius: calc(var(--r) * var(--gain));
+  corner-shape: squircle;
+  background: rgb(10 6 7 / 0.72);
+  box-shadow: inset 0 0 0 1px var(--ivory-line);
+}
+
+.command code {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-family: ui-monospace, 'Cascadia Mono', Consolas, monospace;
+  font-size: 0.9375rem;
+}
+
+.command__copy {
+  flex: none;
+  min-height: 2.4rem;
+  padding: 0.3rem 0.95rem 0.36rem;
+  border-radius: calc((var(--r) - var(--gap)) * var(--gain));
+  corner-shape: squircle;
+  background: rgb(248 233 224 / 0.12);
+  color: var(--ivory);
+  font-size: 0.9875rem;
+  transition: background-color 0.25s;
+}
+
+.command__copy:hover {
+  background: rgb(248 233 224 / 0.2);
+}
