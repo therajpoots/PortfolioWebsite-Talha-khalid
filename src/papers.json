@@ -1,0 +1,244 @@
+[
+  {
+    "doi": "10.1016/j.cej.2025.159478",
+    "title": "Reshaping the healthcare world by AI-integrated wearable sensors following COVID-19",
+    "authors": [
+      "Khan B",
+      "Khalid RT",
+      "Wara KU",
+      "Masrur MH",
+      "Khan S",
+      "Khan WU",
+      "Amara U",
+      "Abdullah S"
+    ],
+    "journal": "Chemical Engineering Journal",
+    "reference": "505, 159478",
+    "year": 2025,
+    "online": "2025-01-11",
+    "proceedings": false,
+    "cited": 29
+  },
+  {
+    "doi": "10.1016/j.jsamd.2025.100889",
+    "title": "Hybrid sensor integration in wearable devices for improved cardiovascular health monitoring",
+    "authors": [
+      "Khan B",
+      "Khan W",
+      "Masrur MH",
+      "Khalid RT",
+      "Awais M",
+      "Khan B",
+      "Khoo BL",
+      "Abdullah S"
+    ],
+    "journal": "Journal of Science: Advanced Materials and Devices",
+    "reference": "10(2), 100889",
+    "year": 2025,
+    "online": "2025-04-11",
+    "proceedings": false,
+    "cited": 24
+  },
+  {
+    "doi": "10.1016/j.nanoen.2025.111296",
+    "title": "Advances in polyvinylidene fluoride (PVDF) for self-powered wearable physiological monitoring and energy harvesting applications",
+    "authors": [
+      "Khan B",
+      "Khalid RT",
+      "Masrur MH",
+      "Awais M",
+      "Imdad N",
+      "Hilal ME",
+      "Khan WU",
+      "Riaz Z",
+      "Ahmed SB",
+      "Khan B",
+      "Amara U",
+      "Khoo BL"
+    ],
+    "journal": "Nano Energy",
+    "reference": "143, 111296",
+    "year": 2025,
+    "online": "2025-07-02",
+    "proceedings": false,
+    "cited": 50
+  },
+  {
+    "doi": "10.3390/materproc2025023005",
+    "title": "A semi-automated framework for standardized vertebral measurement with enhanced reproducibility in lumbar spine MRI analysis",
+    "authors": [
+      "Masrur MH",
+      "Khalid RT",
+      "Wara KU",
+      "Alber A",
+      "Ahmad F",
+      "Bibi Z",
+      "Hussain J"
+    ],
+    "journal": "Materials Proceedings",
+    "reference": "23(1), 5",
+    "year": 2025,
+    "online": "2025-08-05",
+    "proceedings": true,
+    "cited": 1
+  },
+  {
+    "doi": "10.1016/j.jsamd.2025.101030",
+    "title": "Electrospun nanofibers for wearable cardiovascular health monitoring",
+    "authors": [
+      "Khan B",
+      "Khalid RT",
+      "Amara U",
+      "Imdad N",
+      "Masrur MH",
+      "Awais M",
+      "Laghari AQ",
+      "Khan B",
+      "Elgendi M",
+      "Khoo BL",
+      "Abdullah S"
+    ],
+    "journal": "Journal of Science: Advanced Materials and Devices",
+    "reference": "10(4), 101030",
+    "year": 2025,
+    "online": "2025-10-25",
+    "proceedings": false,
+    "cited": 12
+  },
+  {
+    "doi": "10.1016/j.cej.2025.170117",
+    "title": "Next-generation wearable ECG systems: soft materials, AI integration, and personalized healthcare applications",
+    "authors": [
+      "Khan B",
+      "Khalid RT",
+      "Masrur MH",
+      "Awais M",
+      "Khan B",
+      "Khoo BL"
+    ],
+    "journal": "Chemical Engineering Journal",
+    "reference": "525, 170117",
+    "year": 2025,
+    "online": "2025-10-26",
+    "proceedings": false,
+    "cited": 30
+  },
+  {
+    "doi": "10.3390/gels12050447",
+    "title": "Advancements in ultrasound gel pad technologies: enhancing diagnostic precision, procedural efficiency, and therapeutic applications",
+    "authors": [
+      "Wara KU",
+      "Masrur MH",
+      "Khalid RT",
+      "Malik H",
+      "Tariq K",
+      "Alber A",
+      "Song SE",
+      "Hussain J",
+      "Abdullah S"
+    ],
+    "journal": "Gels",
+    "reference": "12(5), 447",
+    "year": 2026,
+    "online": "2026-05-19",
+    "proceedings": false,
+    "cited": 0
+  },
+  {
+    "doi": "10.1002/smll.74020",
+    "title": "MXene-based piezoelectric and triboelectric energy harvesters for personalized monitoring and therapeutics",
+    "authors": [
+      "Khan B",
+      "Khalid RT",
+      "Khan B",
+      "Masrur MH",
+      "Hilal ME",
+      "Elgendi M",
+      "Khoo BL"
+    ],
+    "journal": "Small",
+    "reference": "22(40), e74020",
+    "year": 2026,
+    "online": "2026-06-19",
+    "proceedings": false,
+    "cited": 6
+  },
+  {
+    "doi": "10.1016/j.pmatsci.2026.101769",
+    "title": "Emerging trends in conductive PVA hydrogels for wearable personalised health monitoring",
+    "authors": [
+      "Khan B",
+      "Khalid T",
+      "Hilal ME",
+      "Hassan M",
+      "Khan B",
+      "Shokurov AV",
+      "Menon C",
+      "Elgendi M",
+      "Khoo BL"
+    ],
+    "journal": "Progress in Materials Science",
+    "reference": "163, 101769",
+    "year": 2027,
+    "online": "2026-06-23",
+    "proceedings": false,
+    "cited": 17
+  },
+  {
+    "doi": "10.1002/admt.71182",
+    "title": "Chemistry-driven engineering of PEDOT:PSS hydrogels for next-generation bioelectronic interfaces",
+    "authors": [
+      "Khan B",
+      "Ali Z",
+      "Khalid RT",
+      "Sajid A",
+      "Fatima A",
+      "Umar Y",
+      "Masrur MH",
+      "Fatima K",
+      "Mehmood M",
+      "Jan H",
+      "Khan B",
+      "Khoo BL"
+    ],
+    "journal": "Advanced Materials Technologies",
+    "reference": "11(20), e71182",
+    "year": 2026,
+    "online": "2026-08-10",
+    "proceedings": false,
+    "cited": 3
+  },
+  {
+    "doi": "10.1002/smmd.70053",
+    "title": "Next-generation brain health monitoring enabled by integrated wearable AI infrastructure",
+    "authors": [
+      "Masrur MH",
+      "Khan B",
+      "Khalid RT",
+      "Sumaira",
+      "Abdullah S"
+    ],
+    "journal": "Smart Medicine",
+    "reference": "5(5), e70053",
+    "year": 2026,
+    "online": "2026-10-26",
+    "proceedings": false,
+    "cited": 0
+  },
+  {
+    "doi": "10.2991/978-94-6239-903-7_16",
+    "title": "IoT-enabled indoor air quality monitoring and active mitigation system with edge AI and quantum-enhanced multi-zone optimization",
+    "authors": [
+      "Faisal S",
+      "Salamat M",
+      "Sohail S",
+      "Khalid RT"
+    ],
+    "journal": "Proceedings of MTME 2026",
+    "reference": "178–191",
+    "year": 2026,
+    "online": "2026-12-11",
+    "proceedings": true,
+    "cited": 0
+  }
+]
