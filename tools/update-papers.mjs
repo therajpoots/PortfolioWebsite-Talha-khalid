@@ -1,10 +1,12 @@
-// Keeps the papers and the citation numbers of the site up to date. GitHub runs it once a day,
-// see .github/workflows/papers.yml. By hand:
+// Keeps the papers and the citation numbers of the site up to date. GitHub runs it every day, see
+// .github/workflows/papers.yml, and so can any PC, see tools/scholar-from-this-pc.ps1. By hand:
 //
-//   node tools/update-papers.mjs [folder for scholar.json]
+//   node tools/update-papers.mjs [folder for scholar.json] [--numbers-only]
 //
 // 1. It reads the public Google Scholar profile (its robots.txt allows /citations?user=) and writes
 //    the numbers to scholar.json. The page loads that file live, so no new build is needed for it.
+//    Google often turns the servers of GitHub away. Then the last numbers from the profile stay,
+//    plus the citations that Crossref has counted since.
 // 2. It looks for papers that are not in src/papers.json yet: on the profile, and in Crossref under
 //    the ORCID iD. A paper is only added if Crossref knows it as published and lists the author.
 //    Preprints and manuscripts under review are therefore never added.
@@ -20,16 +22,18 @@ const PUBLISHED = new Set(['journal-article', 'proceedings-article', 'book-chapt
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const papersFile = path.join(root, 'src', 'papers.json');
 const numbersFile = path.join(root, 'src', 'scholar.json');
-const output = process.argv[2];
+const numbersOnly = process.argv.includes('--numbers-only');
+const output = process.argv.slice(2).find((word) => !word.startsWith('--'));
+const LIVE = 'https://raw.githubusercontent.com/therajpoots/PortfolioWebsite-Talha-khalid/data/scholar.json';
 
 const pause = (milliseconds) => new Promise((resolve) => {
   setTimeout(resolve, milliseconds);
 });
 
-async function load(url, headers = {}) {
+async function load(url, headers = {}, attempts = 3) {
   let problem;
-  for (let attempt = 0; attempt < 4; attempt += 1) {
-    if (attempt) await pause(4000 * 3 ** attempt);
+  for (let attempt = 0; attempt < attempts; attempt += 1) {
+    if (attempt) await pause(3000 * 3 ** attempt);
     try {
       const response = await fetch(url, { headers, signal: AbortSignal.timeout(30000) });
       if (response.ok) return await response.text();
@@ -60,7 +64,7 @@ async function readScholar() {
     'User-Agent': 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Safari/537.36',
     'Accept-Language': 'en-US,en;q=0.9',
     Accept: 'text/html,application/xhtml+xml',
-  });
+  }, 2);
   // The table beside the list: citations, h-index and i10-index, each for all years and for the last five.
   const table = [...page.matchAll(/class="gsc_rsb_std">(\d+)</g)].map(([, value]) => Number(value));
   if (table.length < 6) throw new Error('Google Scholar answered without the numbers of the profile');
@@ -142,39 +146,73 @@ async function findNew(papers, scholarList) {
   return added;
 }
 
+// ------------------------------------------------------------------ numbers without Google Scholar
+
+/** The h-index: that many papers have been cited at least that many times. */
+const hIndex = (counts) => counts.sort((a, b) => b - a).filter((count, i) => count > i).length;
+
+async function countByCrossref(papers) {
+  const works = await crossref(`filter=${papers.map(({ doi }) => `doi:${doi}`).join(',')}&select=DOI,is-referenced-by-count&rows=${papers.length}`);
+  return Object.fromEntries(works.map((work) => [work.DOI.toLowerCase(), work['is-referenced-by-count']]));
+}
+
+/** The last numbers from the profile, plus what Crossref has counted since. */
+function moveOn(before, counted) {
+  const { base } = before;
+  const cited = Object.fromEntries(Object.entries(base.cited).map(([doi, count]) => {
+    const since = (counted[doi] ?? 0) - (base.counted[doi] ?? 0);
+    return [doi, count + Math.max(0, since)];
+  }));
+  const counts = Object.values(cited);
+  const more = counts.reduce((sum, count) => sum + count, 0) - Object.values(base.cited).reduce((sum, count) => sum + count, 0);
+  return {
+    ...before,
+    citations: base.citations + more,
+    h: Math.max(base.h, hIndex([...counts])),
+    i10: Math.max(base.i10, counts.filter((count) => count >= 10).length),
+    cited,
+  };
+}
+
 // ------------------------------------------------------------------ the run
 
 const papers = JSON.parse(await readFile(papersFile, 'utf8'));
-const kept = JSON.parse(await readFile(numbersFile, 'utf8').catch(() => '{}'));
+const built = JSON.parse(await readFile(numbersFile, 'utf8'));
+const published = await load(LIVE, {}, 1).then(JSON.parse).catch(() => built);
+const before = published.scholar >= built.scholar ? published : built;
 
 let scholar = null;
 try {
   scholar = await readScholar();
 } catch (error) {
-  // The numbers of yesterday stay. New papers can still come from Crossref.
-  console.log(`::warning::Google Scholar could not be read today: ${error.message}`);
+  console.log(`::warning::Google Scholar did not answer (${error.message}). Going on with its numbers of ${before.scholar.slice(0, 10)} and Crossref.`);
 }
 
-const added = await findNew(papers, scholar?.list ?? []);
-if (added.length) {
-  papers.sort((a, b) => a.online.localeCompare(b.online));
-  await writeFile(papersFile, `${JSON.stringify(papers, null, 2)}\n`);
-  added.forEach(({ title, journal }) => console.log(`New paper: ${title} (${journal})`));
+if (!numbersOnly) {
+  const added = await findNew(papers, scholar?.list ?? before.list ?? []);
+  if (added.length) {
+    papers.sort((a, b) => a.online.localeCompare(b.online));
+    await writeFile(papersFile, `${JSON.stringify(papers, null, 2)}\n`);
+    added.forEach(({ title, journal }) => console.log(`New paper: ${title} (${journal})`));
+  }
 }
 
+const now = new Date().toISOString();
+const counted = await countByCrossref(papers);
+let numbers;
 if (scholar) {
+  const { citations, h, i10, years, list } = scholar;
   const cited = Object.fromEntries(papers.flatMap(({ doi, title }) => {
-    const entry = scholar.list.find((other) => sameTitle(other.title, title));
+    const entry = list.find((other) => sameTitle(other.title, title));
     return entry ? [[doi, entry.cited]] : [];
   }));
-  const { citations, h, i10, years } = scholar;
-  const numbers = { updated: new Date().toISOString(), profile: SCHOLAR, citations, h, i10, years, cited };
-  const text = `${JSON.stringify(numbers, null, 2)}\n`;
-  // The copy in src/ is what the page shows until the live file has arrived.
-  if (added.length || !kept.updated) await writeFile(numbersFile, text);
-  if (output) {
-    await mkdir(output, { recursive: true });
-    await writeFile(path.join(output, 'scholar.json'), text);
-  }
-  console.log(`${citations} citations, h-index ${h}, i10-index ${i10}, ${scholar.list.length} papers on the profile, ${papers.length} on the site`);
+  const base = { citations, h, i10, cited, counted };
+  numbers = { updated: now, scholar: now, profile: SCHOLAR, citations, h, i10, years, cited, list, base };
+} else {
+  numbers = { ...moveOn(before, counted), updated: now };
 }
+if (output) {
+  await mkdir(output, { recursive: true });
+  await writeFile(path.join(output, 'scholar.json'), `${JSON.stringify(numbers, null, 2)}\n`);
+}
+console.log(`${numbers.citations} citations, h-index ${numbers.h}, i10-index ${numbers.i10}, ${papers.length} papers on the site`);

@@ -1,5 +1,6 @@
 {
-  "updated": "2026-12-26T20:59:23.611Z",
+  "updated": "2026-12-26T21:05:58.714Z",
+  "scholar": "2026-12-26T21:05:58.714Z",
   "profile": "5fxhlsQAAAAJ",
   "citations": 173,
   "h": 6,
@@ -20,5 +21,83 @@
     "10.1002/admt.71182": 2,
     "10.1002/smmd.70053": 0,
     "10.2991/978-94-6239-903-7_16": 0
+  },
+  "list": [
+    {
+      "title": "Advances in polyvinylidene fluoride (PVDF) for self-powered wearable physiological monitoring and energy harvesting applications",
+      "cited": 48
+    },
+    {
+      "title": "Next-generation wearable ECG systems: Soft materials, AI integration, and personalized healthcare applications",
+      "cited": 39
+    },
+    {
+      "title": "Hybrid sensor integration in wearable devices for improved cardiovascular health monitoring",
+      "cited": 37
+    },
+    {
+      "title": "Electrospun nanofibers for wearable cardiovascular health monitoring",
+      "cited": 23
+    },
+    {
+      "title": "Emerging trends in conductive PVA hydrogels for wearable personalised health monitoring",
+      "cited": 15
+    },
+    {
+      "title": "MXene‐Based Piezoelectric and Triboelectric Energy Harvesters for Personalized Monitoring and Therapeutics",
+      "cited": 6
+    },
+    {
+      "title": "A Semi-Automated Framework for Standardized Vertebral Measurement with Enhanced Reproducibility in Lumbar Spine MRI Analysis",
+      "cited": 3
+    },
+    {
+      "title": "Chemistry‑Driven Engineering of PEDOT: PSS Hydrogels for Next‑Generation Bioelectronic Interfaces",
+      "cited": 2
+    },
+    {
+      "title": "IoT-Enabled Indoor Air Quality Monitoring and Active Mitigation System with Edge AI and Quantum-Enhanced Multi-Zone Optimization",
+      "cited": 0
+    },
+    {
+      "title": "Next‐Generation Brain Health Monitoring Enabled by Integrated Wearable AI Infrastructure",
+      "cited": 0
+    },
+    {
+      "title": "Advancements in Ultrasound Gel Pad Technologies: Enhancing Diagnostic Precision, Procedural Efficiency, and Therapeutic Applications",
+      "cited": 0
+    }
+  ],
+  "base": {
+    "citations": 173,
+    "h": 6,
+    "i10": 5,
+    "cited": {
+      "10.1016/j.jsamd.2025.100889": 37,
+      "10.1016/j.nanoen.2025.111296": 48,
+      "10.3390/materproc2025023005": 3,
+      "10.1016/j.jsamd.2025.101030": 23,
+      "10.1016/j.cej.2025.170117": 39,
+      "10.3390/gels12050447": 0,
+      "10.1002/smll.74020": 6,
+      "10.1016/j.pmatsci.2026.101769": 15,
+      "10.1002/admt.71182": 2,
+      "10.1002/smmd.70053": 0,
+      "10.2991/978-94-6239-903-7_16": 0
+    },
+    "counted": {
+      "10.3390/materproc2025023005": 1,
+      "10.1016/j.cej.2025.159478": 29,
+      "10.1016/j.jsamd.2025.100889": 24,
+      "10.3390/gels12050447": 0,
+      "10.1016/j.jsamd.2025.101030": 12,
+      "10.1016/j.cej.2025.170117": 30,
+      "10.1002/admt.71182": 3,
+      "10.2991/978-94-6239-903-7_16": 0,
+      "10.1016/j.pmatsci.2026.101769": 17,
+      "10.1016/j.nanoen.2025.111296": 50,
+      "10.1002/smmd.70053": 0,
+      "10.1002/smll.74020": 6
+    }
   }
 }
