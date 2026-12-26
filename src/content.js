@@ -33,6 +33,10 @@ export const rhythms = [
   { id: 'pvc', label: 'Extra beats' },
 ];
 
+// For work that is still on its way through a journal: say what it is about and nothing else.
+// No results, no figures, no title, no journal name, no link to its code, until the paper is out.
+const unpublished = 'Unpublished manuscript. The results come here with the paper.';
+
 // ---------------------------------------------------------------- the heart
 
 export const heart = [
@@ -64,14 +68,10 @@ export const heart = [
     when: '2026',
     title: 'How old does a heart look?',
     text: [
-      'An ECG carries your age. The model I built with five co-authors reads it from twelve leads with a mean error of 6.93 years on 2,151 recordings it had never seen, 16% lower than the network we started from. The gain carried over to 11,918 ECGs from three other cohorts.',
-      'Code and protocols are public, the manuscript is in preparation.',
+      'An ECG carries your age. I train networks that read it from twelve leads, and I look inside them to see which part of the heartbeat gave it away.',
     ],
+    note: unpublished,
     skills: ['PyTorch', 'ResNet', 'Transfer learning', 'Integrated gradients'],
-    link: {
-      label: 'ECG age study on GitHub',
-      href: 'https://github.com/therajpoots/A-ResNet-Based-Framework-for-ECG-Cardiac-Age-Estimation-with-Integrated-Gradients-Explainability',
-    },
   },
 ];
 
@@ -84,14 +84,15 @@ export const artery = {
 
 export const brain = [
   {
-    cue: 'geoflow',
+    cue: 'decoder',
     when: '2026',
-    title: 'One decoder, from 64 electrodes down to 3.',
+    title: 'Every brain says “left” in its own way.',
     text: [
-      'GeoFlowNet reads imagined movement from EEG. It learns each person’s resting signature, keeps working when the headset changes, and says how sure it is, with a formal coverage guarantee.',
-      'On people it had never trained on it is right 93.4% of the time (± 3.2), 19.1 points above the baseline, across 27 people and three datasets.',
+      'Imagine closing your left hand, and a rhythm over the right side of your brain goes quiet. How it goes quiet differs from person to person and from headset to headset.',
+      'I work on decoders that have to cope with both, and that admit when they are not sure.',
     ],
-    skills: ['Riemannian geometry', 'Hypernetworks', 'Conformal prediction', 'EEG'],
+    note: unpublished,
+    skills: ['Riemannian geometry', 'Conformal prediction', 'MNE-Python', 'EEG'],
   },
   {
     cue: 'rehab',

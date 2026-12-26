@@ -79,6 +79,7 @@ function beat(entry, options = {}) {
             alt="${entry.image.alt}" loading="lazy" decoding="async">`}
         ${extra}
         ${skills(entry.skills)}
+        ${entry.note && html`<p class="fine">${entry.note}</p>`}
         ${entry.link && html`<p class="actions">${textLink(entry.link)}</p>`}
       </article>
     </div>`;
@@ -102,7 +103,7 @@ function heartAct() {
 }
 
 function brainAct() {
-  const [geoflow, rehab, medargue] = brain;
+  const [decoder, rehab, medargue] = brain;
   const controls = html`
     <div class="controls" data-needs-film>
       <div class="choice" role="group" aria-label="Headset">
@@ -117,7 +118,7 @@ function brainAct() {
   return html`
     <section class="act" id="brain" data-grade="brain" aria-labelledby="brain-title">
       <h2 class="visually-hidden" id="brain-title">Brain</h2>
-      ${beat(geoflow, { side: 'left', length: 1.9, extra: controls })}
+      ${beat(decoder, { side: 'left', length: 1.9, extra: controls })}
       ${beat(rehab, { side: 'right', length: 1.4 })}
       ${beat(medargue, { side: 'left', length: 1.6 })}
     </section>`;

@@ -71,8 +71,8 @@ export async function createFilm({ canvas, stripCanvas, cues, factors, onLead, o
     const brainKeys = [
       { at: at('artery', 0.55), azimuth: 10, elevation: -34, distance: 96, x: 0, y: 1.2, z: 0, fov: 30, shiftX: 0, shiftY: 0, narrowY: 0, small: 0 },
       { at: at('artery', 1), azimuth: 18, elevation: -22, distance: 58, narrowY: 0.1 },
-      { at: at('geoflow', 0.08), azimuth: 48, elevation: 16, distance: 47, shiftX: 0.45, narrowY: 0.34 },
-      { at: at('geoflow', 0.95), azimuth: 72, elevation: 26, distance: 45 },
+      { at: at('decoder', 0.08), azimuth: 48, elevation: 16, distance: 47, shiftX: 0.45, narrowY: 0.34 },
+      { at: at('decoder', 0.95), azimuth: 72, elevation: 26, distance: 45 },
       { at: at('rehab', 0.15), azimuth: 158, elevation: 46, distance: 47, shiftX: -0.46 },
       { at: at('rehab', 0.95), azimuth: 182, elevation: 50, distance: 46 },
       { at: at('medargue', 0.15), azimuth: 262, elevation: 14, distance: 43, shiftX: 0.40 },
@@ -140,7 +140,7 @@ export async function createFilm({ canvas, stripCanvas, cues, factors, onLead, o
 
     // For people who asked for less motion: no camera moves, only cuts between these frames.
     stills = [
-      at('title', 0), at('wards', 0.5), at('upec', 0.5), at('age', 0.5), at('artery', 0.6), at('geoflow', 0.5), at('rehab', 0.5),
+      at('title', 0), at('wards', 0.5), at('upec', 0.5), at('age', 0.5), at('artery', 0.6), at('decoder', 0.5), at('rehab', 0.5),
       at('medargue', 0.5), at('papers', 0.4), ...sites.map((_, i) => first + step * (i + 0.5)), at('pulse', 0.7), at('tour', 0.3),
       at('tour', 0.8), at('biosim', 0.5), at('biosim', 1) + view.height * 1.5, at('contact', 0),
     ];
@@ -234,8 +234,8 @@ export async function createFilm({ canvas, stripCanvas, cues, factors, onLead, o
         camera,
         fade,
         delta,
-        show: smooth(at('geoflow', -0.25), at('geoflow', 0.06), head) * (1 - smooth(at('medargue', -0.2), at('medargue', 0.2), head)),
-        active: smooth(at('geoflow', -0.1), at('geoflow', 0.1), head) * (1 - smooth(at('medargue', 0), at('medargue', 0.4), head)),
+        show: smooth(at('decoder', -0.25), at('decoder', 0.06), head) * (1 - smooth(at('medargue', -0.2), at('medargue', 0.2), head)),
+        active: smooth(at('decoder', -0.1), at('decoder', 0.1), head) * (1 - smooth(at('medargue', 0), at('medargue', 0.4), head)),
       });
       show(acts.brain.scene, camera);
     }
