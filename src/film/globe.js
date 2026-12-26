@@ -6,6 +6,7 @@ import {
 } from 'three';
 import { contour } from './shaders.js';
 import { shared } from './materials.js';
+import { DEGREES, Track, applyOrbit, smooth } from './track.js';
 
 const RADIUS = 5;
 const HOME = [31.55, 74.34];
@@ -198,14 +199,35 @@ export async function createGlobe({ light }) {
   }));
   scene.add(halo);
 
+  let track = null;
   return {
     scene,
-    update({ camera, fade, turn, drawn }) {
-      live.uFade.value = fade;
-      live.uDrawn.value = drawn;
+
+    plan({ at }) {
+      track = new Track([
+        // At the far end of the network cable the Earth comes up.
+        { at: at('tour', -0.8), azimuth: 0, elevation: 0, distance: 90, x: 0, y: 0, z: 0, fov: 30, roll: -24, shiftX: 0.1, shiftY: 0.1, narrowX: 0, narrowY: 0.3, turn: 10, drawn: 0, glow: 1 },
+        { at: at('tour', -0.3), distance: 24, roll: -8, shiftX: 0.44, shiftY: 0.02, narrowY: 0.34, turn: 58, drawn: 1 },
+        { at: at('tour', 0.03), distance: 16.5, roll: 0, shiftX: 0.66, shiftY: -0.7, narrowY: -0.4, turn: 88, glow: 0.5, drawn: 1 },
+        { at: at('tour', 0.95), distance: 15.5, shiftX: 0.3, shiftY: -0.95, narrowY: -0.6, turn: 176, glow: 0.32 },
+        { at: at('biosim', -0.1), distance: 26, shiftX: 0.2, shiftY: -1.5, narrowY: -1.4, turn: 196, glow: 0 },
+      ]);
+      return [at('tour', 0.3), at('tour', 0.8)];
+    },
+
+    isOn: ({ at, head }) => head > at('tour', -0.8) && head < at('biosim', -0.1),
+
+    draw(stage) {
+      const { at, camera, view, state, head } = stage;
+      const pose = track.sample(head);
+      applyOrbit(camera, pose, view);
+      live.uFade.value = pose.glow * smooth(at('tour', -0.8), at('tour', -0.45), head);
+      live.uDrawn.value = pose.drawn;
       // Longitude in the middle of the picture, in degrees.
-      earth.rotation.set(0.16, (-turn * Math.PI) / 180, 0, 'XYZ');
+      const turn = pose.turn + state.time * 0.9 + state.leanX * 4 + state.turn;
+      earth.rotation.set(0.16, -turn * DEGREES, 0, 'XYZ');
       halo.quaternion.copy(camera.quaternion);
+      stage.show(scene);
     },
   };
 }

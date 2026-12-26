@@ -1,11 +1,10 @@
-// Act one and the finale: the heart, its coronary arteries and the UPEC device.
+// Act one and the finale: the heart with its coronary arteries. What stands around it, the scanner,
+// the UPEC device and the twelve leads, comes from files of its own and joins later.
 
-import {
-  CanvasTexture, ExtrudeGeometry, Group, Mesh, MeshBasicMaterial, PlaneGeometry, Scene, Shape, Vector2, Vector3,
-} from 'three';
+import { CatmullRomCurve3, Mesh, Scene, Vector2, Vector3 } from 'three';
 import { loadMesh } from './geometry.js';
 import { lacquerMaterial } from './materials.js';
-import { clamp, smooth } from './track.js';
+import { DEGREES, Track, applyOrbit, clamp, mix, project, smooth } from './track.js';
 
 // The long axis of the left ventricle, from the valves to the apex, in centimetres.
 const BASE = new Vector3(0.2, 2.2, -2.2);
@@ -13,7 +12,7 @@ const APEX = new Vector3(5.0, -3.4, 3.0);
 const ATRIA = new Vector3(-1.5, 1.8, -1.8);
 
 // The great vessels, and on top the three trunks of the aortic arch. The camera flies between
-// those, see planApproach(). Below 3.6 cm lie the coronary arteries, which must stay on the surface.
+// those, see approachArtery(). Below 3.6 cm lie the coronary arteries, which must stay on the surface.
 const VESSELS = { above: 3.6, point: [-0.2, 10.1, -2.8], reach: 3.6 };
 
 const MUSCLE = ['/film/heart.bin', ['aActivation', 'aEctopic', 'aAtrium', 'aVentricle', 'aOpen']];
@@ -70,6 +69,7 @@ const heartFragment = /* glsl */`
   uniform vec3 uSince;       // seconds since the atria, the ventricles, an extra beat
   uniform float uFibrillating;
   uniform float uTime;
+  uniform vec2 uScan;        // height of the scanner's plane and its light
   uniform vec3 uHot;
   varying vec3 vPoint;
   varying vec3 vNormal_;
@@ -78,7 +78,9 @@ const heartFragment = /* glsl */`
   varying vec4 vKind;
   varying float vOpen;
 
-  const vec3 slice = vec3(0.3797, 0.8593, 0.3397);
+  // Slices across the long axis of the heart, and across the body, as a scanner takes them.
+  const vec3 short_ = vec3(0.3797, 0.8593, 0.3397);
+  const vec3 axial = vec3(0.0, 1.0, 0.0);
 
   // How strongly a point glows: dark, then the front arrives, then it fades while it recovers.
   float fired(float since, float delay, float stretch) {
@@ -90,8 +92,10 @@ const heartFragment = /* glsl */`
     vec3 n = normalize(vTurned);
     vec3 view = normalize(vView);
     vec3 flat_ = normalize(vNormal_);
+    vec3 slice = vPoint.y > uScan.x ? axial : short_;
     float field = dot(vPoint, slice) / 0.24;
-    float slope = gradient(field);
+    // Where one kind of slice meets the other the field jumps: there the slope comes from the surface.
+    float slope = min(gradient(field), length(fwidth(vPoint)) / 0.24);
     vec3 along = uTurn * (slice - flat_ * dot(flat_, slice));
     float open = mix(0.30, 1.0, vOpen);
     closeUp = 1.0 - smoothstep(7.0, 17.0, length(vView));
@@ -109,6 +113,11 @@ const heartFragment = /* glsl */`
     vec3 light = s.light;
     light += uEdge * glow * (0.16 + 0.36 * open);
     light += uHot * glow * glow * s.lines * 1.5;
+
+    // The scanner's plane, sharp where it cuts the heart, with a soft edge.
+    float away = abs(vPoint.y - uScan.x);
+    float plane = 1.0 - smoothstep(0.0, 2.6 * uPixel, away / max(gradient(vPoint.y), 1e-5));
+    light += vec3(0.75, 0.88, 1.0) * uScan.y * (plane * 1.5 + exp(-away * away * 2.2) * (0.05 + 0.5 * s.lines));
     gl_FragColor = vec4(develop(light), 1.0);
     #include <colorspace_fragment>
   }
@@ -149,140 +158,10 @@ const coronaryFragment = /* glsl */`
   }
 `;
 
-// The UPEC device: three rounded arms, 120 degrees apart, as in the photograph of the prototype.
-const ARM = 3.15;
-const HALF = 0.72;
-
-const armDistance = /* glsl */`
-  float arm(vec2 p, vec2 direction) {
-    float along = clamp(dot(p, direction), 0.0, ${(ARM - HALF).toFixed(3)});
-    return length(p - direction * along) - ${HALF.toFixed(3)};
-  }
-  float blend(float a, float b, float k) {
-    float h = clamp(0.5 + 0.5 * (b - a) / k, 0.0, 1.0);
-    return mix(b, a, h) - k * h * (1.0 - h);
-  }
-  float outline(vec2 p) {
-    float d = arm(p, vec2(1.0, 0.0));
-    d = blend(d, arm(p, vec2(-0.5, 0.8660)), 0.55);
-    return blend(d, arm(p, vec2(-0.5, -0.8660)), 0.55);
-  }
-`;
-
-function outline(x, y) {
-  const arm = (dx, dy) => {
-    const along = clamp(x * dx + y * dy, 0, ARM - HALF);
-    return Math.hypot(x - dx * along, y - dy * along) - HALF;
-  };
-  const blend = (a, b, k) => {
-    const h = clamp(0.5 + (0.5 * (b - a)) / k);
-    return b * (1 - h) + a * h - k * h * (1 - h);
-  };
-  return blend(blend(arm(1, 0), arm(-0.5, 0.866), 0.55), arm(-0.5, -0.866), 0.55);
-}
-
-function deviceGeometry() {
-  const points = [];
-  for (let i = 0; i < 210; i += 1) {
-    const angle = (i / 210) * Math.PI * 2;
-    let near = 0;
-    let far = ARM + 1;
-    for (let k = 0; k < 24; k += 1) {
-      const middle = (near + far) / 2;
-      if (outline(Math.cos(angle) * middle, Math.sin(angle) * middle) < -0.2) near = middle;
-      else far = middle;
-    }
-    points.push(new Vector2(Math.cos(angle) * near, Math.sin(angle) * near));
-  }
-  const geometry = new ExtrudeGeometry(new Shape(points), {
-    depth: 0.34, bevelEnabled: true, bevelThickness: 0.2, bevelSize: 0.2, bevelSegments: 7, curveSegments: 1,
-  });
-  geometry.translate(0, 0, -0.17);
-  return geometry;
-}
-
-const deviceVertex = /* glsl */`
-  varying vec3 vPoint;
-  varying vec3 vNormal_;
-  varying vec3 vTurned;
-  varying vec3 vView;
-  void main() {
-    vPoint = position;
-    vNormal_ = normal;
-    vec4 seen = modelViewMatrix * vec4(position, 1.0);
-    vTurned = normalMatrix * normal;
-    vView = -seen.xyz;
-    gl_Position = projectionMatrix * seen;
-  }
-`;
-
-const deviceFragment = /* glsl */`
-  uniform vec3 uSince;
-  uniform vec3 uHot;
-  uniform float uOn;
-  varying vec3 vPoint;
-  varying vec3 vNormal_;
-  varying vec3 vTurned;
-  varying vec3 vView;
-  ${armDistance}
-  void main() {
-    vec3 n = normalize(vTurned);
-    float inside = -outline(vPoint.xy);
-    // On top: offset contours of the outline. On the side: slices.
-    float top = smoothstep(0.5, 0.9, normalize(vNormal_).z);
-    float field = mix(vPoint.z / 0.16, inside / 0.105, top);
-    float slope = mix(gradient(vPoint.z / 0.16), gradient(inside / 0.105), top);
-    // The name is engraved in the first arm; the contours keep clear of it.
-    vec2 plate = abs(vPoint.xy - vec2(1.12, 0.0)) - vec2(0.56, 0.14);
-    ink = 1.0 - top * (1.0 - smoothstep(0.0, 0.09, length(max(plate, 0.0))));
-    Surface s = surface(n, normalize(vView), vec3(0.0), field, slope, 1.0);
-
-    vec2 q = vPoint.xy;
-    float electrode = 1e3;
-    for (int k = 0; k < 3; k++) {
-      float turn = float(k) * 2.094395;
-      vec2 d = vec2(cos(turn), sin(turn));
-      vec2 tip = d * 2.42;
-      vec2 side = vec2(-d.y, d.x) * 0.31;
-      electrode = min(electrode, min(length(q - tip - side), length(q - tip + side)));
-    }
-    float edge = gradient(electrode);
-    float disc = (1.0 - smoothstep(0.15 - edge, 0.15 + edge, electrode)) * top;
-    float ring = (1.0 - smoothstep(0.02, 0.02 + edge * 1.5, abs(electrode - 0.24))) * top;
-    float since = min(uSince.y, uSince.z);
-    float pulse = exp(-since * 5.0) * uOn;
-
-    vec3 light = mix(s.light, uLine * (0.35 + 0.7 * s.facing), disc);
-    light += uHot * (disc + ring) * pulse * 1.6;
-    // The signal runs from the electrodes to the middle, contour by contour.
-    float run = exp(-pow((length(q) - (2.6 - since * 7.0)) * 2.2, 2.0));
-    light += uHot * run * s.lines * uOn * 0.9;
-    gl_FragColor = vec4(develop(light), 1.0);
-    #include <colorspace_fragment>
-  }
-`;
-
-function engraving() {
-  const canvas = document.createElement('canvas');
-  canvas.width = 512;
-  canvas.height = 160;
-  const context = canvas.getContext('2d');
-  context.font = "500 104px 'Anybody', sans-serif";
-  context.fontStretch = 'expanded';
-  context.textAlign = 'center';
-  context.textBaseline = 'middle';
-  context.fillStyle = '#ffd9c9';
-  context.fillText('UPEC', 256, 84);
-  const texture = new CanvasTexture(canvas);
-  texture.anisotropy = 4;
-  return texture;
-}
-
 export async function createHeart({ light = false } = {}) {
   const [muscle, arteries] = await Promise.all([
     loadMesh(...MUSCLE),
     loadMesh('/film/coronaries.bin', ['aReach', 'aVentricle'], { finer: !light }),
-    document.fonts.load("500 104px 'Anybody'"),
   ]);
 
   const live = {
@@ -290,56 +169,172 @@ export async function createHeart({ light = false } = {}) {
     uAtria: { value: 0 },
     uSince: { value: new Vector3(9, 9, 9) },
     uFibrillating: { value: 0 },
+    uScan: { value: new Vector2(99, 0) },
     uHot: { value: new Vector3(1.0, 0.3, 0.2) },
-    uOn: { value: 1 },
   };
   const scene = new Scene();
-  const body = new Group();
-  scene.add(body);
   const muscleMaterial = lacquerMaterial({ palette: 'heart', uniforms: live, vertex: heartVertex, fragment: heartFragment });
   const arteryMaterial = lacquerMaterial({ palette: 'heart', uniforms: live, vertex: coronaryVertex, fragment: coronaryFragment });
   const heartMesh = new Mesh(muscle, muscleMaterial);
   const arteryMesh = new Mesh(arteries, arteryMaterial);
   heartMesh.frustumCulled = false;
   arteryMesh.frustumCulled = false;
-  body.add(heartMesh, arteryMesh);
+  scene.add(heartMesh, arteryMesh);
 
-  const deviceMaterial = lacquerMaterial({ palette: 'device', uniforms: live, vertex: deviceVertex, fragment: deviceFragment });
-  const device = new Group();
-  const shell = new Mesh(deviceGeometry(), deviceMaterial);
-  const plate = new Mesh(new PlaneGeometry(1.42, 0.445), new MeshBasicMaterial({ map: engraving(), transparent: true, opacity: 0.85, depthWrite: false }));
-  plate.position.set(1.12, 0, 0.383);
-  device.add(shell, plate);
-  device.scale.setScalar(1.12);
-  scene.add(device);
+  let smooth_ = null; // the heart with the smoother vessels, for the flight between them
+  const beside = {};
+  let opening = null;
+  let closing = null;
+  let approach = null;
+  const target = new Vector3();
+  const lead = { x: 0, y: 0, z: 0, label: '' };
+
+  /** From the last orbit around the heart into the wall of the left common carotid. */
+  function planApproach({ camera, view, at, acts }) {
+    const pose = opening.sample(at('artery', -0.12));
+    applyOrbit(camera, pose, view);
+    const entry = acts.artery.entry(new Vector3());
+    const above = entry.clone().setY(entry.y + 1.5);
+    approach = {
+      path: new CatmullRomCurve3([camera.position.clone(), new Vector3(1.6, 8.4, 8.4), new Vector3(0.25, 9.3, 1.6), entry], false, 'centripetal'),
+      aim: new CatmullRomCurve3([new Vector3(pose.x, pose.y, pose.z), new Vector3(-0.1, 8.6, -2.6), new Vector3(-0.25, 10.3, -2.8), above], false, 'centripetal'),
+      entry,
+      shiftX: view.narrow ? 0 : pose.shiftX,
+      shiftY: view.narrow ? pose.narrowY : pose.shiftY,
+    };
+  }
+
+  function approachArtery(stage, t) {
+    const { camera, view } = stage;
+    if (!approach) planApproach(stage);
+    approach.path.getPoint(t, camera.position);
+    approach.aim.getPoint(t, target);
+    camera.up.set(0, 1, 0);
+    camera.lookAt(target);
+    const left = 1 - smooth(0, 0.5, t);
+    project(camera, mix(26, view.narrow ? 88 : 74, smooth(0.1, 1, t)), view, approach.shiftX * left, approach.shiftY * left);
+    return camera.position.distanceTo(approach.entry) < 0.40;
+  }
+
+  function beat({ heartbeat, calm }, fade) {
+    const { sinceAtria, sinceVentricles, sinceEctopic } = heartbeat;
+    const squeeze = (t) => smooth(0.05, 0.27, t) * (1 - smooth(0.33, 0.58, t));
+    live.uVentricles.value = calm ? 0 : Math.max(squeeze(sinceVentricles), 0.75 * squeeze(sinceEctopic * 0.85));
+    live.uAtria.value = calm ? 0 : smooth(0.04, 0.13, sinceAtria) * (1 - smooth(0.14, 0.27, sinceAtria));
+    live.uSince.value.set(sinceAtria, sinceVentricles, sinceEctopic);
+    live.uFibrillating.value = heartbeat.fibrillating;
+    muscleMaterial.uniforms.uFade.value = fade;
+    arteryMaterial.uniforms.uFade.value = fade;
+  }
 
   return {
     scene,
-    body,
-    device,
-    /** Swaps in the heart with the smoother vessels. They take longer to work out, so the film starts without. */
+    lead,
+    uniforms: live,
+
+    /** Works out the heart with the smoother vessels. That takes longer, so the film starts without. */
     async polish() {
-      const fine = await loadMesh(...MUSCLE, { focus: VESSELS });
-      heartMesh.geometry.dispose();
-      heartMesh.geometry = fine;
+      smooth_ = await loadMesh(...MUSCLE, { focus: VESSELS });
     },
-    update({ heartbeat, camera, fade, calm, spotlight = 0 }) {
-      const { sinceAtria, sinceVentricles, sinceEctopic } = heartbeat;
-      const squeeze = (t) => smooth(0.05, 0.27, t) * (1 - smooth(0.33, 0.58, t));
-      live.uVentricles.value = calm ? 0 : Math.max(squeeze(sinceVentricles), 0.75 * squeeze(sinceEctopic * 0.85));
-      live.uAtria.value = calm ? 0 : smooth(0.04, 0.13, sinceAtria) * (1 - smooth(0.14, 0.27, sinceAtria));
-      live.uSince.value.set(sinceAtria, sinceVentricles, sinceEctopic);
-      live.uFibrillating.value = heartbeat.fibrillating;
-      scene.updateMatrixWorld(true);
-      [heartMesh, shell].forEach((mesh) => {
-        mesh.modelViewMatrix.multiplyMatrices(camera.matrixWorldInverse, mesh.matrixWorld);
-        mesh.material.uniforms.uTurn.value.setFromMatrix4(mesh.modelViewMatrix);
-      });
-      // While the device is in front, the heart steps back into the dark.
-      muscleMaterial.uniforms.uFade.value = fade * (1 - 0.62 * spotlight);
-      arteryMaterial.uniforms.uFade.value = fade * (1 - 0.62 * spotlight);
-      deviceMaterial.uniforms.uFade.value = fade;
-      plate.material.opacity = 0.85 * fade;
+
+    /** The scanner, the device or the leads join the scene. */
+    join(name, thing) {
+      beside[name] = thing;
+      scene.add(thing.object);
+    },
+
+    plan({ at, view }) {
+      opening = new Track([
+        // The first key is also the poster image, see .film__poster in src/styles/film.css.
+        { at: at('title', 0), azimuth: 50, elevation: 5, distance: 54, x: 0.5, y: 3.1, z: 0, fov: 26, roll: 0, shiftX: 0.40, shiftY: 0.13, narrowX: 0.24, narrowY: 0.42, fit: 1, room: 1, ring: 0, device: 0, open: 0, dim: 0, limbs: 0, chest: 0 },
+        { at: at('title', 1), azimuth: 34, elevation: 8, distance: 46, y: 3.2, shiftY: 0.04 },
+        // The scanner comes down around the heart.
+        { at: at('wards', -0.55), azimuth: 26, elevation: 15, distance: 50, shiftX: 0.38, shiftY: 0, narrowX: 0, narrowY: 0.36, ring: 0 },
+        { at: at('wards', 0.02), azimuth: 16, elevation: 36, distance: 74, y: 2.6, room: 1.75, ring: 1 },
+        { at: at('wards', 0.9), azimuth: -24, elevation: 58, distance: 66, ring: 1 },
+        // Through its bore, past the heart, and out below.
+        { at: at('wards', 1.22), azimuth: -34, elevation: 62, distance: 21, y: 3.0, fov: 46, shiftX: 0.16, narrowY: 0.12, room: 1, ring: 1 },
+        { at: at('wards', 1.46), azimuth: -40, elevation: 6, distance: 8.6, fov: 78, shiftX: 0, narrowY: 0, ring: 1 },
+        { at: at('wards', 1.70), azimuth: -30, elevation: -54, distance: 16, fov: 52, shiftX: -0.1, narrowY: 0.12, ring: 1, device: 0 },
+        { at: at('upec', -0.02), azimuth: 6, elevation: -18, distance: 40, y: 2.8, fov: 28, shiftX: -0.40, narrowY: 0.34, ring: 0.45, device: 0.6, dim: 0.7 },
+        // UPEC opens.
+        { at: at('upec', 0.14), azimuth: 26, elevation: 4, distance: 43, y: 2.6, fov: 26, shiftX: -0.42, fit: 1.08, room: 1.6, ring: 0, device: 1, open: 0, dim: 1 },
+        { at: at('upec', 0.50), azimuth: 40, elevation: 10, distance: 45, shiftX: -0.44, device: 1, open: 1, dim: 1 },
+        { at: at('upec', 0.82), azimuth: 58, elevation: 12, distance: 45, shiftX: -0.44, device: 1, open: 1, dim: 1 },
+        { at: at('upec', 1.06), azimuth: 64, elevation: 10, distance: 46, shiftX: -0.40, device: 1, open: 0, dim: 0.9 },
+        // Twelve leads: first from the front, then from above.
+        { at: at('age', -0.4), azimuth: 34, elevation: 6, distance: 66, y: 2.9, shiftX: 0, device: 0, dim: 0.1, limbs: 0.4 },
+        { at: at('age', 0.02), azimuth: 6, elevation: 4, distance: 84, shiftX: 0.40, fit: 1.24, room: 2, dim: 0, limbs: 1, chest: 0 },
+        { at: at('age', 0.42), azimuth: -8, elevation: 12, distance: 80, limbs: 1, chest: 0.25 },
+        { at: at('age', 0.95), azimuth: -26, elevation: 56, distance: 82, y: 2.2, z: 1.6, limbs: 0.42, chest: 1 },
+        { at: at('artery', -0.12), azimuth: -16, elevation: 14, distance: 27, x: -0.2, y: 5.6, z: -0.6, shiftX: 0.12, narrowY: 0.1, fit: 1, room: 1, limbs: 0, chest: 0 },
+      ]);
+      closing = new Track([
+        { at: at('contact', 0) - view.height * 0.9, azimuth: 118, elevation: -16, distance: 70, x: 0.5, y: 2.9, z: 0, fov: 26, roll: -14, shiftX: 0.36, narrowY: 0.36 },
+        { at: at('contact', 0), azimuth: 46, elevation: 5, distance: 45, roll: 0, hold: true },
+      ]);
+      approach = null;
+      return [at('title', 0), at('wards', 0.35), at('upec', 0.62), at('age', 0.15), at('contact', 0)];
+    },
+
+    isOn({ at, view, head }) {
+      return head < at('artery', 0.26) || (head > at('contact', 0) - view.height * 0.9 && head < at('contact', 1) + view.height * 2);
+    },
+
+    draw(stage) {
+      const { at, view, camera, state, heartbeat, head, acts, onLead } = stage;
+      const { scanner, device, leads } = beside;
+      // Four times the triangles, so only while the camera is on its way to the vessels.
+      const close = smooth_ && head > at('age', 1) && head < at('artery', 1);
+      heartMesh.geometry = close ? smooth_ : muscle;
+      if (head > at('artery', 0.26)) {
+        const from = at('contact', 0) - view.height * 0.9;
+        stage.orbit(closing.sample(head), { turn: 1 });
+        [scanner, device, leads].forEach((thing) => {
+          if (thing) thing.object.visible = false;
+        });
+        live.uScan.value.set(99, 0);
+        beat(stage, smooth(from, from + view.height * 0.7, head));
+        stage.show(scene);
+        return;
+      }
+
+      const pose = opening.sample(head);
+      const enter = acts.artery ? clamp((head - at('artery', -0.12)) / (at('artery', 0.26) - at('artery', -0.12))) : 0;
+      if (enter > 0) {
+        stage.inside = approachArtery(stage, enter);
+        if (stage.inside) return;
+      } else {
+        stage.orbit(pose, { turn: 1 });
+        heartbeat.lead(pose.azimuth + state.turn, lead);
+        onLead(lead.label, heartbeat.rhythm.rate);
+      }
+
+      // The scan runs from the crown of the vessels to the apex while the words about it are read.
+      const scan = clamp((head - at('wards', 0.02)) / (at('wards', 1.05) - at('wards', 0.02)));
+      const back = smooth(at('upec', 0.3), at('upec', 0.8), head);
+      const lamp = smooth(0, 0.06, scan) * (1 - smooth(0.93, 1, scan));
+      live.uScan.value.set(mix(mix(12.4, -5.2, scan), 12.4, back), scanner ? lamp : 0);
+
+      beat(stage, 1 - 0.66 * clamp(pose.dim));
+      scanner?.update({ arrive: clamp(pose.ring), fade: 1 });
+      if (device) {
+        const arrive = clamp(pose.device);
+        device.object.visible = arrive > 0.01;
+        if (device.object.visible) {
+          const open = clamp(pose.open);
+          const angle = (pose.azimuth + state.turn - 4) * DEGREES;
+          const away = mix(24, 12, arrive);
+          device.object.position.set(0.5 + Math.sin(angle) * away, mix(-13, 2.5, arrive) + open * 0.5, Math.cos(angle) * away);
+          // Closed it faces the camera; open it lies back, so that its layers stand above each other.
+          const wobble = Math.sin(state.time * 0.5) * 0.05;
+          device.object.rotation.set(-0.16 - 1.02 * open + (1 - arrive) * 1.5, angle + 0.3 - 0.24 * open + (1 - arrive) * 1.8, 0.1 + 0.42 * open + wobble, 'YXZ');
+          device.object.updateMatrixWorld(true);
+          device.update({ open, camera, view, fade: 1, since: Math.min(heartbeat.sinceVentricles, heartbeat.sinceEctopic) });
+        }
+      }
+      leads?.update({ camera, view, limbs: clamp(pose.limbs), chest: clamp(pose.chest) });
+      stage.show(scene);
     },
   };
 }

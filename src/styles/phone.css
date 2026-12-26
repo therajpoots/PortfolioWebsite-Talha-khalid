@@ -1,0 +1,579 @@
+/*
+  The phone is not a small desktop. The film fills the screen, its subject stands in the upper half,
+  and the words are a caption at the bottom, within reach of the thumb. What is secondary waits
+  behind "More". Segments at the top show the chapters, as in a story.
+*/
+
+/* Nothing hides behind the camera of a phone that lies on its side. */
+:root {
+  --side: max(1.4rem, env(safe-area-inset-left, 0px) + 0.6rem, env(safe-area-inset-right, 0px) + 0.6rem);
+}
+
+.beat__card,
+.beat__card--right,
+.beat__card--caption {
+  justify-content: flex-end;
+  gap: 0.8rem;
+  width: 100%;
+  margin-left: 0;
+  padding: 46svh var(--side) calc(var(--margin) + 1.3rem + env(safe-area-inset-bottom, 0px));
+}
+
+.beat__card::before,
+.beat__card--caption::before {
+  inset: 36svh 0 0;
+  background: linear-gradient(to bottom, rgb(6 3 4 / 0), rgb(6 3 4 / 0.74) 32%, rgb(6 3 4 / 0.93) 62%);
+}
+
+.beat__title {
+  font-size: clamp(1.6rem, 7.6vw, 2.1rem);
+}
+
+.act__title {
+  font-size: clamp(1.8rem, 8.4vw, 2.5rem);
+}
+
+.beat__text {
+  gap: 0.7rem;
+}
+
+.beat__card p {
+  line-height: 1.5;
+}
+
+/* Closed, a caption shows the start of its text; "More" brings the rest. */
+.js .beat__card:not(.beat__card--open) .beat__text p {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 6;
+}
+
+.js .beat__card:not(.beat__card--open) .beat__text p + p {
+  display: none;
+}
+
+/* Two buttons need room as well. */
+.js .beat[data-cue='pulse'] .beat__card:not(.beat__card--open) .beat__text p {
+  -webkit-line-clamp: 4;
+}
+
+/* The buttons stand in one row that can be pushed sideways. */
+.controls {
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  margin-inline: calc(var(--side) * -1);
+  padding-inline: var(--side);
+  scrollbar-width: none;
+}
+
+.controls::-webkit-scrollbar {
+  display: none;
+}
+
+.controls :is(.choice, .wish) {
+  flex: none;
+}
+
+.controls .choice {
+  flex-wrap: nowrap;
+}
+
+.beat__card .actions {
+  gap: 0.7rem;
+}
+
+.beat__card .actions .button {
+  min-height: 2.9rem;
+  padding-inline: 1.15rem;
+  font-size: 0.9875rem;
+}
+
+/* ------------------------------------------------------------------ more */
+
+.js .more {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+  margin-block: -0.35rem -0.6rem;
+  color: var(--grade);
+}
+
+.more::after {
+  content: '';
+  width: 0.5rem;
+  height: 0.5rem;
+  margin-top: 0.25rem;
+  border: solid currentcolor;
+  border-width: 1.5px 0 0 1.5px;
+  border-top-left-radius: 2px;
+  rotate: 45deg;
+  transition: rotate 0.4s var(--settle);
+}
+
+.more[aria-expanded='true']::after {
+  margin-top: -0.2rem;
+  rotate: 225deg;
+}
+
+.js .beat__more {
+  display: none;
+}
+
+.js .beat__card--open .beat__more {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.8rem;
+}
+
+/* Opened, the caption becomes a sheet that covers the film. If it is taller than the screen, it
+   scrolls by itself. */
+.beat__card.beat__card--open {
+  justify-content: flex-start;
+  max-height: 100svh;
+  padding-top: calc(var(--bar) + 0.6rem);
+  overflow-y: auto;
+  background: linear-gradient(to bottom, rgb(6 3 4 / 0.2), rgb(6 3 4 / 0.93) 34%);
+}
+
+.beat__card--open::before {
+  display: none;
+}
+
+.beat__card--open > * {
+  flex: none;
+}
+
+.beat__card--open > :first-child {
+  margin-top: auto;
+}
+
+/* ------------------------------------------------------------------ opening */
+
+.act--title .beat__card--title {
+  gap: 0.8rem;
+  width: 100%;
+  padding: calc(var(--bar) + 1rem) var(--side) calc(var(--margin) + 11rem);
+}
+
+.act--title .beat__card--title::before {
+  inset: 34% 0 0;
+  background: linear-gradient(to top, rgb(6 3 4 / 0.92) 40%, rgb(6 3 4 / 0));
+}
+
+.strip {
+  top: calc(100svh - 10.4rem - var(--margin));
+  height: 10.4rem;
+}
+
+.strip__canvas {
+  inset: 0 0 auto;
+  height: 6.4rem;
+}
+
+.strip__panel {
+  inset: 0 var(--side) calc(1.1rem + env(safe-area-inset-bottom, 0px));
+  justify-content: space-between;
+  width: auto;
+}
+
+.strip__panel .choice {
+  --r: 16px;
+}
+
+.strip__panel .choice button {
+  padding-inline: 0.68rem;
+  font-size: 0.9375rem;
+}
+
+.strip__hint {
+  display: none;
+}
+
+/* ------------------------------------------------------------------ bar, segments, pause */
+
+.bar {
+  gap: 0.6rem;
+  padding-right: 1rem;
+}
+
+.bar .button--small {
+  display: none;
+}
+
+.reel {
+  position: absolute;
+  top: 0.55rem;
+  left: calc(var(--side) - var(--margin));
+  right: calc(var(--side) - var(--margin));
+  display: flex;
+  gap: 4px;
+  pointer-events: none;
+}
+
+.reel i {
+  flex: 1;
+  height: 2.5px;
+  overflow: hidden;
+  border-radius: 2px;
+  background: rgb(248 233 224 / 0.22);
+}
+
+.reel i::after {
+  content: '';
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--ivory);
+  transform-origin: 0 50%;
+  transform: scaleX(var(--part, 0));
+}
+
+.playhead {
+  top: calc(var(--margin) + 0.85rem);
+  right: calc(var(--margin) + 4.7rem);
+  bottom: auto;
+}
+
+.playhead__button {
+  width: 2.75rem;
+  height: 2.75rem;
+}
+
+.playhead__track {
+  stroke: transparent;
+  fill: transparent;
+}
+
+.playhead__done {
+  display: none;
+}
+
+/* ------------------------------------------------------------------ lists */
+
+.numbers {
+  gap: 0.2rem 1.7rem;
+}
+
+.range__panel,
+.walk__panel {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 1rem;
+  width: 100%;
+  min-height: 100svh;
+  padding: calc(var(--bar) + 1rem) var(--side) calc(var(--margin) + 1.6rem + env(safe-area-inset-bottom, 0px));
+}
+
+.range__panel::before,
+.walk__panel::before {
+  inset: 38svh 0 0;
+  width: auto;
+  background: linear-gradient(to bottom, rgb(6 3 4 / 0), rgb(6 3 4 / 0.78) 34%, rgb(6 3 4 / 0.95) 66%);
+}
+
+.js :is(.summit:not(.summit--active), .view:not(.view--active)) {
+  display: none;
+}
+
+.summit__more > div {
+  padding-left: 0;
+}
+
+.summit__row {
+  grid-template-columns: 2.9rem 1fr auto;
+}
+
+.range__total > span:last-child {
+  display: none;
+}
+
+.summit__authors {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.summit__row > *,
+.view__row::before,
+.view__row::after {
+  padding-block: 0.2rem;
+}
+
+.summit__more > div > :last-child {
+  margin-bottom: 0;
+}
+
+.view__more > div::after {
+  content: none;
+}
+
+/* The same height for every entry, so that the words do not jump from step to step. */
+.js .steps {
+  display: flex;
+  align-items: flex-start;
+  min-height: 9.6rem;
+}
+
+.view__row {
+  font-size: 1.375rem;
+}
+
+.walk .act__title {
+  margin-bottom: 0.4rem;
+}
+
+/* ------------------------------------------------------------------ cards */
+
+.beat > .table {
+  position: sticky;
+  z-index: 0;
+  top: 0;
+  height: 54svh;
+  margin-top: -100svh;
+  margin-bottom: 46svh;
+  padding: calc(var(--bar) + 0.6rem) var(--side) 0;
+}
+
+.walk--cards .table {
+  order: -1;
+  height: 47svh;
+  margin-bottom: auto;
+}
+
+.walk--cards .steps {
+  min-height: 7.4rem;
+}
+
+.card {
+  --r: 17px;
+  --edge: 5px;
+  width: min(100%, var(--ratio) * 42svh);
+}
+
+.card__head {
+  font-size: 0.875rem;
+}
+
+.table--corner {
+  --photo: clamp(7.4rem, 22vw, 12rem);
+  position: absolute;
+  top: calc(var(--bar) + 1rem);
+  left: calc(var(--side) - 0.4rem);
+  width: var(--photo);
+  height: calc(var(--photo) + 1.8rem);
+}
+
+.table--corner .deck {
+  position: absolute;
+  inset: 0;
+}
+
+.table--corner .card {
+  --r: 13px;
+  --edge: 4px;
+  inset: 0 auto auto 0;
+  width: min(100%, var(--ratio) * var(--photo));
+}
+
+.table--corner .card__title {
+  display: none;
+}
+
+/* The portrait is large enough here, whatever the screen. */
+.table--portrait .card {
+  width: 100%;
+}
+
+/* ------------------------------------------------------------------ without the film */
+
+/* There is no room beside the words, so the stills stay dim behind them. */
+:is(.no-film, html:not(.js)) :is(#heart, #brain, #papers, #pulse, #biosim, #workshop, #teaching, #contact)::before {
+  opacity: 0.34;
+}
+
+:is(.no-film, html:not(.js)) .beat:not([data-cue='title']) > .beat__card::before {
+  display: none;
+}
+
+/* ------------------------------------------------------------------ small phones */
+
+@media (max-height: 700px) {
+  .beat__card p,
+  .view__more p {
+    font-size: 1rem;
+    line-height: 1.42;
+  }
+
+  .beat__card,
+  .beat__card--right,
+  .beat__card--caption {
+    gap: 0.6rem;
+    padding-top: 40svh;
+  }
+
+  .beat__card .button {
+    min-height: 2.75rem;
+  }
+}
+
+/* ------------------------------------------------------------------ a phone on its side */
+
+/* Wide and low: the words take one half of the picture again, and its subject the other. */
+@media (min-aspect-ratio: 13/10) {
+  .beat__card,
+  .beat__card--right,
+  .beat__card--caption {
+    justify-content: center;
+    gap: 0.5rem;
+    width: 54vw;
+    padding: 3.6rem 1rem 1rem var(--side);
+  }
+
+  .beat__card--right {
+    margin-left: auto;
+    width: 49vw;
+    padding: 3.6rem var(--side) 1rem 1rem;
+  }
+
+  .act--contact .beat__card {
+    padding-top: 4.4rem;
+  }
+
+  .bar--opening::before {
+    opacity: 0;
+  }
+
+  .beat__card--caption {
+    justify-content: flex-end;
+    padding-bottom: 2rem;
+  }
+
+  .beat__card::before,
+  .beat__card--caption::before,
+  .range__panel::before,
+  .walk__panel::before {
+    inset: 0 -14% 0 -6%;
+    background: radial-gradient(closest-side, rgb(6 3 4 / 0.8), rgb(6 3 4 / 0));
+  }
+
+  .beat__title {
+    font-size: 1.5rem;
+  }
+
+  .act__title {
+    font-size: 1.65rem;
+  }
+
+  .beat__card p,
+  .view__more p,
+  .fine,
+  .took {
+    font-size: 0.9375rem;
+    line-height: 1.42;
+  }
+
+  .js .beat__card:not(.beat__card--open) .beat__text p {
+    -webkit-line-clamp: 4;
+  }
+
+  .controls {
+    margin-inline: 0;
+    padding-inline: 0;
+  }
+
+  .beat__card .actions .button {
+    min-height: 2.6rem;
+  }
+
+  /* The name on the left, the heart on the right, its trace below both. */
+  .name {
+    font-size: 13.6svh;
+  }
+
+  .act--title .beat__card--title {
+    justify-content: flex-start;
+    gap: 0.7rem;
+    width: 60vw;
+    padding: 1.6rem 0 0 var(--side);
+  }
+
+  .act--title .beat__card--title::before {
+    inset: 0;
+    background: none;
+  }
+
+  .strip {
+    top: calc(100svh - 5.6rem - var(--margin));
+    height: 5.6rem;
+  }
+
+  .strip__canvas {
+    height: 100%;
+  }
+
+  .strip__panel {
+    inset: -0.7rem var(--side) auto auto;
+  }
+
+  .strip__panel .choice {
+    display: none;
+  }
+
+  .range__panel,
+  .walk__panel {
+    justify-content: center;
+    width: 54vw;
+    padding: 3.4rem 1rem 1rem var(--side);
+  }
+
+  .js .steps {
+    min-height: 0;
+  }
+
+  .beat > .table {
+    width: 45vw;
+    height: 100svh;
+    margin: -100svh 0 0 auto;
+    padding: 3.4rem var(--side) 1rem 0;
+  }
+
+  .walk--cards .table {
+    position: absolute;
+    left: calc(100% + 1rem);
+    top: 3.4rem;
+    width: calc(46vw - 1rem - var(--side));
+    height: calc(100svh - 4.6rem);
+  }
+
+  .card {
+    width: min(100%, var(--ratio) * 66svh);
+  }
+
+  .table--corner {
+    --photo: 6.2rem;
+    top: auto;
+    bottom: 1.2rem;
+    left: calc(100vw - var(--side) - var(--photo));
+  }
+
+  .table--corner .card {
+    inset: auto 0 0 auto;
+  }
+
+  .beat__card.beat__card--open {
+    background: linear-gradient(to right, rgb(6 3 4 / 0.9) 70%, rgb(6 3 4 / 0));
+  }
+
+  .beat__card--right.beat__card--open {
+    background: linear-gradient(to left, rgb(6 3 4 / 0.9) 70%, rgb(6 3 4 / 0));
+  }
+
+  .beat__card--open > :last-child {
+    margin-bottom: auto;
+  }
+}

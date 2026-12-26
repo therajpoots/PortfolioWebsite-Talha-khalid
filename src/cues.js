@@ -33,6 +33,13 @@ export class Cues {
     return this.sections.findLast((section) => section.top <= middle) ?? this.sections[0];
   }
 
+  /** Where a section begins and ends, seen from the playhead. */
+  stretch(id) {
+    const i = this.sections.findIndex((section) => section.id === id);
+    const next = this.sections[i + 1];
+    return { from: this.sections[i].top, to: next ? next.top : this.length };
+  }
+
   top(name) {
     return this.marks.get(name).top;
   }

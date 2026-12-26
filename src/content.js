@@ -1,5 +1,9 @@
 // Everything the site says lives here. Edit this file and both the page and the film follow.
 
+import journals from './journals.json' with { type: 'json' };
+import published from './papers.json' with { type: 'json' };
+import scholar from './scholar.json' with { type: 'json' };
+
 export const person = {
   name: 'Rana Talha Khalid',
   nameUrdu: 'رانا طلحہ خالد',
@@ -19,7 +23,7 @@ export const site = {
   url: 'https://talha-biomedical.netlify.app/',
   title: 'Rana Talha Khalid, biomedical engineer',
   description:
-    'Biomedical engineer from Lahore. Wearable biosensors, cardiac devices, EEG decoding and the open-source tools Pulse and Biosim. Nine papers, told as a film you scroll.',
+    'Biomedical engineer from Lahore. Wearable biosensors, cardiac devices, EEG decoding and the open-source tools Pulse and Biosim, told as a film you scroll.',
 };
 
 export const opening = {
@@ -115,7 +119,9 @@ export const brain = [
       'MedArgue gives a patient case to a panel of AI agents whose job is to disagree. Fifteen steps later the clinician has a ranked differential with every citation checked against its DOI, and no raw patient data has left the machine.',
     ],
     skills: ['DeepSeek-V3 and R1', 'MCP server', 'FastAPI', 'Kotlin', 'De-identification'],
-    image: {
+    card: {
+      suit: 'A',
+      title: 'MedArgue at work',
       src: '/media/medargue.webp',
       width: 1280,
       height: 579,
@@ -126,114 +132,41 @@ export const brain = [
 
 // ---------------------------------------------------------------- the papers
 
+// The papers themselves stand in src/papers.json. A job on GitHub looks for new ones every day and
+// adds them there, with the numbers of Google Scholar in src/scholar.json; see tools/update-papers.mjs.
+// The impact factors stand in src/journals.json. Whoever is missing there gets a flat ring.
+
+const NUMBERS = [
+  'No', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten', 'Eleven', 'Twelve', 'Thirteen',
+  'Fourteen', 'Fifteen', 'Sixteen', 'Seventeen', 'Eighteen', 'Nineteen', 'Twenty',
+];
+const inWords = (count) => NUMBERS[count] ?? String(count);
+
+export const papers = published.map((paper) => ({
+  ...paper,
+  // null: the journal has a factor, but nobody has entered it yet.
+  factor: paper.proceedings ? 0 : journals.factors[paper.journal] ?? null,
+  cited: scholar.cited[paper.doi] ?? paper.cited,
+}));
+
+export const metrics = {
+  updated: scholar.updated,
+  citations: scholar.citations,
+  h: scholar.h,
+  i10: scholar.i10,
+  live: 'https://raw.githubusercontent.com/therajpoots/PortfolioWebsite-Talha-khalid/data/scholar.json',
+};
+
 export const papersIntro = {
-  title: 'Nine papers, drawn to scale.',
+  title: `${inWords(papers.length)} papers, drawn to scale.`,
   text: 'Each summit is one paper on what sits between skin and signal. Each contour line is one point of the journal’s impact factor.',
-  note: 'Impact factors: JCR 2026 release.',
+  note: `Impact factors: ${journals.release} release.`,
   skills: ['Conductive hydrogels', 'PVDF', 'MXene', 'Electrospun nanofibres', 'COMSOL'],
 };
 
 export const papersOutro = {
   text: 'Written with colleagues at City University of Hong Kong, ETH Zürich, Khalifa University and Mälardalen University.',
 };
-
-// In order of publication. `factor` is the journal impact factor (JCR 2026), `cited` the Crossref
-// count on 26 December 2026; the page asks Crossref for the current count when it opens.
-export const papers = [
-  {
-    title: 'Reshaping the healthcare world by AI-integrated wearable sensors following COVID-19',
-    authors: ['Khan B', 'Khalid RT', 'Wara KU', 'Masrur MH', 'Khan S', 'Khan WU', 'Amara U', 'Abdullah S'],
-    journal: 'Chemical Engineering Journal',
-    reference: '505, 159478',
-    year: 2025,
-    factor: 12.5,
-    cited: 29,
-    doi: '10.1016/j.cej.2025.159478',
-  },
-  {
-    title: 'Hybrid sensor integration in wearable devices for improved cardiovascular health monitoring',
-    authors: ['Khan B', 'Khan W', 'Masrur MH', 'Khalid RT', 'Awais M', 'Khan B', 'Khoo BL', 'Abdullah S'],
-    journal: 'Journal of Science: Advanced Materials and Devices',
-    reference: '10(2), 100889',
-    year: 2025,
-    factor: 6.9,
-    cited: 24,
-    doi: '10.1016/j.jsamd.2025.100889',
-  },
-  {
-    title:
-      'Advances in polyvinylidene fluoride (PVDF) for self-powered wearable physiological monitoring and energy harvesting applications',
-    authors: ['Khan B', 'Khalid RT', 'Masrur MH', 'Awais M', 'Imdad N', 'Hilal ME', 'Khan WU', 'Riaz Z', 'Ahmed SB', 'Khan B', 'Amara U', 'Khoo BL'],
-    journal: 'Nano Energy',
-    reference: '143, 111296',
-    year: 2025,
-    factor: 16.7,
-    cited: 50,
-    doi: '10.1016/j.nanoen.2025.111296',
-  },
-  {
-    title:
-      'A semi-automated framework for standardized vertebral measurement with enhanced reproducibility in lumbar spine MRI analysis',
-    authors: ['Masrur MH', 'Khalid RT', 'Wara KU', 'Alber A', 'Ahmad F', 'Bibi Z', 'Hussain J'],
-    journal: 'Materials Proceedings',
-    reference: '23(1), 5',
-    year: 2025,
-    factor: 0,
-    cited: 1,
-    doi: '10.3390/materproc2025023005',
-  },
-  {
-    title: 'Electrospun nanofibers for wearable cardiovascular health monitoring',
-    authors: ['Khan B', 'Khalid RT', 'Amara U', 'Imdad N', 'Masrur MH', 'Awais M', 'Laghari AQ', 'Khan B', 'Elgendi M', 'Khoo BL', 'Abdullah S'],
-    journal: 'Journal of Science: Advanced Materials and Devices',
-    reference: '10(4), 101030',
-    year: 2025,
-    factor: 6.9,
-    cited: 12,
-    doi: '10.1016/j.jsamd.2025.101030',
-  },
-  {
-    title: 'Next-generation wearable ECG systems: soft materials, AI integration, and personalized healthcare applications',
-    authors: ['Khan B', 'Khalid RT', 'Masrur MH', 'Awais M', 'Khan B', 'Khoo BL'],
-    journal: 'Chemical Engineering Journal',
-    reference: '525, 170117',
-    year: 2025,
-    factor: 12.5,
-    cited: 30,
-    doi: '10.1016/j.cej.2025.170117',
-  },
-  {
-    title:
-      'Advancements in ultrasound gel pad technologies: enhancing diagnostic precision, procedural efficiency, and therapeutic applications',
-    authors: ['Wara KU', 'Masrur MH', 'Khalid RT', 'Malik H', 'Tariq K', 'Alber A', 'Song SE', 'Hussain J', 'Abdullah S'],
-    journal: 'Gels',
-    reference: '12(5), 447',
-    year: 2026,
-    factor: 6.4,
-    cited: 0,
-    doi: '10.3390/gels12050447',
-  },
-  {
-    title: 'MXene-based piezoelectric and triboelectric energy harvesters for personalized monitoring and therapeutics',
-    authors: ['Khan B', 'Khalid RT', 'Khan B', 'Masrur MH', 'Hilal ME', 'Elgendi M', 'Khoo BL'],
-    journal: 'Small',
-    reference: '22(40), e74020',
-    year: 2026,
-    factor: 11.8,
-    cited: 6,
-    doi: '10.1002/smll.74020',
-  },
-  {
-    title: 'Emerging trends in conductive PVA hydrogels for wearable personalised health monitoring',
-    authors: ['Khan B', 'Khalid T', 'Hilal ME', 'Hassan M', 'Khan B', 'Shokurov AV', 'Menon C', 'Elgendi M', 'Khoo BL'],
-    journal: 'Progress in Materials Science',
-    reference: '163, 101769',
-    year: 2026,
-    factor: 42.9,
-    cited: 17,
-    doi: '10.1016/j.pmatsci.2026.101769',
-  },
-];
 
 // ---------------------------------------------------------------- open source
 
@@ -243,16 +176,68 @@ export const pulse = {
   repository: pulseRepository,
   title: 'Then I took the pulse of a computer.',
   text: [
-    'Pulse is a system monitor for Windows and Linux in one 12 MB file, written in Rust. It watches a machine the way a ward monitor watches a patient. What a PC does not report, it calls “not reported” instead of guessing.',
+    'Pulse is a performance monitor for Windows and Linux: one 12 MB file, written in Rust, in the place of five separate tools. It watches a machine the way a ward monitor watches a patient. What a PC does not report, it calls “not reported” instead of guessing.',
   ],
   skills: ['Rust', 'HLSL', 'OpenGL', 'GPU drivers', 'Windows and Linux internals'],
   version: '0.7.4',
   windows: `${pulseRepository}/releases/latest/download/Pulse.exe`,
   linux: 'curl -fsSL https://raw.githubusercontent.com/therajpoots/pulse-system-monitor/main/install.sh | sh',
   terms: 'Free, MIT licence, no account, no telemetry.',
+
+  // The tour through the machine. `id` is the part of the 3D computer that lights up, see src/film/machine.js.
+  parts: [
+    {
+      id: 'gpu',
+      title: 'Graphics card',
+      text: 'Load, memory, temperature, power, clocks and the reason it slows down. Pulse asks the driver itself, so an AI job that Task Manager shows as 0% has its real load.',
+    },
+    {
+      id: 'cpu',
+      title: 'Processor',
+      text: 'Every core, its clock, its sleep and what interrupts it. A render job can be held at 25% while you work.',
+    },
+    {
+      id: 'memory',
+      title: 'Memory',
+      text: 'Who uses it, who keeps growing, and the speed each module really runs at.',
+    },
+    {
+      id: 'drive',
+      title: 'Drives',
+      text: 'Speed, answer time, health and wear. A map shows which folder ate the space, a cleaner gives it back.',
+    },
+    {
+      id: 'fans',
+      title: 'Heat and fans',
+      text: 'Temperatures and fan speeds, and the moment heat starts to cost speed.',
+    },
+    {
+      id: 'power',
+      title: 'Power and battery',
+      text: 'Charge, wear and watts. Where the firmware allows it, charging stops at the level you choose.',
+    },
+    {
+      id: 'screen',
+      title: 'Frames',
+      text: 'The FPS of several games at once, their 1% lows and every stutter with its reason. On Windows for now.',
+    },
+    {
+      id: 'board',
+      title: 'The whole machine',
+      text: 'A day of history in detail, the main values for a year, and 59 rules that say in plain words what is wrong.',
+    },
+    {
+      id: 'network',
+      title: 'Network',
+      text: 'Speed, ping, jitter and loss, and every program with what it sends and where to.',
+    },
+  ],
+
+  // The recordings are dealt like cards: together they are a royal flush of hearts.
   views: [
     {
       clip: 'pulse-map',
+      card: '10',
       width: 1120,
       height: 682,
       title: 'Where your data goes',
@@ -260,6 +245,7 @@ export const pulse = {
     },
     {
       clip: 'pulse-gpu',
+      card: 'J',
       width: 1040,
       height: 798,
       title: 'The real GPU load',
@@ -267,6 +253,7 @@ export const pulse = {
     },
     {
       clip: 'pulse-games',
+      card: 'Q',
       width: 1120,
       height: 790,
       title: 'Every game session, kept',
@@ -274,6 +261,7 @@ export const pulse = {
     },
     {
       clip: 'pulse-diagnosis',
+      card: 'K',
       width: 1040,
       height: 742,
       title: 'Diagnosis in plain words',
@@ -281,6 +269,7 @@ export const pulse = {
     },
     {
       clip: 'pulse-bench',
+      card: 'A',
       width: 860,
       height: 446,
       title: 'Benchmarks to watch',
@@ -292,8 +281,8 @@ export const pulse = {
 export const biosim = {
   title: 'Break it before a patient does.',
   text: [
-    'An algorithm that has only seen clean recordings fails on real people. Biosim, my Python library, makes realistic body signals and then adds what ruins them: electrode drift, motion, mains hum, lost packets.',
-    'Here the front line is clean and every line behind it is noisier. The heartbeats on this page come from Biosim too.',
+    'An algorithm that has only seen clean recordings fails on real people. Biosim, my Python library, makes realistic body signals and then ruins them the way life does.',
+    'The front line is clean, every line behind it is worse off. The heartbeats on this page come from Biosim too.',
   ],
   skills: ['Python', 'Signal processing', 'Packaging on PyPI', 'EDF and WFDB formats'],
   install: 'pip install biosignal-simulator',
@@ -308,6 +297,49 @@ export const biosim = {
     { id: 'emg', label: 'Muscle' },
     { id: 'resp', label: 'Breath' },
   ],
+  // The names of the rows in public/film/signals.json, see tools/build_noise.py.
+  noises: [
+    { id: 'all', label: 'Everything' },
+    { id: 'drift', label: 'Drift' },
+    { id: 'motion', label: 'Motion' },
+    { id: 'hum', label: 'Mains hum' },
+    { id: 'loss', label: 'Lost packets' },
+  ],
+};
+
+// ---------------------------------------------------------------- the workshop
+
+export const workshop = {
+  title: 'From my workshop.',
+  // `id` is the object in src/film/workshop.js.
+  items: [
+    {
+      id: 'arm',
+      when: '2023',
+      title: 'A robotic arm that copies a hand',
+      text: 'An MPU6050 motion sensor reads the hand, an Arduino with a PID controller moves the arm. This one reaches for wherever you point.',
+      photo: { src: '/media/robot-arm.webp', width: 480, height: 480, alt: 'The robotic arm: white printed parts, black servos and an open claw.' },
+    },
+    {
+      id: 'lungs',
+      when: '2023',
+      title: 'An ear for hearts and lungs',
+      text: 'CardioRespiAnalyzer, an app I wrote in MATLAB, filters what a stethoscope hears and reads heart rate and breathing from it.',
+    },
+    {
+      id: 'beams',
+      when: '2024',
+      title: 'A pulse sensor of hydrogel',
+      text: 'Five beams of PVA hydrogel, 300 to 350 µm long, simulated in COMSOL. The longer the beam, the further a pulse bends it.',
+      photo: { src: '/media/hydrogel-beams.webp', width: 983, height: 594, alt: 'COMSOL plots of the five beams, coloured by how far they bend.' },
+    },
+    {
+      id: 'liver',
+      when: '2024',
+      title: 'Heat against liver cancer',
+      text: 'A COMSOL model of a heating probe in the liver. It shows how far the heat reaches and how a drug spreads around it.',
+    },
+  ],
 };
 
 // ---------------------------------------------------------------- teaching
@@ -318,6 +350,9 @@ export const teaching = {
   text: [
     'I am a lab engineer at Riphah International University in Lahore, where I studied. I run the biomedical labs and supervise student projects, five so far.',
   ],
+  // True as long as NAME in src/film/helix.js says so.
+  code: 'A cell passes on what it knows by copying it. This helix is written in real codons: read as a protein, it spells RANATALHAKHALID.',
+  listTitle: 'Student projects',
   portrait: {
     src: '/media/portrait.webp',
     small: '/media/portrait-small.webp',
@@ -335,7 +370,12 @@ export const teaching = {
     { title: 'VeriDX', text: 'Graph retrieval for the differential diagnosis of protein-related diseases', field: 'Diagnostics' },
     { title: 'Transparent breast cancer diagnostics', text: 'An MCP server that explains its result and writes the report', field: 'Oncology' },
     { title: 'After an ACL injury', text: 'Rehabilitation that adapts to sensor feedback', field: 'Rehabilitation' },
-    { title: 'Indoor air', text: 'Edge AI that measures air quality and acts on it, zone by zone', field: 'Environmental health' },
+    {
+      title: 'Indoor air',
+      text: 'Edge AI that measures air quality and acts on it, zone by zone',
+      field: 'Environmental health',
+      href: 'https://doi.org/10.2991/978-94-6239-903-7_16',
+    },
   ],
 };
 
@@ -358,6 +398,20 @@ export const credits = [
     ],
   },
   {
+    title: 'Projects',
+    rows: [
+      { left: 'Pulse', right: 'Performance monitor for Windows and Linux, written in Rust', note: '2026, open source', href: pulse.repository },
+      { left: 'Biosim', right: 'Python library for realistic body signals and their noise', note: '2026, open source, on PyPI', href: biosim.links[1].href },
+      { left: 'MedArgue', right: 'AI agents that argue about a diagnosis until the evidence holds', note: '2025' },
+      { left: 'Stroke rehabilitation game', right: 'Steered by a single EEG channel through a CNN-Transformer', note: '2025', href: brain[1].link.href },
+      { left: 'UPEC', right: 'Chest device for ECG, heart sounds and pulse, with its classifier', note: '2024 to 2025, final-year project', href: heart[1].link.href },
+      { left: 'Hydrogel pulse sensor', right: 'Five beams of PVA hydrogel, modelled in COMSOL', note: '2024' },
+      { left: 'Liver cancer therapy', right: 'Heat and drug transport around a probe, modelled in COMSOL', note: '2024' },
+      { left: 'CardioRespiAnalyzer', right: 'MATLAB app for heart and lung sounds', note: '2023' },
+      { left: 'Robotic arm', right: 'Follows a hand through a motion sensor, with PID control', note: '2023' },
+    ],
+  },
+  {
     title: 'Skills',
     rows: [
       { left: 'Machine learning', right: 'PyTorch, TensorFlow, CNN, LSTM, Transformer, ResNet, integrated gradients, Grad-CAM' },
@@ -366,14 +420,6 @@ export const credits = [
       { left: 'Hardware', right: 'PCB design, ESP32, Arduino, Raspberry Pi, PIC18' },
       { left: 'Software', right: 'Python, C++, C#, MATLAB, Flutter and Dart, Kotlin' },
       { left: 'Languages', right: 'English (professional), Urdu (native)' },
-    ],
-  },
-  {
-    title: 'Also built',
-    rows: [
-      { left: 'CardioRespiAnalyzer', right: 'MATLAB app that filters and analyses heart and lung sounds', note: '2023' },
-      { left: 'Robotic arm', right: 'Follows a hand through an MPU6050 motion sensor, with PID control', note: '2023' },
-      { left: 'PVA hydrogel heart-rate sensor', right: 'Modelled in COMSOL at five beam lengths from 300 to 350 µm', note: '2024' },
     ],
   },
   {
@@ -413,7 +459,7 @@ export const contact = {
 };
 
 export const colophon = [
-  'Heart, arteries and brain are built from BodyParts3D, © The Database Center for Life Science licensed under CC Attribution 4.0 International.',
+  'Heart, arteries, brain, hand and airways are built from BodyParts3D, © The Database Center for Life Science licensed under CC Attribution 4.0 International.',
   'Coastlines: Natural Earth. Heart signals: Biosim. Typefaces: Anybody and Mona Sans.',
 ];
 
@@ -424,6 +470,7 @@ export const chapters = [
   { id: 'papers', label: 'Papers', nav: true },
   { id: 'pulse', label: 'Pulse', nav: true },
   { id: 'biosim', label: 'Biosim', nav: false },
+  { id: 'workshop', label: 'Workshop', nav: false },
   { id: 'teaching', label: 'Teaching', nav: false },
   { id: 'credits', label: 'Credits', nav: true },
   { id: 'contact', label: 'Contact', nav: true },

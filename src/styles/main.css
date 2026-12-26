@@ -3,3 +3,4 @@
 @import './film.css';
 @import './chapters.css';
 @import './credits.css';
+@import './phone.css' (max-width: 899px), (max-height: 519px);

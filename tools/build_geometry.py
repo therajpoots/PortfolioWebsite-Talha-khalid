@@ -3,7 +3,8 @@
     pip install numpy scipy scikit-image fast-simplification
     python tools/build_geometry.py
 
-Writes public/film/heart.bin, coronaries.bin, brain.bin and carotid.json.
+Writes public/film/heart.bin, coronaries.bin, brain.bin, carotid.json, hand.bin with its joints in
+hand.json, and airways.json.
 
 Source: BodyParts3D, (c) The Database Center for Life Science, licensed under
 CC Attribution 4.0 International. https://dbarchive.biosciencedbc.jp/en/bodyparts3d/
@@ -35,7 +36,7 @@ from scipy.interpolate import CubicSpline
 from scipy.sparse import coo_matrix
 from scipy.sparse.csgraph import connected_components, dijkstra
 from scipy.spatial import cKDTree
-from skimage import measure
+from skimage import measure, morphology
 
 ROOT = Path(__file__).resolve().parent.parent
 OUTPUT = ROOT / "public" / "film"
@@ -611,6 +612,185 @@ def build_carotid(atlas: Atlas) -> None:
     print(f"carotid.json       {len(points)} points, {length:.0f} mm, ends at {np.round(points[-1, :3], 1).tolist()}")
 
 
+# --------------------------------------------------------------------------- the hand
+
+CARPALS = ("scaphoid", "lunate", "triquetral", "pisiform", "trapezium", "trapezoid", "capitate", "hamate")
+FINGERS = {
+    "thumb": "first", "index finger": "second", "middle finger": "third", "ring finger": "fourth", "little finger": "fifth",
+}
+# Degrees between two neighbouring bones of a finger: when the hand is open, and in a fist.
+FLEXION = {"proximal": (4.0, 80.0), "middle": (6.0, 100.0), "distal": (4.0, 62.0)}
+
+
+def build_hand(atlas: Atlas) -> None:
+    """The bones of the left hand with their joints, in the axes of the hand: the origin in the wrist,
+    y along the middle finger, z out of the palm, the thumb at negative x."""
+
+    def bone(name: str) -> tuple[np.ndarray, np.ndarray]:
+        v, f = weld(*atlas.merged(atlas.elements[name]))
+        return v, outward(v - v.mean(0), f)
+
+    bones = {"radius": bone("left radius"), "ulna": bone("left ulna")}
+    bones |= {name: bone(f"left {name}") for name in CARPALS}
+    for finger, order in FINGERS.items():
+        bones[f"{finger} metacarpal"] = bone(f"left {order} metacarpal bone")
+        for part in ("proximal", "middle", "distal"):
+            if f"{part} phalanx of left {finger}" in atlas.elements:
+                bones[f"{finger} {part}"] = bone(f"{part} phalanx of left {finger}")
+
+    def joint(a: str, b: str) -> np.ndarray:
+        """The middle between the facing ends of two neighbouring bones."""
+        ends = []
+        for one, other in ((a, b), (b, a)):
+            points = bones[one][0]
+            distance, _ = cKDTree(bones[other][0]).query(points)
+            ends.append(points[np.argsort(distance)[: max(4, len(points) // 16)]].mean(0))
+        return 0.5 * (ends[0] + ends[1])
+
+    joints = {"thumb metacarpal": joint("trapezium", "thumb metacarpal")}
+    for finger in FINGERS:
+        chain = [name for name in (f"{finger} {part}" for part in ("metacarpal", "proximal", "middle", "distal")) if name in bones]
+        joints |= {b: joint(a, b) for a, b in zip(chain, chain[1:])}
+    tips = {}
+    for finger in FINGERS:
+        points = bones[f"{finger} distal"][0]
+        distance = np.linalg.norm(points - joints[f"{finger} distal"], axis=1)
+        tips[finger] = points[np.argsort(-distance)[: max(3, len(points) // 25)]].mean(0)
+
+    wrist = bones["capitate"][0].mean(0)
+    up = unit(joints["middle finger proximal"] - wrist)
+    across = joints["little finger proximal"] - joints["index finger proximal"]
+    across = unit(across - up * (across @ up))
+    axes = np.array([across, up, np.cross(across, up)])
+    bones = {name: ((v - wrist) @ axes.T, f) for name, (v, f) in bones.items()}
+    joints = {name: axes @ (centre - wrist) for name, centre in joints.items()}
+    tips = {finger: axes @ (tip - wrist) for finger, tip in tips.items()}
+
+    flex = np.array([1.0, 0.0, 0.0])
+    rig = [
+        {"parent": -1, "bones": ["radius", "ulna"], "centre": np.zeros(3), "axis": flex, "turn": (0.0, 0.0)},
+        {"parent": 0, "bones": [*CARPALS, *(f"{finger} metacarpal" for finger in list(FINGERS)[1:])], "centre": np.zeros(3), "axis": flex, "turn": (-8.0, -22.0)},
+    ]
+    chains = []
+    for finger in list(FINGERS)[1:]:
+        chain = [joints[f"{finger} {part}"] for part in FLEXION] + [tips[finger]]
+        back = bones[f"{finger} metacarpal"][0]
+        ways = [unit(chain[0] - back[np.argmin(back[:, 1])])] + [unit(b - a) for a, b in zip(chain, chain[1:])]
+        # A finger bends in the plane in which it already lies a little bent.
+        axis = unit(np.cross(ways[1], ways[2]) + np.cross(ways[2], ways[3]))
+        axis = unit(axis * np.sign(axis[0]) + 0.6 * flex)
+        parent = 1
+        links = []
+        for k, (part, (opened, closed)) in enumerate(FLEXION.items()):
+            rest = float(np.degrees(np.arcsin(np.clip(np.cross(ways[k], ways[k + 1]) @ axis, -1, 1))))
+            rig.append({"parent": parent, "bones": [f"{finger} {part}"], "centre": chain[k], "axis": axis, "turn": (opened - rest, closed - rest)})
+            parent = len(rig) - 1
+            links.append(parent)
+        chains.append({"links": links, "tip": tips[finger]})
+
+    # The thumb folds across the fingers.
+    base, middle, last = (joints[f"thumb {part}"] for part in ("metacarpal", "proximal", "distal"))
+    goal = 0.5 * (joints["index finger proximal"] + joints["middle finger proximal"]) + np.array([0, -6.0, 44.0])
+    fold, bend = np.cross(tips["thumb"] - base, goal - base), np.cross(last - middle, goal - middle)
+    first = len(rig)
+    rig += [
+        {"parent": 1, "bones": ["thumb metacarpal"], "centre": base, "axis": unit(fold), "turn": (-16.0, 30.0)},
+        {"parent": first, "bones": ["thumb proximal"], "centre": middle, "axis": unit(bend), "turn": (-8.0, 34.0)},
+        {"parent": first + 1, "bones": ["thumb distal"], "centre": last, "axis": unit(bend), "turn": (-10.0, 48.0)},
+    ]
+    chains.insert(0, {"links": [first, first + 1, first + 2], "tip": tips["thumb"]})
+
+    vertices, faces, normals, member, offset = [], [], [], [], 0
+    for index, part in enumerate(rig):
+        for name in part["bones"]:
+            v, f = bones[name]
+            v, f = decimate(v, f, int(len(f) * 0.8))
+            f = outward(v - v.mean(0), f)
+            vertices.append(v)
+            faces.append(f + offset)
+            n = vertex_normals(v, f)
+            n[np.linalg.norm(n, axis=1) < 0.5] = (0.0, 0.0, 1.0)
+            normals.append(n)
+            member.append(np.full(len(v), index / 255))
+            offset += len(v)
+    pack(OUTPUT / "hand.bin", np.vstack(vertices), np.vstack(faces), np.vstack(normals), [np.concatenate(member)])
+
+    short = lambda values, scale=0.1: [round(float(value) * scale, 3) for value in values]
+    (OUTPUT / "hand.json").write_text(json.dumps({
+        "joints": [{"parent": p["parent"], "centre": short(p["centre"]), "axis": short(p["axis"], 1), "turn": short(np.radians(p["turn"]), 1)} for p in rig],
+        "fingers": [{"links": c["links"], "tip": short(c["tip"])} for c in chains],
+    }, separators=(",", ":")))
+
+
+# --------------------------------------------------------------------------- the airways
+
+
+def build_airways(atlas: Atlas) -> None:
+    """The bronchial tree as centre lines with radii: the film draws the tubes itself."""
+    names = ("trachea", "right bronchial tree", "left bronchial tree")
+    elements = sorted({element for name in names for element in atlas.elements[name]})
+    v, f = atlas.merged(elements)
+    grid = Grid(v.min(0) - 5, v.max(0) + 5, 0.8)
+    solid = np.zeros(grid.shape, dtype=bool)
+    for element in elements:
+        solid |= grid.solid(*atlas.mesh(element), 0.35, seal=1)
+    solid = ndimage.binary_closing(solid, iterations=1)
+    radius = ndimage.distance_transform_edt(solid) * grid.step
+    spots = np.argwhere(morphology.skeletonize(solid))
+    points = grid.low + spots * grid.step
+    size = radius[tuple(spots.T)]
+
+    # The shortest ways from the top of the windpipe along the skeleton make it a tree.
+    pairs = cKDTree(points).query_pairs(grid.step * 3.2, output_type="ndarray")
+    length = np.linalg.norm(points[pairs[:, 0]] - points[pairs[:, 1]], axis=1)
+    graph = coo_matrix((length**1.6, (pairs[:, 0], pairs[:, 1])), shape=(len(points),) * 2).tocsr()
+    root = int(np.argmax(points[:, 1]))
+    distance, before = dijkstra(graph + graph.T, indices=root, return_predecessors=True)
+    reached = np.isfinite(distance)
+
+    # Take the longest way first, then the longest one that branches off, and so on.
+    along = np.zeros(len(points))
+    for spot in np.argsort(np.where(reached, distance, np.inf))[: int(reached.sum())]:
+        if before[spot] >= 0:
+            along[spot] = along[before[spot]] + np.linalg.norm(points[spot] - points[before[spot]])
+    used = np.zeros(len(points), dtype=bool)
+    branches = []
+    for spot in np.argsort(-along):
+        if not reached[spot] or used[spot]:
+            continue
+        way = [int(spot)]
+        while before[way[-1]] >= 0 and not used[way[-1]]:
+            way.append(int(before[way[-1]]))
+        fresh = along[way[0]] - along[way[-1]]
+        if fresh < 11.0:
+            continue
+        used[way] = True
+        way = way[::-1]
+        path, thick = points[way], size[way]
+        if branches:
+            # Begin in the middle of the airway it leaves, not at its wall.
+            older = np.vstack([branch["path"] for branch in branches])
+            nearest = older[np.argmin(np.linalg.norm(older - path[0], axis=1))]
+            path, thick = np.vstack([nearest, path]), np.concatenate([[thick[: 6].min()], thick])
+        for _ in range(6):
+            path[1:-1] = 0.5 * path[1:-1] + 0.25 * (path[:-2] + path[2:])
+            thick[1:-1] = 0.5 * thick[1:-1] + 0.25 * (thick[:-2] + thick[2:])
+        steps = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(path, axis=0), axis=1))])
+        count = max(3, int(steps[-1] / 9) + 1)
+        places = np.linspace(0, steps[-1], count)
+        rows = np.stack([np.interp(places, steps, column) for column in (*path.T, thick)], axis=1)
+        branches.append({"start": float(along[way[0]]), "rows": rows, "path": path})
+        # Once a voxel is part of a branch, its neighbours are too.
+        near = cKDTree(path).query(points)[0] < np.interp(np.zeros(1), [0], [thick.max()]) * 0.9
+        used |= near & (along <= along[way[-1]]) & (along >= along[way[0]])
+    middle = np.array([-13.0, 45.0, -30.0])
+    (OUTPUT / "airways.json").write_text(json.dumps([
+        [round(branch["start"] / 10, 2), *[round(float(value) / 10, 2) for row in branch["rows"] for value in (*(row[:3] - middle), max(row[3], 0.9))]]
+        for branch in branches
+    ], separators=(",", ":")))
+    print(f"airways.json {len(branches)} branches, {(OUTPUT / 'airways.json').stat().st_size / 1024:.1f} KB")
+
+
 if __name__ == "__main__":
     OUTPUT.mkdir(parents=True, exist_ok=True)
     anatomy = Atlas()
@@ -618,3 +798,5 @@ if __name__ == "__main__":
     build_coronaries(anatomy, heart_grid, heart_field, heart_info)
     build_brain(anatomy)
     build_carotid(anatomy)
+    build_hand(anatomy)
+    build_airways(anatomy)

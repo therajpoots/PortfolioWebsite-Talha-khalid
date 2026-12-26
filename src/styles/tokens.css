@@ -19,12 +19,6 @@
   font-display: swap;
 }
 
-@property --grade {
-  syntax: '<color>';
-  inherits: true;
-  initial-value: #ff5964;
-}
-
 /*
   Contours.
 
@@ -56,7 +50,7 @@
 
   --settle: cubic-bezier(0.16, 1, 0.3, 1);
 
-  transition: --grade 1.2s linear;
+  --grade: #ff5964;
 }
 
 @supports (corner-shape: squircle) {
@@ -65,7 +59,7 @@
   }
 }
 
-@media (min-width: 900px) {
+@media (min-width: 900px) and (min-height: 520px) {
   :root {
     --margin: 10px;
     --side: clamp(2.6rem, 5.4vw, 6.5rem);
@@ -73,9 +67,12 @@
   }
 }
 
-:root[data-grade='heart'] { --grade: #ff5964; }
-:root[data-grade='brain'] { --grade: #a8c0ff; }
-:root[data-grade='papers'] { --grade: #ffc48c; }
-:root[data-grade='pulse'] { --grade: #9fdf2f; }
-:root[data-grade='biosim'] { --grade: #ffb0a4; }
-:root[data-grade='credits'] { --grade: #f3d9cb; }
+/* Every chapter has its colour. The bar and the playhead take that of the chapter on the screen. It is
+   never animated on the document itself: that would restyle the whole page with every frame. */
+[data-grade='heart'] { --grade: #ff5964; }
+[data-grade='brain'] { --grade: #a8c0ff; }
+[data-grade='papers'] { --grade: #ffc48c; }
+[data-grade='pulse'] { --grade: #9fdf2f; }
+[data-grade='biosim'] { --grade: #ffb0a4; }
+[data-grade='workshop'] { --grade: #ff8f73; }
+[data-grade='credits'] { --grade: #f3d9cb; }

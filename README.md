@@ -2,33 +2,54 @@
 
 The portfolio of a biomedical engineer, told as a film you scroll: **[talha-biomedical.netlify.app](https://talha-biomedical.netlify.app/)**
 
-![The opening: a heart drawn in contour lines beside the name](public/og.jpg)
+![Eighteen moments of the film](docs/scenes.jpg)
 
-The page is one camera move. It starts at a beating heart, enters the left carotid artery, comes out at the brain, crosses a mountain range of nine papers, rises to a globe for [Pulse](https://github.com/therajpoots/pulse-system-monitor) and [Biosim](https://github.com/therajpoots/Biosim), and ends with the credits. Your scroll position is the playhead.
+The page is one long camera move, and your scroll position is the playhead. It starts at a beating heart, goes through an MRI scanner, takes the ECG device UPEC apart, flies up the carotid artery to the brain and follows a nerve into a hand. Then come the papers as a mountain range, a computer that opens for [Pulse](https://github.com/therajpoots/pulse-system-monitor), [Biosim](https://github.com/therajpoots/Biosim) running live, four older projects on a workbench, and the credits between two strands of DNA. Screenshots are dealt like playing cards.
 
 ## What is real in it
 
 | Scene | Where it comes from |
 |---|---|
-| Heart, coronary arteries, brain | [BodyParts3D](https://dbarchive.biosciencedbc.jp/en/bodyparts3d/), an anatomical atlas. The outer heart wall is an offset contour of the atlas' blood pools |
-| The flight | the centre line of the left carotid in the same atlas, relaxed where it bends tighter than a camera can follow |
-| Heartbeat | the 3D heart vector from Biosim. The trace is its projection onto the chest lead you look from, V1 to V6, so turning the heart changes the ECG |
+| Heart, coronary arteries, brain, hand, airways | [BodyParts3D](https://dbarchive.biosciencedbc.jp/en/bodyparts3d/), an anatomical atlas. The outer heart wall is an offset contour of the atlas' blood pools |
+| Heartbeat | the 3D heart vector from Biosim. The trace under the title is its projection onto the chest lead you look from, so turning the heart changes the ECG. The twelve leads show the same beat from their twelve real directions |
 | Light in the muscle | activation times along the surface: sinus node, atria, right ventricle and apex, base. Extra beats start in the left ventricle and spread more slowly |
-| Red blood cells | the profile Evans and Fung measured in 1972 |
-| Mountains | height is the journal impact factor (JCR 2026), one contour line per point |
-| Citations, Pulse version | asked live from Crossref and GitHub, with the last known numbers as a fallback |
+| The flight | the centre line of the left carotid in the atlas, relaxed where it bends tighter than a camera can follow. The red cells have the profile Evans and Fung measured in 1972 |
+| Mountains | one per paper. Height is the journal impact factor (JCR 2026), one contour line per point |
+| Citations, h-index, i10-index | Google Scholar, read once a day, see below |
+| "Yours" in the tour of Pulse | what your own browser says about your machine. It stays in the page |
+| Biosim | the signals and the noise of the library itself, clean in front, 0 dB at the back |
+| Hydrogel beams | the peak displacements of the COMSOL model |
+| Liver | the heat equation around a probe, one contour line for every two degrees |
+| DNA | B-DNA in its real proportions. The sequence is written in human codons: `ATG CGG GCC AAC GCC ACC GCC CTG CAC GCC AAG CAC GCC CTG ATC GAC TAA`, start, RANATALHAKHALID, stop |
+
+Made up are the people under the electrodes, the words of the seven agents and the exercises of the robotic arm. Work that is not published yet is named without results.
 
 Everything is drawn with contour lines, and every corner of the interface follows the same rule: one superellipse, with nested corners as offset contours (`src/styles/tokens.css`).
 
+## Papers and citations
+
+A job on GitHub (`.github/workflows/papers.yml`) runs twice a day:
+
+1. It reads the public Google Scholar profile and writes the numbers to the branch `data`. The page loads them from there, so nobody has to build the site when a paper is cited.
+2. It looks for new papers on the profile and in Crossref under the ORCID iD. Only what Crossref lists as published is added to `src/papers.json`; that commit makes Netlify build the site again, with one more mountain.
+
+Google usually turns GitHub's servers away. Then the last numbers stay, plus the citations Crossref has counted since. A home connection gets an answer, so the same script can run on a PC once a day:
+
+```powershell
+powershell -File tools\scholar-from-this-pc.ps1 -Install   # and -Remove to end it
+```
+
+A journal that is missing in `src/journals.json` gives a flat ring until somebody enters its impact factor there.
+
 ## Light
 
-three.js, no framework, no model files bigger than 120 KB. The whole anatomy is 230 KB: small meshes that are refined once in a web worker, and contour lines computed in the shader instead of stored. Text, layout and search engines need none of it: the page is plain HTML, written at build time.
+three.js and nothing else. The first screen costs about 310 KB, the whole film with its five recordings about 2.2 MB. The anatomy is small meshes that a web worker refines once; the contour lines are computed in the shader instead of stored. Scenes load one at a time, the nearest first.
 
-There is a version for every visitor: `prefers-reduced-motion` gets cuts instead of camera moves, browsers without WebGL 2 or JavaScript get stills, and a slow graphics card gets fewer pixels instead of fewer frames.
+There is a version for every visitor. Phones get their own layout, on their side as well. `prefers-reduced-motion` gets cuts instead of camera moves. Browsers without WebGL 2 or JavaScript get stills. A slow graphics card gets fewer pixels instead of fewer frames. Text and search engines need none of it: the page is plain HTML, written at build time.
 
 ## Changing the content
 
-All facts and texts are in **[`src/content.js`](src/content.js)**. Add a paper there and the list, the citation count and the mountain range follow.
+All facts and texts are in **[`src/content.js`](src/content.js)**.
 
 ```bash
 npm install
@@ -36,19 +57,25 @@ npm run dev      # http://localhost:5173
 npm run build    # writes dist/
 ```
 
-Netlify builds and publishes every push to `main`.
+Netlify builds and publishes every push to `main`. With `[skip netlify]` in the commit message it does not.
 
 ## Where things are
 
 | Path | What it does |
 |---|---|
-| `src/content.js` | every fact and sentence |
+| `src/content.js` | every sentence |
+| `src/papers.json`, `src/journals.json`, `src/scholar.json` | papers, impact factors, the last known numbers |
 | `src/page/` | turns the content into HTML at build time |
 | `src/main.js` | texts, lists, menu, live numbers |
-| `src/film/index.js` | the director: camera keys, acts, resolution |
-| `src/film/*.js` | one file per act: heart, artery, brain, range, globe, ridge |
-| `src/styles/` | the look, starting with the contour rules in `tokens.css` |
+| `src/deck.js` | the playing cards |
+| `src/yours.js` | what the visitor's browser tells about its machine |
+| `src/film/index.js` | the director: acts, playhead, input, resolution |
+| `src/film/*.js` | one file per scene or object, each says at the top what it shows |
+| `src/film/solids.js` | the construction kit for all machines: plates, drums, pipes, frames |
+| `src/styles/` | the look, starting with the contour rules in `tokens.css`; phones in `phone.css` |
+| `tools/update-papers.mjs` | the daily job |
 | `tools/build_geometry.py` | builds the anatomy in `public/film` from the atlas |
+| `tools/build_noise.py` | adds the kinds of noise, made with Biosim |
 | `tools/build_fonts.py` | cuts the fonts down to the letters in use |
 
 ## Credits

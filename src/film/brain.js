@@ -1,14 +1,44 @@
-// Act two: the brain, the EEG electrodes above it and the motor strip that lights up.
+// Act two: the brain under a cap of EEG electrodes. Every electrode draws its own live trace.
+// Thinking of a hand makes the rhythm above its motor area go quiet, in every person a little
+// differently. From there a nerve leads down to the hand, which joins from hand.js.
 
 import {
-  DoubleSide, InstancedBufferAttribute, InstancedMesh, Matrix4, Mesh, Quaternion, RingGeometry, Scene, Vector2, Vector3,
+  DoubleSide, InstancedBufferAttribute, InstancedMesh, Matrix4, Mesh, Quaternion, RingGeometry, Scene, Vector2, Vector3, Vector4,
 } from 'three';
 import { loadMesh } from './geometry.js';
 import { lacquerMaterial } from './materials.js';
-import { mix } from './track.js';
+import { ribbons } from './ribbons.js';
+import { Track, mix, smooth } from './track.js';
 
 // The scalp as an ellipsoid around the brain, in centimetres.
 const SCALP = { center: new Vector3(0, 1.3, 0), radii: new Vector3(8.1, 8.3, 10.3) };
+
+// The hand area of the motor cortex on the left side of the brain; the right one mirrors it.
+const HAND_AREA = new Vector3(3.8, 5.9, -1.0);
+
+// Made-up people: where their hand area lies, how far its activity spreads, the pace of their
+// rhythm, how strong it is and how much of it the other side joins in.
+const PEOPLE = [
+  { shift: [0, 0, 0], tight: 0.105, pace: 1.0, strength: 1.0, both: 0.0 },
+  { shift: [1.0, -0.9, 1.6], tight: 0.052, pace: 0.8, strength: 0.72, both: 0.3 },
+  { shift: [-0.9, 0.4, -1.9], tight: 0.19, pace: 1.22, strength: 1.35, both: 0.0 },
+  { shift: [0.5, -1.7, -0.5], tight: 0.08, pace: 0.9, strength: 1.1, both: 0.55 },
+];
+
+// 1 above an area at rest, towards 0 where somebody is thinking of a movement.
+const quiet = /* glsl */`
+  uniform vec4 uAreas[2];    // the hand areas on the scalp, left and right, and how tight they are
+  uniform vec2 uHands;       // their activity
+  uniform float uSmall;      // 0: 64 electrodes, 1: 3 electrodes
+  float activity(vec3 place) {
+    vec3 a = place - uAreas[0].xyz;
+    vec3 b = place - uAreas[1].xyz;
+    return min(1.0, uHands.x * exp(-dot(a, a) * uAreas[0].w) + uHands.y * exp(-dot(b, b) * uAreas[1].w));
+  }
+  float gone(vec2 keep) {
+    return (1.0 - keep.x) * smoothstep(keep.y * 0.6, keep.y * 0.6 + 0.4, uSmall);
+  }
+`;
 
 const brainVertex = /* glsl */`
   attribute float aLeft;
@@ -34,6 +64,7 @@ const brainFragment = /* glsl */`
   uniform mat3 uTurn;
   uniform float uTime;
   uniform vec2 uHands;       // activity of the left and the right motor strip
+  uniform vec4 uCortex[2];   // the hand areas on the cortex, and how tight they are
   uniform vec3 uHot;
   varying vec3 vPoint;
   varying vec3 vNormal_;
@@ -43,8 +74,9 @@ const brainFragment = /* glsl */`
   const vec3 slice = vec3(0.1961, 0.9615, 0.1923);
 
   // The hand area on each side: activity spreads from it in rings, like an EEG map.
-  float hand(vec3 centre) {
-    return exp(-dot(vPoint - centre, vPoint - centre) * 0.105);
+  float hand(vec4 area) {
+    vec3 away = vPoint - area.xyz;
+    return exp(-dot(away, away) * area.w);
   }
 
   void main() {
@@ -54,10 +86,11 @@ const brainFragment = /* glsl */`
     float slope = gradient(field);
     vec3 along = uTurn * (slice - flat_ * dot(flat_, slice));
     float open = mix(0.16, 1.0, smoothstep(0.05, 0.95, vKind.z));
+    closeUp = 1.0 - smoothstep(9.0, 22.0, length(vView));
     Surface s = surface(n, normalize(vView), along, field, slope, open);
 
-    float left = hand(vec3(3.8, 5.9, -1.0));
-    float right = hand(vec3(-3.8, 5.9, -1.0));
+    float left = hand(uCortex[0]);
+    float right = hand(uCortex[1]);
     float spread = uHands.x * left + uHands.y * right;
     float strip = uHands.x * vKind.x * left + uHands.y * vKind.y * right;
     float rhythm = 0.72 + 0.28 * sin(uTime * 11.0);
@@ -75,19 +108,15 @@ const brainFragment = /* glsl */`
 
 const ringVertex = /* glsl */`
   attribute vec2 aKeep;      // 1 if the electrode stays in the small headset, and its place in the queue
-  uniform float uSmall;      // 0: 64 electrodes, 1: 3 electrodes
-  uniform vec2 uHands;
   varying vec2 vPlace;
   varying float vHeat;
   varying float vFront;
+  ${quiet}
   void main() {
     vPlace = position.xy;
-    float gone = (1.0 - aKeep.x) * smoothstep(aKeep.y * 0.6, aKeep.y * 0.6 + 0.4, uSmall);
-    float size = mix(1.0, 0.0, gone) * mix(1.0, 1.35, aKeep.x * uSmall);
+    float size = (1.0 - gone(aKeep)) * mix(1.0, 1.35, aKeep.x * uSmall);
     vec4 centre = instanceMatrix * vec4(0.0, 0.0, 0.0, 1.0);
-    vec3 a = centre.xyz - vec3(4.6, 8.0, -1.4);
-    vec3 b = centre.xyz - vec3(-4.6, 8.0, -1.4);
-    vHeat = uHands.x * exp(-dot(a, a) * 0.075) + uHands.y * exp(-dot(b, b) * 0.075);
+    vHeat = activity(centre.xyz);
     vec4 seen = modelViewMatrix * instanceMatrix * vec4(position * size, 1.0);
     vec3 outward = normalize(normalMatrix * mat3(instanceMatrix) * vec3(0.0, 0.0, 1.0));
     vFront = dot(outward, normalize(-seen.xyz));
@@ -161,13 +190,59 @@ function electrodes() {
   return list;
 }
 
-export async function createBrain() {
+/** The live trace of every electrode, drawn outwards from the scalp. Now is at the skin. */
+function traces(sites, uniforms, light) {
+  const spin = (i) => {
+    const value = Math.sin((i + 1) * 91.7) * 43758.5453;
+    return value - Math.floor(value);
+  };
+  return ribbons({
+    lines: sites.length,
+    steps: light ? 34 : 56,
+    width: 1.5,
+    uniforms,
+    perLine: {
+      aBase: (i) => sites[i].place.toArray(),
+      aOut: (i) => sites[i].outward.toArray(),
+      // The resting rhythm is strongest at the back of the head.
+      aRhythm: (i) => [spin(i) * 6.28, 0.62 + 0.5 * Math.max(0, -sites[i].direction.z)],
+      aKeep: (i) => [sites[i].keep, sites[i].queue],
+    },
+    course: /* glsl */`
+      ${quiet}
+      uniform vec2 uRhythm;    // pace and strength of this person's rhythm
+      vec3 course(float along) {
+        float heat = activity(aBase);
+        float swing = uRhythm.y * aRhythm.y * (1.0 - 0.9 * heat);
+        float past = uTime * 1.25 * uRhythm.x - along * 3.1 * uRhythm.x;
+        // A few waves swell and fade, as alpha spindles do.
+        float spindle = 0.55 + 0.45 * sin(past * 0.83 + aRhythm.x * 2.0);
+        float wave = sin(past * 6.28 + aRhythm.x) * spindle + 0.28 * sin(past * 14.7 + aRhythm.x * 3.0);
+        vHeat = heat;
+        vec3 side = normalize(cross(aOut, cameraPosition - aBase));
+        float reach = 3.3 * (1.0 - gone(aKeep));
+        return aBase + aOut * (0.3 + along * reach) + side * wave * swing * 0.36 * smoothstep(0.0, 0.1, along);
+      }
+    `,
+    shade: /* glsl */`
+      vec3 shade(float along) {
+        float fade = smoothstep(0.0, 0.04, along) * (1.0 - along) * (1.0 - along);
+        return mix(vec3(0.50, 0.62, 0.95), vec3(1.0, 1.25, 1.7), vHeat) * fade;
+      }
+    `,
+  });
+}
+
+export async function createBrain({ light = false } = {}) {
   const geometry = await loadMesh('/film/brain.bin', ['aLeft', 'aRight', 'aOpen']);
   const live = {
     uHands: { value: new Vector2(0, 1) },
+    uCortex: { value: [new Vector4(), new Vector4()] },
+    uAreas: { value: [new Vector4(), new Vector4()] },
     uHot: { value: new Vector3(0.62, 0.78, 1.0) },
     uSmall: { value: 0 },
     uShow: { value: 0 },
+    uRhythm: { value: new Vector2(1, 1) },
   };
   const scene = new Scene();
   const material = lacquerMaterial({ palette: 'brain', uniforms: live, vertex: brainVertex, fragment: brainFragment });
@@ -175,53 +250,135 @@ export async function createBrain() {
   cortex.frustumCulled = false;
   scene.add(cortex);
 
-  const sites = electrodes();
+  const { center, radii } = SCALP;
+  const sites = electrodes().map(({ name, direction }) => ({
+    name,
+    direction,
+    place: direction.clone().multiply(radii).add(center),
+    outward: direction.clone().divide(radii).normalize(),
+    keep: ['C3', 'Cz', 'C4'].includes(name) ? 1 : 0,
+    queue: (direction.z + 1) / 2,
+  }));
   const rings = new RingGeometry(0.0001, 0.46, 28, 1);
   const ringMaterial = lacquerMaterial({
     palette: 'brain', uniforms: live, vertex: ringVertex, fragment: ringFragment, transparent: true, depthWrite: false, side: DoubleSide,
   });
   const cap = new InstancedMesh(rings, ringMaterial, sites.length);
   cap.frustumCulled = false;
-  const keep = new Float32Array(sites.length * 2);
   const matrix = new Matrix4();
   const turn = new Quaternion();
   const forward = new Vector3(0, 0, 1);
   const one = new Vector3(1, 1, 1);
-  sites.forEach(({ name, direction }, i) => {
-    const { center, radii } = SCALP;
-    const place = direction.clone().multiply(radii).add(center);
-    const outward = direction.clone().divide(radii).normalize();
+  sites.forEach(({ place, outward }, i) => {
     turn.setFromUnitVectors(forward, outward);
     cap.setMatrixAt(i, matrix.compose(place, turn, one));
-    keep[i * 2] = ['C3', 'Cz', 'C4'].includes(name) ? 1 : 0;
-    keep[i * 2 + 1] = (direction.z + 1) / 2;
   });
-  rings.setAttribute('aKeep', new InstancedBufferAttribute(keep, 2));
-  scene.add(cap);
+  rings.setAttribute('aKeep', new InstancedBufferAttribute(new Float32Array(sites.flatMap(({ keep, queue }) => [keep, queue])), 2));
+  const waves = traces(sites, live, light);
+  scene.add(cap, waves);
 
-  const wanted = { left: 0, right: 1, small: 0 };
+  // ---------------------------------------------------------------- the person under the cap
+
+  const wanted = { left: 0, right: 1, small: 0, person: 0 };
+  const person = { ...PEOPLE[0], shift: [...PEOPLE[0].shift] };
+  const spot = new Vector3();
+  function become(ease) {
+    const next = PEOPLE[wanted.person];
+    person.shift = person.shift.map((value, k) => mix(value, next.shift[k], ease));
+    ['tight', 'pace', 'strength', 'both'].forEach((name) => {
+      person[name] = mix(person[name], next[name], ease);
+    });
+    [1, -1].forEach((side, k) => {
+      spot.fromArray(person.shift).add(HAND_AREA);
+      spot.x *= side;
+      live.uCortex.value[k].set(spot.x, spot.y, spot.z, person.tight);
+      // Straight above it on the scalp.
+      spot.sub(center).divide(radii).normalize().multiply(radii).add(center);
+      live.uAreas.value[k].set(spot.x, spot.y, spot.z, person.tight * 0.72);
+    });
+    live.uRhythm.value.set(person.pace, person.strength);
+  }
+  become(1);
+
+  let track = null;
+  let hand = null;
   return {
     scene,
-    /** Thinking of one hand activates the motor cortex on the other side. */
-    think(hand) {
-      wanted.left = hand === 'right' ? 1 : 0;
-      wanted.right = hand === 'left' ? 1 : 0;
+
+    /** The hand and the nerve to it. */
+    join(name, thing) {
+      hand = thing;
+      scene.add(thing.object);
     },
-    wear(count) {
-      wanted.small = count === 3 ? 1 : 0;
+
+    plan({ at }) {
+      track = new Track([
+        // Out of the artery the brain hangs above the camera.
+        { at: at('artery', 0.55), azimuth: 10, elevation: -34, distance: 96, x: 0, y: 1.2, z: 0, fov: 30, roll: 20, shiftX: 0, shiftY: 0, narrowX: 0, narrowY: 0, fit: 1, room: 1, grip: 0 },
+        { at: at('artery', 1), azimuth: 6, elevation: -20, distance: 62, roll: 8, narrowY: 0.1 },
+        { at: at('decoder', -0.2), azimuth: -8, elevation: 16, distance: 54, roll: 0, shiftX: 0.26, narrowY: 0.3 },
+        { at: at('decoder', 0.12), azimuth: -32, elevation: 38, distance: 53, shiftX: 0.44, narrowY: 0.34, room: 1.75 },
+        { at: at('decoder', 0.95), azimuth: -66, elevation: 48, distance: 49, shiftX: 0.44 },
+        // Down to the active side, into the nerve and along the arm.
+        { at: at('decoder', 1.22), azimuth: -84, elevation: 44, distance: 25, x: -2.4, y: 4.6, z: -1, fov: 38, roll: -12, shiftX: 0.1, narrowY: 0.1, room: 1 },
+        { at: at('rehab', -0.5), azimuth: -46, elevation: 24, distance: 24, x: 0.4, y: -14, z: -3.4, fov: 46, roll: 10, shiftX: 0, narrowY: 0 },
+        { at: at('rehab', -0.24), azimuth: -4, elevation: 12, distance: 30, x: 15, y: -34, z: 2, fov: 42, roll: -8, shiftX: -0.1 },
+        { at: at('rehab', 0.06), azimuth: 18, elevation: 0, distance: 41, x: 17.4, y: -35.4, z: 18, fov: 30, roll: 0, shiftX: -0.46, narrowY: 0.46, fit: 1.06 },
+        { at: at('rehab', 0.95), azimuth: 62, elevation: 10, distance: 38, shiftX: -0.46 },
+        { at: at('medargue', -0.05), azimuth: 104, elevation: 30, distance: 92, y: -30, roll: 16 },
+      ]);
+      return [at('decoder', 0.5), at('rehab', 0.5)];
     },
-    update({ camera, fade, delta, show, active }) {
+
+    isOn: ({ at, head }) => head > at('artery', 0.55) && head < at('medargue', -0.05),
+
+    draw(stage) {
+      const { at, camera, view, state, head, delta } = stage;
+      stage.orbit(track.sample(head));
+
       const ease = 1 - Math.exp(-delta * 4);
-      live.uHands.value.x = mix(live.uHands.value.x, wanted.left * active, ease);
-      live.uHands.value.y = mix(live.uHands.value.y, wanted.right * active, ease);
+      const active = smooth(at('decoder', -0.1), at('decoder', 0.1), head);
+      const down = smooth(at('decoder', 1.0), at('decoder', 1.2), head);
+      // On the way to the hand the right side of the brain is at work, whatever was chosen before.
+      const [left, right] = [wanted.left * (1 - down), Math.max(wanted.right, down)];
+      live.uHands.value.x = mix(live.uHands.value.x, Math.max(left, right * person.both * (1 - down)) * active, ease);
+      live.uHands.value.y = mix(live.uHands.value.y, Math.max(right, left * person.both) * active, ease);
       live.uSmall.value = mix(live.uSmall.value, wanted.small, 1 - Math.exp(-delta * 2.6));
+      become(1 - Math.exp(-delta * 3));
+
+      const show = smooth(at('decoder', -0.35), at('decoder', 0.02), head) * (1 - smooth(at('decoder', 1.12), at('decoder', 1.3), head));
       live.uShow.value = show;
+      waves.material.uniforms.uFade.value = show;
       cap.visible = show > 0.01;
+      waves.visible = cap.visible;
+
       scene.updateMatrixWorld(true);
       cortex.modelViewMatrix.multiplyMatrices(camera.matrixWorldInverse, cortex.matrixWorld);
       material.uniforms.uTurn.value.setFromMatrix4(cortex.modelViewMatrix);
+      const fade = smooth(at('artery', 0.55), at('artery', 0.8), head);
       material.uniforms.uFade.value = fade;
       ringMaterial.uniforms.uFade.value = fade;
+      hand?.update({ stage, camera, view, state, delta, fade: 1 - smooth(at('medargue', -0.42), at('medargue', -0.08), head) });
+      stage.show(scene);
+    },
+
+    // ------------------------------------------------------------ wishes from the page
+
+    /** Thinking of one hand activates the motor cortex on the other side. */
+    think(side) {
+      wanted.left = side === 'right' ? 1 : 0;
+      wanted.right = side === 'left' ? 1 : 0;
+    },
+    wear(count) {
+      wanted.small = Number(count) === 3 ? 1 : 0;
+    },
+    /** Somebody else puts the cap on. */
+    another() {
+      wanted.person = (wanted.person + 1) % PEOPLE.length;
+    },
+    /** Opens or closes the hand. */
+    grip(closed) {
+      hand?.grip(closed);
     },
   };
 }

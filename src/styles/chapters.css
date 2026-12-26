@@ -1,25 +1,74 @@
-/* ------------------------------------------------------------------ nine papers */
+/* ------------------------------------------------------------------ the papers */
+
+/* The numbers of Google Scholar. */
+.numbers {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 2.6rem;
+}
+
+.numbers div {
+  display: flex;
+  flex-direction: column-reverse;
+}
+
+.numbers dd {
+  font-family: var(--title);
+  font-stretch: 140%;
+  font-weight: 300;
+  font-size: clamp(2.2rem, min(3.9vw, 7.4svh), 3.9rem);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+  color: var(--grade);
+}
+
+.numbers dt {
+  font-size: 0.9375rem;
+  color: var(--ivory-soft);
+}
 
 .range,
-.tour {
+.walk {
   position: relative;
 }
 
+/* So many entries, so much film. A long list gets a little less for each. */
 .js .range {
-  min-height: calc(100svh + var(--steps) * 46svh);
+  min-height: calc(100svh + var(--steps) * clamp(30svh, 620svh / var(--steps), 52svh));
+}
+
+.js .walk {
+  min-height: calc(100svh + var(--steps) * var(--step, 56svh));
 }
 
 .range__panel {
+  position: relative;
   display: flex;
   flex-direction: column;
-  justify-content: flex-end;
+  justify-content: center;
   gap: 1.6rem;
-  padding: calc(var(--bar) + 1rem) var(--side) calc(var(--margin) + 5.6rem);
+  width: min(50vw, 51rem);
+  padding: calc(var(--bar) + 0.5rem) var(--side) 2rem;
+  pointer-events: none;
+}
+
+.range__panel > * {
+  pointer-events: auto;
+}
+
+.range__panel::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 2% -16% 0 -16%;
+  background: radial-gradient(closest-side, rgb(6 3 4 / 0.82) 36%, rgb(6 3 4 / 0));
 }
 
 .js .range__panel,
-.js .tour__panel {
+.js .walk__panel {
   position: sticky;
+  z-index: 1;
   top: 0;
   min-height: 100svh;
 }
@@ -29,7 +78,10 @@
 }
 
 .summit__head {
+  display: grid;
+  grid-template-rows: 1fr;
   font: inherit;
+  transition: grid-template-rows 0.6s var(--settle), opacity 0.35s;
 }
 
 .summit__row {
@@ -38,12 +90,24 @@
   align-items: baseline;
   gap: 0.8rem;
   width: 100%;
-  padding: 0.42rem 0;
+  min-height: 0;
+  overflow: hidden;
   text-align: left;
   line-height: 1.3;
   font-size: 1.0625rem;
   color: var(--ivory-soft);
   transition: color 0.3s;
+}
+
+.summit__row > * {
+  padding-block: 0.42rem;
+}
+
+/* Entries far from the open one fold away, so the list fits however long it grows. */
+.js .far .summit__head,
+.js .far > h3 {
+  grid-template-rows: 0fr;
+  opacity: 0;
 }
 
 .summit__factor {
@@ -137,48 +201,11 @@
 .range__total {
   max-width: 36rem;
   font-size: 1rem;
+  font-variant-numeric: tabular-nums;
 }
 
-@media (max-width: 899px) {
-  .js .summit:not(.summit--active) {
-    display: none;
-  }
-
-  .range__panel::before {
-    content: '';
-    position: absolute;
-    z-index: -1;
-    inset: 30% 0 0;
-    background: linear-gradient(to top, rgb(6 3 4 / 0.96) 46%, rgb(6 3 4 / 0));
-  }
-
-  .summit__more > div {
-    padding-left: 0;
-  }
-
-  .range__total {
-    display: none;
-  }
-}
-
-@media (min-width: 900px) {
-  .range__panel {
-    justify-content: center;
-    width: min(50vw, 51rem);
-    padding-block: calc(var(--bar) + 0.5rem) 2rem;
-  }
-
-  .range__panel::before {
-    content: '';
-    position: absolute;
-    z-index: -1;
-    inset: 2% -16% 0 -16%;
-    background: radial-gradient(closest-side, rgb(6 3 4 / 0.82) 36%, rgb(6 3 4 / 0));
-  }
-}
-
-@media (min-width: 900px) and (max-height: 760px) {
-  .summit__row {
+@media (min-width: 900px) and (min-height: 520px) and (max-height: 800px) {
+  .summit__row > * {
     padding-block: 0.26rem;
   }
 
@@ -187,32 +214,46 @@
   }
 }
 
-/* ------------------------------------------------------------------ pulse */
+/* ------------------------------------------------------------------ walks: a list beside the film */
 
-.js .tour {
-  min-height: calc(100svh + var(--steps) * 52svh);
-}
-
-.tour__panel {
+.walk__panel {
   display: grid;
+  grid-template-columns: minmax(18rem, 31rem);
   align-content: center;
-  gap: 1.6rem;
-  padding: calc(var(--bar) + 0.5rem) var(--side) calc(var(--margin) + 5rem);
+  padding: calc(var(--bar) + 0.5rem) var(--side) 3rem;
+  pointer-events: none;
 }
 
-.tour__list {
-  position: relative;
-  z-index: 1;
+.walk__panel > * {
+  pointer-events: auto;
+}
+
+.walk__panel::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 2% auto 2% -14%;
+  width: 64vw;
+  background: radial-gradient(closest-side, rgb(6 3 4 / 0.88) 34%, rgb(6 3 4 / 0));
+  pointer-events: none;
+}
+
+.walk .act__title {
+  margin-bottom: 1.8rem;
 }
 
 .view h3 {
+  display: grid;
+  grid-template-rows: 1fr;
   font: inherit;
+  transition: grid-template-rows 0.6s var(--settle), opacity 0.35s;
 }
 
 .view__row {
   display: block;
   width: 100%;
-  padding: 0.5rem 0;
+  min-height: 0;
+  overflow: hidden;
   text-align: left;
   font-family: var(--title);
   font-stretch: 128%;
@@ -221,6 +262,13 @@
   line-height: 1.2;
   color: var(--ivory-soft);
   transition: color 0.3s;
+}
+
+.view__row::before,
+.view__row::after {
+  content: '';
+  display: block;
+  height: 0.5rem;
 }
 
 .view__row:hover,
@@ -243,104 +291,202 @@
   transition: grid-template-rows 0.6s var(--settle), opacity 0.5s 0.12s, visibility 0s;
 }
 
-.view__more p {
+.view__more > div {
+  display: grid;
+  gap: 0.3rem;
   min-height: 0;
   overflow: hidden;
   max-width: 30rem;
+  text-wrap: pretty;
 }
 
-.view--active .view__more p {
-  margin-bottom: 0.9rem;
+/* The gap to the next entry folds away together with the text. */
+.view__more > div::after {
+  content: '';
+  height: 0.6rem;
 }
 
-/* The screen of a real machine: the recording sits one gap inside its bezel. */
-.monitor {
-  --r: 26px;
-  --bezel: 9px;
+/* What the visitor's own browser says. */
+.yours {
+  font-size: 0.9375rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--grade);
+}
+
+/* ------------------------------------------------------------------ the cards */
+
+/* The table on which cards land. Its depth is what makes them spin in space. */
+.table {
+  pointer-events: none;
+  perspective: 1500px;
+  perspective-origin: 50% 40%;
+}
+
+.deck {
   position: relative;
-  transform: perspective(1500px) rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg)) scale(var(--grow, 1));
-  transform-origin: 50% 60%;
-}
-
-.monitor__screen {
-  position: relative;
-  aspect-ratio: var(--ratio);
-  padding: var(--bezel);
-  border-radius: calc(var(--r) * var(--gain));
-  corner-shape: squircle;
-  background: #0b0d12;
-  box-shadow: 0 0 0 1px rgb(159 223 47 / 0.3), 0 2.4rem 6rem rgb(0 0 0 / 0.7);
-}
-
-.monitor__screen video {
   width: 100%;
   height: 100%;
-  object-fit: cover;
-  border-radius: calc((var(--r) - var(--bezel)) * var(--gain));
+  transform-style: preserve-3d;
+}
+
+.card {
+  --r: 24px;
+  --edge: 9px;
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: min(100%, var(--ratio) * 66svh);
+  height: fit-content;
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+
+.js .card {
+  visibility: hidden;
+}
+
+.card__face,
+.card__back {
+  border-radius: calc(var(--r) * var(--gain));
+  corner-shape: squircle;
+  backface-visibility: hidden;
+}
+
+.card__face {
+  display: grid;
+  gap: 0.45rem;
+  padding: 0.5rem var(--edge) var(--edge);
+  background: #0e0b0e;
+  /* No soft shadow: on black nobody sees it, and blurring it costs more than the whole scene. */
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--grade) 42%, transparent);
+}
+
+/* Cards under others lie in their shadow. */
+.card__shade {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  corner-shape: inherit;
+  background: #060304;
+  opacity: 0;
+  will-change: opacity;
+  pointer-events: none;
+}
+
+.card__head {
+  display: flex;
+  align-items: baseline;
+  gap: 0.7rem;
+  padding: 0 0.6rem;
+  font-size: 0.9375rem;
+  line-height: 1.5;
+  color: var(--ivory-text);
+}
+
+.card__rank {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.22rem;
+  font-family: var(--title);
+  font-stretch: 120%;
+  font-weight: 450;
+  font-size: 1.0625rem;
+  color: var(--grade);
+}
+
+.card__suit {
+  width: 0.78em;
+  height: 0.78em;
+  fill: currentcolor;
+}
+
+.card__face :is(img, video) {
+  width: 100%;
+  height: auto;
+  border-radius: calc((var(--r) - var(--edge)) * var(--gain));
   corner-shape: squircle;
 }
 
-.js .monitor {
+/* The back is drawn in offset contours of the edge: inner radius = outer radius - distance. */
+.card__back {
+  position: absolute;
+  inset: 0;
   display: grid;
-  align-items: center;
+  place-content: center;
+  transform: rotateY(180deg);
+  color: var(--grade);
+  background: #0e0b0e;
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--grade) 42%, transparent),
+    inset 0 0 0 11px #0e0b0e, inset 0 0 0 12px color-mix(in srgb, var(--grade) 80%, #0e0b0e),
+    inset 0 0 0 22px #0e0b0e, inset 0 0 0 23px color-mix(in srgb, var(--grade) 66%, #0e0b0e),
+    inset 0 0 0 33px #0e0b0e, inset 0 0 0 34px color-mix(in srgb, var(--grade) 54%, #0e0b0e),
+    inset 0 0 0 44px #0e0b0e, inset 0 0 0 45px color-mix(in srgb, var(--grade) 43%, #0e0b0e),
+    inset 0 0 0 55px #0e0b0e, inset 0 0 0 56px color-mix(in srgb, var(--grade) 33%, #0e0b0e),
+    inset 0 0 0 66px #0e0b0e, inset 0 0 0 67px color-mix(in srgb, var(--grade) 24%, #0e0b0e);
 }
 
-.js .monitor__screen {
-  grid-area: 1 / 1;
-  opacity: 0;
-  visibility: hidden;
-  transition: opacity 0.45s, visibility 0s 0.45s;
+.card__back .card__suit {
+  width: 3.4rem;
+  height: 3.4rem;
 }
 
-.js .monitor__screen--active {
-  opacity: 1;
-  visibility: visible;
-  transition: opacity 0.45s, visibility 0s;
-}
-
-html:not(.js) .monitor {
-  display: grid;
-  gap: 2rem;
-}
-
-@media (max-width: 899px) {
-  .tour__panel {
-    align-content: center;
+@media (min-width: 900px) and (min-height: 520px) {
+  /* Beside the words of a beat. */
+  .beat > .table {
+    position: sticky;
+    z-index: 0;
+    top: 0;
+    width: 48vw;
+    height: 100svh;
+    margin-top: -100svh;
+    padding: calc(var(--bar) + 1rem) calc(var(--side) * 0.6) 4rem 0;
   }
 
-  .tour__list::before {
-    content: '';
+  .beat > .table--right {
+    margin-left: auto;
+  }
+
+  .walk--cards .walk__panel {
+    grid-template-columns: minmax(18rem, 0.62fr) 1.5fr;
+    grid-template-rows: 1fr;
+    align-items: center;
+    align-content: stretch;
+    gap: clamp(2rem, 4.5vw, 5rem);
+    height: 100svh;
+  }
+
+  .walk--cards .table {
+    height: 100%;
+  }
+
+  /* A photograph in the corner, next to the model of the same thing. */
+  .table--corner {
     position: absolute;
-    z-index: -1;
-    inset: -1.5rem calc(var(--side) * -1) -6rem;
-    background: linear-gradient(to bottom, rgb(6 3 4 / 0), rgb(6 3 4 / 0.9) 22% 78%, rgb(6 3 4 / 0));
+    right: calc(var(--margin) + 5.6rem);
+    bottom: calc(var(--margin) + 1.6rem);
+    width: min(21vw, 19rem);
+    height: min(34svh, 19rem);
   }
 
-  .monitor {
+  .table--corner .deck {
+    position: absolute;
+    inset: 0;
+  }
+
+  .table--corner .card {
     --r: 18px;
-    --bezel: 5px;
-    order: -1;
+    --edge: 7px;
+    inset: auto 0 0 auto;
+    width: min(100%, var(--ratio) * 27svh);
   }
 
-  .js .view:not(.view--active) {
+  .table--corner .card__title {
     display: none;
   }
 
-  .view--active .view__more p {
-    margin-bottom: 0;
-  }
-}
-
-@media (min-width: 900px) {
-  .tour__panel {
-    grid-template-columns: minmax(18rem, 0.62fr) 1.5fr;
-    align-items: center;
-    gap: clamp(2rem, 4.5vw, 5rem);
-    padding-block: calc(var(--bar) + 0.5rem) 3rem;
-  }
-
-  .monitor__screen {
-    justify-self: center;
-    width: min(100%, (100svh - var(--bar) - 6rem) * var(--ratio));
+  .table--corner .card__back .card__suit {
+    width: 2rem;
+    height: 2rem;
   }
 }

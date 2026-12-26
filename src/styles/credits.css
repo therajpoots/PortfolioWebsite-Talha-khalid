@@ -2,58 +2,29 @@
 
 .teaching {
   display: grid;
-  gap: 2.4rem;
-  padding: 8rem var(--side) 5rem;
+  gap: 3rem;
+  padding: 5rem var(--side) 5rem;
 }
 
-.portrait {
-  --r: 34px;
+/* The portrait is dealt like the screenshots, but it stays in the flow of the page. */
+.table--portrait {
+  width: min(78vw, 24rem);
+  margin-inline: auto;
+}
+
+.table--portrait .card {
   position: relative;
-  width: min(70vw, 22rem);
-}
-
-.portrait img {
   width: 100%;
-  border-radius: calc(var(--r) * var(--gain));
-  corner-shape: squircle;
 }
 
-/* Three more contours around the picture, each one gap further out. */
-.portrait::before,
-.portrait::after {
-  content: '';
-  position: absolute;
-  inset: calc(var(--ring) * -1);
-  border: 1px solid var(--grade);
-  border-radius: calc((var(--r) + var(--ring)) * var(--gain));
-  corner-shape: squircle;
-}
-
-.portrait::before {
-  --ring: 9px;
-  opacity: 0.45;
-}
-
-.portrait::after {
-  --ring: 18px;
-  opacity: 0.18;
-}
-
-.teaching__text {
-  display: grid;
-  align-content: center;
-  justify-items: start;
-  gap: 1.15rem;
-}
-
-.teaching__text > p {
-  max-width: 36rem;
-}
-
-.students {
-  width: 100%;
-  max-width: 44rem;
-  margin-top: 0.6rem;
+.teaching__list h3 {
+  margin-bottom: 0.7rem;
+  font-family: var(--title);
+  font-stretch: 130%;
+  font-weight: 340;
+  font-size: 1.375rem;
+  line-height: 1.2;
+  color: var(--grade);
 }
 
 .students li {
@@ -78,20 +49,22 @@
 
 @media (min-width: 900px) {
   .teaching {
-    grid-template-columns: minmax(0, 0.72fr) minmax(0, 1.28fr);
+    grid-template-columns: minmax(0, 0.62fr) minmax(0, 1fr);
     align-items: center;
     gap: clamp(3rem, 6vw, 7rem);
-    min-height: 100svh;
-    padding-block: 9rem 6rem;
+    max-width: 78rem;
+    margin-inline: auto;
+    padding-block: 6rem;
   }
 
-  .portrait {
-    justify-self: end;
-    width: min(100%, 27rem);
+  .table--portrait {
+    width: 100%;
+    max-width: 25rem;
+    margin-inline: auto 0;
   }
 
   .students li {
-    grid-template-columns: 12.5rem 1fr auto;
+    grid-template-columns: 11.5rem 1fr auto;
     align-items: baseline;
   }
 }
@@ -190,7 +163,7 @@
 }
 
 /* The last frame holds everything: the address, the signature and the sources. */
-@media (min-width: 900px) {
+@media (min-width: 900px) and (min-height: 520px) {
   .act--contact {
     display: grid;
     grid-template-rows: 1fr auto;

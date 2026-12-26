@@ -2,8 +2,8 @@
 // so the finished page is readable before, and without, any JavaScript.
 
 import {
-  artery, biosim, brain, chapters, colophon, contact, credits, heart, opening, papers,
-  papersIntro, papersOutro, person, pulse, rhythms, site, teaching,
+  artery, biosim, brain, chapters, colophon, contact, credits, heart, metrics, opening, papers,
+  papersIntro, papersOutro, person, pulse, rhythms, site, teaching, workshop,
 } from '../content.js';
 import { html } from './html.js';
 
@@ -16,6 +16,19 @@ const skills = (list) => html`
 
 const textLink = ({ href, label }) => html`<a class="link" href="${href}" ${external}>${label}</a>`;
 
+const suit = html`<svg class="card__suit" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.6C5.9 15.6 2.6 12.3 2.6 8.4c0-3 2.2-5.1 4.9-5.1 1.9 0 3.5 1 4.5 2.8 1-1.8 2.6-2.8 4.5-2.8 2.7 0 4.9 2.1 4.9 5.1 0 3.9-3.3 7.2-9.4 12.2z"></path></svg>`;
+
+/** A picture as a playing card: its face with rank and suit, and a back drawn in contour lines. */
+const card = ({ rank, title, media, index = 0, ratio }) => html`
+  <figure class="card" data-index="${index}" style="--ratio: ${ratio.toFixed(4)}">
+    <div class="card__face">
+      <p class="card__head"><span class="card__rank" aria-hidden="true">${rank}${suit}</span><span class="card__title">${title}</span></p>
+      ${media}
+      <i class="card__shade"></i>
+    </div>
+    <div class="card__back" aria-hidden="true">${suit}</div>
+  </figure>`;
+
 function header() {
   return html`
     <header class="bar" id="bar">
@@ -26,11 +39,13 @@ function header() {
       </nav>
       <a class="button button--small" href="${person.cv}" download>CV</a>
       <button class="bar__menu" type="button" aria-expanded="false" aria-controls="menu">Menu</button>
+      <div class="reel" aria-hidden="true">${chapters.map(({ id }) => html`<i data-reel="${id}"></i>`)}</div>
     </header>
     <div class="menu" id="menu" hidden>
       <nav aria-label="Chapters, menu">
         ${chapters.map((chapter) => html`<a href="#${chapter.id}">${chapter.label}</a>`)}
       </nav>
+      <p class="actions"><a class="button" href="${person.cv}" download>Download CV</a></p>
     </div>`;
 }
 
@@ -66,6 +81,14 @@ function title() {
     </section>`;
 }
 
+/** What a phone keeps behind a button; larger screens show it right away. */
+const more = (id, ...content) => html`
+  <button type="button" class="more" aria-expanded="false" aria-controls="${id}-more">More</button>
+  <div class="beat__more" id="${id}-more">${content}</div>`;
+
+const picture = ({ src, width, height, alt }) => html`
+  <img src="${src}" width="${width}" height="${height}" alt="${alt}" loading="lazy" decoding="async">`;
+
 function beat(entry, options = {}) {
   const { side = 'left', length = 1.5, extra = null } = options;
   return html`
@@ -73,15 +96,21 @@ function beat(entry, options = {}) {
       <article class="beat__card beat__card--${side}">
         <p class="when">${entry.when}</p>
         <h3 class="beat__title">${entry.title}</h3>
-        ${paragraphs(entry.text)}
-        ${entry.image && html`
-          <img class="shot" src="${entry.image.src}" width="${entry.image.width}" height="${entry.image.height}"
-            alt="${entry.image.alt}" loading="lazy" decoding="async">`}
+        <div class="beat__text">${paragraphs(entry.text)}</div>
         ${extra}
-        ${skills(entry.skills)}
-        ${entry.note && html`<p class="fine">${entry.note}</p>`}
-        ${entry.link && html`<p class="actions">${textLink(entry.link)}</p>`}
+        ${more(
+          entry.cue,
+          skills(entry.skills),
+          entry.note && html`<p class="fine">${entry.note}</p>`,
+          entry.link && html`<p class="actions">${textLink(entry.link)}</p>`,
+        )}
       </article>
+      ${entry.card && html`
+        <div class="table table--${side === 'left' ? 'right' : 'left'}" data-deck="${entry.cue}">
+          <div class="deck">${card({
+            rank: entry.card.suit, title: entry.card.title, media: picture(entry.card), ratio: entry.card.width / entry.card.height,
+          })}</div>
+        </div>`}
     </div>`;
 }
 
@@ -90,9 +119,9 @@ function heartAct() {
   return html`
     <section class="act" id="heart" data-grade="heart" aria-labelledby="heart-title">
       <h2 class="visually-hidden" id="heart-title">Heart</h2>
-      ${beat(wards, { side: 'left', length: 1.45 })}
-      ${beat(upec, { side: 'right', length: 1.7 })}
-      ${beat(age, { side: 'left', length: 1.55 })}
+      ${beat(wards, { side: 'left', length: 1.9 })}
+      ${beat(upec, { side: 'right', length: 2.3 })}
+      ${beat(age, { side: 'left', length: 2.1 })}
       <div class="beat" data-cue="artery" style="--length: 2.3">
         <article class="beat__card beat__card--caption">
           <h3 class="beat__title">${artery.title}</h3>
@@ -114,29 +143,48 @@ function brainAct() {
         <button type="button" data-hand="left" aria-pressed="true">Think left hand</button>
         <button type="button" data-hand="right" aria-pressed="false">Think right hand</button>
       </div>
+      <button type="button" class="wish" data-wish="brain another">Another person</button>
+    </div>`;
+  const hand = html`
+    <div class="controls" data-needs-film>
+      <div class="choice" role="group" aria-label="Hand">
+        <button type="button" data-grip="by itself" aria-pressed="true">By itself</button>
+        <button type="button" data-grip="closed" aria-pressed="false">Close</button>
+        <button type="button" data-grip="open" aria-pressed="false">Open</button>
+      </div>
     </div>`;
   return html`
     <section class="act" id="brain" data-grade="brain" aria-labelledby="brain-title">
       <h2 class="visually-hidden" id="brain-title">Brain</h2>
-      ${beat(decoder, { side: 'left', length: 1.9, extra: controls })}
-      ${beat(rehab, { side: 'right', length: 1.4 })}
-      ${beat(medargue, { side: 'left', length: 1.6 })}
+      ${beat(decoder, { side: 'left', length: 2.2, extra: controls })}
+      ${beat(rehab, { side: 'right', length: 2, extra: hand })}
+      ${beat(medargue, { side: 'left', length: 2.3 })}
     </section>`;
 }
 
 const isMe = (author) => author === 'Khalid RT' || author === 'Khalid T';
 
+function factorOf({ factor }) {
+  if (factor) return html`<span class="summit__factor">${factor.toFixed(1)}</span>`;
+  const reason = factor === 0 ? 'no impact factor' : 'impact factor not entered yet';
+  return html`<span class="summit__factor summit__factor--none"><span class="visually-hidden">${reason}</span></span>`;
+}
+
+function flat({ factor }) {
+  if (factor) return null;
+  return html`<p class="summit__flat">${factor === 0
+    ? 'Proceedings carry no impact factor, so this one stays flat.'
+    : 'New here: the impact factor of this journal is still to be entered.'}</p>`;
+}
+
 function paper(entry, index) {
-  const factor = entry.factor
-    ? html`<span class="summit__factor">${entry.factor.toFixed(1)}</span>`
-    : html`<span class="summit__factor summit__factor--none"><span class="visually-hidden">no impact factor</span></span>`;
   return html`
-    <li class="summit" data-index="${index}" data-doi="${entry.doi}">
+    <li class="summit" data-index="${index}">
       <h3 class="summit__head">
         <button class="summit__row" type="button" aria-expanded="true" aria-controls="summit-${index}">
-          ${factor}
+          ${factorOf(entry)}
           <span class="summit__journal">${entry.journal}</span>
-          <span class="summit__year">${entry.year}</span>
+          <span class="summit__year">${entry.online.slice(0, 4)}</span>
         </button>
       </h3>
       <div class="summit__more" id="summit-${index}">
@@ -147,74 +195,102 @@ function paper(entry, index) {
           </p>
           <p class="summit__meta">
             <span>${entry.reference} (${entry.year})</span>
-            <span>Cited <span data-cited="${entry.doi}">${entry.cited}</span> times</span>
+            <span ${entry.cited ? '' : html`hidden`}>Cited <span data-cited="${entry.doi}">${entry.cited}</span> times</span>
             <a class="link" href="https://doi.org/${entry.doi}" ${external}>Read the paper</a>
           </p>
-          ${!entry.factor && html`<p class="summit__flat">Proceedings carry no impact factor, so this one stays flat.</p>`}
+          ${flat(entry)}
         </div>
       </div>
     </li>`;
 }
 
+const day = (moment) => new Date(moment).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+
 function papersAct() {
-  const total = papers.reduce((sum, entry) => sum + entry.cited, 0);
+  const { citations, h, i10, updated } = metrics;
+  const numbers = [
+    { name: 'citations', value: citations, label: 'citations' },
+    { name: 'h', value: h, label: 'h-index' },
+    { name: 'i10', value: i10, label: 'i10-index' },
+  ];
   return html`
     <section class="act" id="papers" data-grade="papers" aria-labelledby="papers-title">
-      <div class="beat" data-cue="papers" style="--length: 1.5">
+      <div class="beat" data-cue="papers" style="--length: 1.7">
         <div class="beat__card beat__card--left">
           <h2 class="act__title" id="papers-title">${papersIntro.title}</h2>
-          <p>${papersIntro.text}</p>
-          <p class="fine">${papersIntro.note}</p>
-          ${skills(papersIntro.skills)}
+          <div class="beat__text"><p>${papersIntro.text}</p></div>
+          <dl class="numbers">
+            ${numbers.map(({ name, value, label }) => html`
+              <div><dt>${label}</dt><dd data-number="${name}">${value}</dd></div>`)}
+          </dl>
+          ${more('papers', html`
+            <p class="fine">
+              <a class="link" href="${person.links.scholar}" ${external}>Google Scholar</a>, read on
+              <span data-read-on>${day(updated)}</span>. ${papersIntro.note}
+            </p>`, skills(papersIntro.skills))}
         </div>
       </div>
       <div class="range" data-cue="range" style="--steps: ${papers.length}">
         <div class="range__panel">
           <ol class="summits">${papers.map(paper)}</ol>
-          <p class="range__total">
-            Cited <strong data-cited-total>${total}</strong> times so far, counted by Crossref.
-            ${papersOutro.text}
-          </p>
+          <p class="range__total"><span><span data-paper-number>1</span> of ${papers.length}.</span> <span>${papersOutro.text}</span></p>
         </div>
       </div>
     </section>`;
 }
 
+/** A list whose entries open one after the other while the film moves on. */
+const steps = (cue, entries) => html`
+  <ol class="steps">
+    ${entries.map(({ title, text, when, id }, index) => html`
+      <li class="view" data-index="${index}">
+        <h3><button type="button" class="view__row" aria-expanded="true" aria-controls="${cue}-${index}">${title}</button></h3>
+        <div class="view__more" id="${cue}-${index}"><div>
+          ${when && html`<p class="when">${when}</p>`}
+          <p>${text}</p>
+          ${cue === 'machine' && html`<p class="yours" data-yours="${id}" hidden></p>`}
+        </div></div>
+      </li>`)}
+  </ol>`;
+
 function pulseAct() {
   return html`
     <section class="act" id="pulse" data-grade="pulse" aria-labelledby="pulse-title">
-      <div class="beat" data-cue="pulse" style="--length: 1.75">
+      <div class="beat" data-cue="pulse" style="--length: 1.9">
         <div class="beat__card beat__card--left">
           <h2 class="act__title" id="pulse-title">${pulse.title}</h2>
-          ${paragraphs(pulse.text)}
+          <div class="beat__text">${paragraphs(pulse.text)}</div>
           <p class="actions">
             <a class="button" href="${pulse.windows}">Download for Windows</a>
-            <a class="button button--quiet" href="${pulse.repository}" ${external}>Source on GitHub</a>
+            <a class="button button--quiet" href="${pulse.repository}" ${external}><span class="wide-only">Source on&nbsp;</span>GitHub</a>
           </p>
-          <div class="command">
-            <code id="pulse-install">${pulse.linux}</code>
-            <button type="button" class="command__copy" data-copy="pulse-install">Copy for Linux</button>
-          </div>
-          <p class="fine">Version <span data-pulse-version>${pulse.version}</span>. ${pulse.terms}</p>
-          ${skills(pulse.skills)}
+          ${more('pulse', html`
+            <div class="command">
+              <code id="pulse-install">${pulse.linux}</code>
+              <button type="button" class="command__copy" data-copy="pulse-install">Copy for Linux</button>
+            </div>
+            <p class="fine">Version <span data-pulse-version>${pulse.version}</span>. ${pulse.terms}</p>`, skills(pulse.skills))}
         </div>
       </div>
-      <div class="tour" data-cue="tour" style="--steps: ${pulse.views.length}">
-        <div class="tour__panel">
-          <ol class="tour__list">
-            ${pulse.views.map((view, index) => html`
-              <li class="view" data-index="${index}">
-                <h3><button type="button" class="view__row" aria-expanded="true" aria-controls="view-${index}">${view.title}</button></h3>
-                <div class="view__more" id="view-${index}"><p>${view.text}</p></div>
-              </li>`)}
-          </ol>
-          <div class="monitor">
-            ${pulse.views.map((view, index) => html`
-              <figure class="monitor__screen" data-index="${index}" style="--ratio: ${(view.width / view.height).toFixed(4)}">
-                <video muted loop playsinline preload="none" data-poster="/media/${view.clip}.webp"
-                  width="${view.width}" height="${view.height}" data-src="/media/${view.clip}.mp4"
-                  aria-label="Screen recording of Pulse: ${view.title}"></video>
-              </figure>`)}
+      <div class="walk" data-cue="machine" style="--steps: ${pulse.parts.length}">
+        <div class="walk__panel">${steps('machine', pulse.parts)}</div>
+      </div>
+      <div class="walk walk--cards" data-cue="tour" style="--steps: ${pulse.views.length + 1}">
+        <div class="walk__panel">
+          ${steps('tour', pulse.views)}
+          <div class="table" data-deck="tour">
+            <div class="deck">
+              ${pulse.views.map((view, index) => card({
+                index,
+                rank: view.card,
+                title: view.title,
+                ratio: view.width / view.height,
+                media: html`
+                  <video muted loop playsinline preload="none" data-poster="/media/${view.clip}.webp"
+                    width="${view.width}" height="${view.height}" data-src="/media/${view.clip}.mp4"
+                    aria-label="Screen recording of Pulse: ${view.title}"></video>`,
+              }))}
+            </div>
           </div>
         </div>
       </div>
@@ -224,22 +300,45 @@ function pulseAct() {
 function biosimAct() {
   return html`
     <section class="act" id="biosim" data-grade="biosim" aria-labelledby="biosim-title">
-      <div class="beat" data-cue="biosim" style="--length: 1.9">
+      <div class="beat" data-cue="biosim" style="--length: 2.1">
         <div class="beat__card beat__card--left">
           <h2 class="act__title" id="biosim-title">${biosim.title}</h2>
-          ${paragraphs(biosim.text)}
+          <div class="beat__text">${paragraphs(biosim.text)}</div>
           <div class="controls" data-needs-film>
             <div class="choice" role="group" aria-label="Signal">
               ${biosim.signals.map((signal, index) => html`
                 <button type="button" data-signal="${signal.id}" aria-pressed="${index === 0 ? 'true' : 'false'}">${signal.label}</button>`)}
             </div>
+            <div class="choice" role="group" aria-label="Noise">
+              ${biosim.noises.map((noise, index) => html`
+                <button type="button" data-noise="${noise.id}" aria-pressed="${index === 0 ? 'true' : 'false'}">${noise.label}</button>`)}
+            </div>
           </div>
-          <div class="command">
-            <code id="biosim-install">${biosim.install}</code>
-            <button type="button" class="command__copy" data-copy="biosim-install">Copy</button>
+          ${more('biosim', html`
+            <div class="command">
+              <code id="biosim-install">${biosim.install}</code>
+              <button type="button" class="command__copy" data-copy="biosim-install">Copy</button>
+            </div>`, skills(biosim.skills), html`<p class="actions">${biosim.links.map(textLink)}</p>`)}
+        </div>
+      </div>
+    </section>`;
+}
+
+function workshopAct() {
+  return html`
+    <section class="act" id="workshop" data-grade="workshop" aria-labelledby="workshop-title">
+      <div class="walk" data-cue="workshop" style="--steps: ${workshop.items.length}; --step: 78svh">
+        <div class="walk__panel">
+          <div>
+            <h2 class="act__title" id="workshop-title">${workshop.title}</h2>
+            ${steps('workshop', workshop.items)}
           </div>
-          ${skills(biosim.skills)}
-          <p class="actions">${biosim.links.map(textLink)}</p>
+          <div class="table table--corner" data-deck="workshop">
+            ${workshop.items.map((item, index) => item.photo && html`
+              <div class="deck" data-step="${index}">${card({
+                rank: item.when.slice(2), title: item.title, media: picture(item.photo), ratio: item.photo.width / item.photo.height,
+              })}</div>`)}
+          </div>
         </div>
       </div>
     </section>`;
@@ -249,15 +348,27 @@ function teachingAct() {
   const { portrait } = teaching;
   return html`
     <section class="act act--teaching" id="teaching" data-grade="credits" aria-labelledby="teaching-title">
-      <div class="teaching">
-        <figure class="portrait">
-          <img src="${portrait.src}" srcset="${portrait.small} 412w, ${portrait.src} 824w" sizes="(min-width: 900px) 30vw, 70vw"
-            width="${portrait.width}" height="${portrait.height}" alt="${portrait.alt}" loading="lazy" decoding="async">
-        </figure>
-        <div class="teaching__text">
+      <div class="beat" data-cue="teaching" style="--length: 1.9">
+        <div class="beat__card beat__card--left">
           <p class="when">${teaching.when}</p>
           <h2 class="act__title" id="teaching-title">${teaching.title}</h2>
-          ${paragraphs(teaching.text)}
+          <div class="beat__text">${paragraphs(teaching.text)}</div>
+          <p class="fine" data-needs-film>${teaching.code}</p>
+        </div>
+      </div>
+      <div class="teaching">
+        <div class="table table--portrait" data-deck="portrait">
+          <div class="deck">${card({
+            rank: 'RTK',
+            title: person.name,
+            ratio: portrait.width / portrait.height,
+            media: html`
+              <img src="${portrait.src}" srcset="${portrait.small} 412w, ${portrait.src} 824w" sizes="(min-width: 900px) 30vw, 70vw"
+                width="${portrait.width}" height="${portrait.height}" alt="${portrait.alt}" loading="lazy" decoding="async">`,
+          })}</div>
+        </div>
+        <div class="teaching__list">
+          <h3>${teaching.listTitle}</h3>
           <ul class="students">
             ${teaching.projects.map((project) => html`
               <li>
@@ -275,7 +386,7 @@ function teachingAct() {
 
 function creditsAct() {
   return html`
-    <section class="act act--credits" id="credits" data-grade="credits" aria-labelledby="credits-title">
+    <section class="act act--credits" id="credits" data-grade="credits" data-cue="credits" aria-labelledby="credits-title">
       <h2 class="act__title credits__title" id="credits-title">Credits</h2>
       ${credits.map((group) => html`
         <div class="credit-group">
@@ -283,7 +394,7 @@ function creditsAct() {
           <dl>
             ${group.rows.map((row) => html`
               <div class="credit">
-                <dt>${row.left}</dt>
+                <dt>${row.href ? textLink({ href: row.href, label: row.left }) : row.left}</dt>
                 <dd>${row.right}${row.note && html`<span class="credit__note">${row.note}</span>`}</dd>
               </div>`)}
           </dl>
@@ -304,7 +415,7 @@ function contactAct() {
           <h2 class="act__title" id="contact-title">${contact.title}</h2>
           <p>${contact.text}</p>
           <p class="actions">
-            <button class="button" type="button" id="mail">Show my email address</button>
+            <button class="button" type="button" id="mail">Show my email</button>
             <a class="button button--quiet" href="${links.linkedin}" ${external}>LinkedIn</a>
           </p>
           <p class="mail" id="mail-line" aria-live="polite"></p>
@@ -373,6 +484,7 @@ export function renderPage() {
       ${papersAct()}
       ${pulseAct()}
       ${biosimAct()}
+      ${workshopAct()}
       ${teachingAct()}
       ${creditsAct()}
       ${contactAct()}

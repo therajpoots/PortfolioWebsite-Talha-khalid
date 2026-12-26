@@ -17,7 +17,7 @@ from fontTools.varLib import instancer
 
 OUTPUT = Path(__file__).resolve().parent.parent / "public" / "fonts"
 LATIN = "".join(chr(code) for code in range(0x20, 0x7F))
-EXTRA = "\u00a0©®°±²³·×÷éÉèöüäßçñóáíÄÖÜ–—‘’“”•…‹›«»€™−≈≤≥"
+EXTRA = "\u00a0©®°±²³µ·×÷éÉèöüäßçñóáíÄÖÜ–—‘’“”•…‹›«»€™−≈≤≥"
 
 
 def build(source: Path, target: str, limits: dict, text: str = LATIN + EXTRA, features: tuple = ()) -> None:

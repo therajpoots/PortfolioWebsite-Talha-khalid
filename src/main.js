@@ -1,5 +1,7 @@
-import { biosim, chapters, papers, person, pulse } from './content.js';
+import { biosim, chapters, metrics, papers, person, pulse, workshop } from './content.js';
 import { Cues } from './cues.js';
+import { Deck } from './deck.js';
+import { FrameCounter, describeMachine } from './yours.js';
 
 const root = document.documentElement;
 const $ = (selector, scope = document) => scope.querySelector(selector);
@@ -23,11 +25,12 @@ function whenNear(selector, task) {
 
 // ------------------------------------------------------------------ texts that hold still
 
-const cards = $$('.beat').map((beat) => ({ beat, card: $('.beat__card', beat), name: beat.dataset.cue }));
-const panels = ['range', 'tour'].map((name) => ({ name, card: $(`.${name}__panel`) }));
-const panelNames = new Set(panels.map(({ name }) => name));
+const cards = $$('.beat').map((beat) => ({ card: $('.beat__card', beat), name: beat.dataset.cue }));
+const panels = [
+  { name: 'range', card: $('.range__panel') },
+  ...$$('.walk').map((walk) => ({ name: walk.dataset.cue, card: $('.walk__panel', walk) })),
+];
 
-const besideText = window.matchMedia('(min-width: 900px)');
 const ramp = (low, high, value) => {
   const t = clamp((value - low) / (high - low));
   return t * t * (3 - 2 * t);
@@ -45,7 +48,6 @@ function reveal(position) {
     if (name === 'contact') seen = 1 - ramp(0.12, 0.62, before);
     if (name === 'artery') seen *= 1 - ramp(0.42, 0.6, (position - cues.top(name)) / cues.span(name));
     if (name === 'title') seen = 1 - ramp(0.02, 0.42, (position - cues.top(name)) / cues.view);
-    else if (!besideText.matches && !panelNames.has(name)) seen = 1;
     const value = seen > 0.995 ? '' : seen.toFixed(3);
     // Only the look changes: the text stays reachable for the keyboard and for screen readers.
     if (card.style.opacity !== value) card.style.opacity = value;
@@ -54,68 +56,140 @@ function reveal(position) {
 
 // ------------------------------------------------------------------ lists that follow the film
 
-function followList({ cue, items, active, onChange }) {
+const AROUND = 3; // so many entries before and after the open one stay in sight
+
+function followList({ cue, items, active, extra = 0, onChange }) {
+  const total = items.length + extra;
   let current = -1;
   const set = (index) => {
     if (index === current) return;
     current = index;
+    const first = clamp(index - AROUND, 0, Math.max(0, items.length - 1 - AROUND * 2));
     items.forEach((item, i) => {
       item.classList.toggle(active, i === index);
+      item.classList.toggle('far', i < first || i > first + AROUND * 2);
       $('button', item).setAttribute('aria-expanded', String(i === index));
     });
     onChange?.(index);
   };
   items.forEach((item, i) => {
-    $('button', item).addEventListener('click', () => {
-      const top = cues.top(cue) + ((i + 0.5) / items.length) * cues.span(cue);
-      window.scrollTo({ top, behavior: calmQuery.matches ? 'auto' : 'smooth' });
+    const go = (behavior) => window.scrollTo({ top: cues.top(cue) + ((i + 0.5) / total) * cues.span(cue), behavior });
+    $('button', item).addEventListener('click', () => go(calmQuery.matches ? 'auto' : 'smooth'));
+    // With the keyboard, entries that are folded away come up as soon as they have the focus.
+    item.addEventListener('focusin', ({ target }) => {
+      if (i !== current && target.matches(':focus-visible')) go('auto');
     });
   });
+  /** Where the list stands, counted in entries. */
   return (position) => {
-    const part = (position - cues.top(cue)) / cues.span(cue);
-    set(clamp(Math.floor(part * items.length), 0, items.length - 1));
-    return part;
+    const place = ((position - cues.top(cue)) / cues.span(cue)) * total;
+    set(clamp(Math.floor(place), 0, items.length - 1));
+    return place;
   };
 }
 
-const followPapers = followList({ cue: 'range', items: $$('.summit'), active: 'summit--active' });
+const itemsOf = (cue) => $$(`[data-cue="${cue}"] .view`);
+const paperNumber = $('[data-paper-number]');
+const followPapers = followList({
+  cue: 'range',
+  items: $$('.summit'),
+  active: 'summit--active',
+  onChange(index) {
+    paperNumber.textContent = index + 1;
+  },
+});
+let stop = -1;
+const followMachine = followList({
+  cue: 'machine',
+  items: itemsOf('machine'),
+  active: 'view--active',
+  onChange(index) {
+    stop = index;
+  },
+});
+const benchItems = itemsOf('workshop');
+const followWorkshop = followList({ cue: 'workshop', items: benchItems, active: 'view--active' });
 
-const screens = $$('.monitor__screen');
+// ------------------------------------------------------------------ the cards
+
+const videos = $$('.card video');
 let tourVisible = false;
 let screenIndex = 0;
 function loadPosters() {
-  screens.forEach((screen) => {
-    const video = $('video', screen);
+  videos.forEach((video) => {
     if (!video.poster) video.poster = video.dataset.poster;
   });
 }
+let curtain = 0;
 function playScreen() {
-  screens.forEach((screen, i) => {
-    const video = $('video', screen);
-    screen.classList.toggle('monitor__screen--active', i === screenIndex);
-    if (i === screenIndex && tourVisible) {
-      if (!video.src) video.src = video.dataset.src;
-      if (!calmQuery.matches && film?.state.playing !== false) video.play().catch(() => {});
-    } else {
-      video.pause();
-    }
+  videos.forEach((video, i) => {
+    if (!video.paused && (i !== screenIndex || !tourVisible)) video.pause();
   });
+  clearTimeout(curtain);
+  const video = videos[screenIndex];
+  if (!tourVisible || (video.src && !video.paused)) return;
+  // To open a recording costs a few frames, so it waits until the page has come to rest.
+  curtain = setTimeout(() => {
+    if (!video.src) video.src = video.dataset.src;
+    if (!calmQuery.matches && film?.state.playing !== false) video.play().catch(() => {});
+  }, 220);
 }
 const followTour = followList({
   cue: 'tour',
-  items: $$('.view'),
+  items: itemsOf('tour'),
   active: 'view--active',
+  extra: 1,
   onChange(index) {
     screenIndex = index;
     playScreen();
   },
 });
-const monitor = $('.monitor');
 new IntersectionObserver(([entry]) => {
   tourVisible = entry.isIntersecting;
   playScreen();
-}, { rootMargin: '30% 0px' }).observe(monitor);
-whenNear('#pulse', loadPosters);
+}, { rootMargin: '30% 0px' }).observe($('[data-deck="tour"]'));
+whenNear('[data-cue="tour"]', loadPosters);
+
+const tourDeck = new Deck($('[data-deck="tour"] .deck'), { fan: true });
+const caseDeck = new Deck($('[data-deck="medargue"] .deck'));
+const photoDecks = $$('[data-deck="workshop"] .deck').map((element) => ({
+  deck: new Deck(element, { from: -1 }),
+  step: Number(element.dataset.step),
+}));
+const portraitDeck = new Deck($('[data-deck="portrait"] .deck'), { from: -1 });
+const decks = [tourDeck, caseDeck, portraitDeck, ...photoDecks.map(({ deck }) => deck)];
+
+whenNear('[data-cue="machine"]', () => describeMachine($$('[data-yours]')));
+const frames = new FrameCounter($('[data-yours="screen"]'));
+const framesStop = pulse.parts.findIndex(({ id }) => id === 'screen');
+
+/** Runs with every frame of the film. */
+function withEveryFrame(position) {
+  deal(position);
+  // Two stops earlier it begins to count, so that there is something to show.
+  if (stop >= framesStop - 2 && stop <= framesStop) frames.tick(performance.now());
+  else frames.rest();
+}
+
+/** Deals the cards. `position` is the playhead of the film, which follows the scroll softly. */
+function deal(position) {
+  const tour = ((position - cues.top('tour')) / cues.span('tour')) * (videos.length + 1);
+  const talk = (position - cues.top('medargue')) / cues.span('medargue');
+  const bench = ((position - cues.top('workshop')) / cues.span('workshop')) * benchItems.length;
+  if (calmQuery.matches || root.classList.contains('no-film')) {
+    tourDeck.lay(screenIndex);
+    caseDeck.lay(0);
+    portraitDeck.lay(0);
+    photoDecks.forEach(({ deck, step }) => deck.lay(Math.floor(bench) === step ? 0 : -1));
+    return;
+  }
+  tourDeck.update(tour);
+  // The debate comes first, then its picture.
+  caseDeck.update((talk - 0.42) * 1.7);
+  photoDecks.forEach(({ deck, step }) => deck.update((bench - step - 0.2) * 1.75));
+  // The portrait lands while it scrolls into the picture, and stays on the page.
+  portraitDeck.update(Math.min(0.7, ((position + cues.view - portraitDeck.top) / cues.view) * 1.15 - 0.6));
+}
 
 // ------------------------------------------------------------------ chapters and the playhead
 
@@ -124,8 +198,8 @@ const chapterLinks = $$('[data-chapter]');
 const labels = new Map(chapters.map(({ id, label }) => [id, label]));
 const playhead = $('#playhead');
 const chapterName = $('#playhead-chapter');
+const reel = $$('[data-reel]').map((segment) => ({ segment, id: segment.dataset.reel }));
 let chapter = '';
-let tilt = -1;
 
 // A superellipse, |x|^4 + |y|^4 = r^4, like every corner on the page.
 function superellipse(center, radius, exponent = 4) {
@@ -146,22 +220,28 @@ function follow() {
   const position = window.scrollY;
   reveal(position);
   followPapers(position);
-  const tour = followTour(position);
-  const settle = calmQuery.matches ? 0 : 1 - ramp(-0.12, 0.1, tour);
-  if (settle !== tilt) {
-    tilt = settle;
-    monitor.style.setProperty('--tilt-x', `${(settle * 24).toFixed(2)}deg`);
-    monitor.style.setProperty('--tilt-y', `${(settle * -16).toFixed(2)}deg`);
-    monitor.style.setProperty('--grow', (1 - settle * 0.16).toFixed(3));
-  }
+  followMachine(position);
+  followTour(position);
+  if (tourVisible) playScreen();
+  followWorkshop(position);
+  if (!film || calmQuery.matches) deal(position);
 
   const current = cues.section(position);
   if (current.id !== chapter) {
     chapter = current.id;
     chapterName.textContent = labels.get(chapter);
     chapterLinks.forEach((link) => link.setAttribute('aria-current', String(link.dataset.chapter === chapter)));
-    root.dataset.grade = current.grade;
+    [bar, playhead].forEach((element) => {
+      element.dataset.grade = current.grade;
+    });
   }
+  reel.forEach((part) => {
+    const { from, to } = cues.stretch(part.id);
+    const seen = clamp((position - from) / (to - from)).toFixed(3);
+    if (seen === part.seen) return;
+    part.seen = seen;
+    part.segment.style.setProperty('--part', seen);
+  });
   bar.classList.toggle('bar--opening', position < cues.view * 0.55);
   playhead.classList.toggle('playhead--opening', position < cues.view * 0.4);
   playhead.style.setProperty('--played', clamp(position / Math.max(1, cues.length)).toFixed(4));
@@ -185,12 +265,21 @@ function remeasure(force) {
   width = window.innerWidth;
   height = window.innerHeight;
   cues.measure();
+  decks.forEach((deck) => deck.measure());
   film?.resize();
   follow();
 }
 window.addEventListener('resize', () => remeasure(false));
 window.addEventListener('load', () => remeasure(true));
 document.fonts.ready.then(() => remeasure(true));
+
+// Whoever moves with the keyboard wants to see where: the film goes to the words with the focus.
+document.addEventListener('focusin', ({ target }) => {
+  const name = target.closest('.beat')?.dataset.cue;
+  if (!name || !target.matches(':focus-visible')) return;
+  const [first, last] = [cues.at(name, 0), cues.at(name, 1)];
+  if (window.scrollY < first - 1 || window.scrollY > last + 1) window.scrollTo({ top: Math.ceil(first), behavior: 'auto' });
+});
 
 // ------------------------------------------------------------------ menu, copy, mail
 
@@ -210,6 +299,15 @@ document.addEventListener('keydown', (event) => {
     toggleMenu(false);
     menuButton.focus();
   }
+});
+
+$$('.more').forEach((button) => {
+  button.addEventListener('click', () => {
+    const open = button.getAttribute('aria-expanded') !== 'true';
+    button.setAttribute('aria-expanded', String(open));
+    button.textContent = open ? 'Less' : 'More';
+    button.closest('.beat__card').classList.toggle('beat__card--open', open);
+  });
 });
 
 async function copy(text) {
@@ -273,40 +371,59 @@ async function getJson(url) {
   return response.json();
 }
 
+/** What the daily job last read, see tools/update-papers.mjs. */
+const liveNumbers = () => remembered('numbers', 3, () => getJson(metrics.live));
+
+/** Citations, h-index and the counts of the papers. */
 async function refreshCitations() {
-  const list = papers.map(({ doi }) => `doi:${doi}`).join(',');
-  const counts = await remembered('citations', 24, async () => {
-    const { message } = await getJson(
-      `https://api.crossref.org/works?filter=${list}&select=DOI,is-referenced-by-count&rows=${papers.length}`,
-    );
-    return Object.fromEntries(message.items.map((item) => [item.DOI.toLowerCase(), item['is-referenced-by-count']]));
+  const numbers = await liveNumbers();
+  if (!(numbers.updated > metrics.updated)) return;
+  $$('[data-number]').forEach((element) => {
+    element.textContent = numbers[element.dataset.number] ?? element.textContent;
   });
-  let total = 0;
+  const readOn = new Date(numbers.scholar ?? numbers.updated);
+  $('[data-read-on]').textContent = readOn.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
   papers.forEach(({ doi, cited }) => {
-    const count = Math.max(cited, counts[doi.toLowerCase()] ?? 0);
-    total += count;
-    $$(`[data-cited="${doi}"]`).forEach((element) => {
-      element.textContent = count;
-    });
+    const count = Math.max(cited, numbers.cited[doi] ?? 0);
+    const element = $(`[data-cited="${doi}"]`);
+    element.textContent = count;
+    element.parentElement.hidden = count === 0;
   });
-  $$('[data-cited-total]').forEach((element) => {
-    element.textContent = total;
+}
+
+/** The big numbers count up to their value when they come into sight. */
+function countUp() {
+  if (calmQuery.matches) return;
+  $$('[data-number]').forEach((element) => {
+    const goal = Number(element.textContent);
+    const start = performance.now();
+    const step = (now) => {
+      const t = clamp((now - start) / 1100);
+      // Somebody may have brought a newer number in the meantime.
+      if (t < 1) {
+        element.textContent = Math.round(goal * (1 - (1 - t) ** 4));
+        requestAnimationFrame(step);
+      } else {
+        element.textContent = goal;
+      }
+    };
+    requestAnimationFrame(step);
   });
 }
 
 async function refreshPulse() {
-  const tag = await remembered('pulse-version', 6, async () => {
-    const release = await getJson(`${pulse.repository.replace('github.com', 'api.github.com/repos')}/releases/latest`);
-    return release.tag_name;
-  });
-  if (/^v?\d+(\.\d+)+$/.test(tag)) {
-    $$('[data-pulse-version]').forEach((element) => {
-      element.textContent = tag.replace(/^v/, '');
-    });
-  }
+  const { pulse: version } = await liveNumbers();
+  if (version) $('[data-pulse-version]').textContent = version;
 }
 
-whenNear('#papers', refreshCitations);
+const numbersReady = new Promise((resolve) => {
+  whenNear('#papers', () => refreshCitations().finally(resolve));
+});
+new IntersectionObserver(([entry], observer) => {
+  if (!entry.isIntersecting) return;
+  observer.disconnect();
+  numbersReady.then(countUp);
+}, { threshold: 0.6 }).observe($('.numbers'));
 whenNear('#pulse', refreshPulse);
 
 // ------------------------------------------------------------------ the film
@@ -340,7 +457,9 @@ async function startFilm() {
     canvas: $('#film-canvas'),
     stripCanvas: $('#strip-canvas'),
     cues,
-    factors: papers.map(({ factor }) => factor),
+    papers: papers.map(({ doi, factor }) => ({ doi, factor })),
+    stops: pulse.parts.map(({ id }) => id),
+    bench: workshop.items.map(({ id }) => id),
     calm,
     onLead(label, rate) {
       if (leadText.textContent !== label) leadText.textContent = label;
@@ -352,16 +471,20 @@ async function startFilm() {
     onCut(cutting) {
       $('#film').classList.toggle('film--cutting', cutting);
     },
+    onFrame: calm ? null : withEveryFrame,
   });
 
-  film.grab($('#top'), () => true);
-  film.grab($('#contact'), () => true);
+  $$('main > .act:not(.act--credits)').forEach((act) => film.grab(act));
   pressOne(document, 'data-rhythm', (name) => film.rhythm(name));
-  pressOne(document, 'data-montage', (count) => film.wear(Number(count)));
-  pressOne(document, 'data-hand', (hand) => film.think(hand));
-  pressOne(document, 'data-signal', (name) => film.signal(name));
-  film.rest.then(() => film.think('left'));
-  film.rest.then(() => film.signal(biosim.signals[0].id));
+  pressOne(document, 'data-montage', (count) => film.tell('brain', 'wear', count));
+  pressOne(document, 'data-hand', (hand) => film.tell('brain', 'think', hand));
+  pressOne(document, 'data-grip', (grip) => film.tell('brain', 'grip', grip));
+  pressOne(document, 'data-signal', (name) => film.tell('ridge', 'show', name));
+  pressOne(document, 'data-noise', (name) => film.tell('ridge', 'spoil', name));
+  $$('[data-wish]').forEach((button) => {
+    button.addEventListener('click', () => film.tell(...button.dataset.wish.split(' ')));
+  });
+  film.rest.then(() => film.tell('ridge', 'show', biosim.signals[0].id));
 
   const motion = $('#motion');
   const setMotion = (playing) => {

@@ -6,6 +6,7 @@
 #   powershell -File tools\scholar-from-this-pc.ps1 -Remove    ends that
 #
 # It only ever writes one small file, scholar.json, on the branch "data" of the repository.
+# How the last run went stands in tools\scholar-last-run.txt, which stays on this PC.
 
 param([switch]$Install, [switch]$Remove)
 
@@ -35,19 +36,26 @@ $env:GCM_INTERACTIVE = 'never'
 $env:GIT_TERMINAL_PROMPT = '0'
 $env:Path = "$env:ProgramFiles\nodejs;$env:ProgramFiles\Git\cmd;$env:Path"
 
+$report = Join-Path $PSScriptRoot 'scholar-last-run.txt'
 $folder = Join-Path ([IO.Path]::GetTempPath()) ('scholar-' + [guid]::NewGuid().ToString('N'))
 New-Item -ItemType Directory $folder | Out-Null
 try {
-  node (Join-Path $root 'tools\update-papers.mjs') $folder --numbers-only
-  if ($LASTEXITCODE) { throw 'The numbers could not be read.' }
+  $numbers = node (Join-Path $root 'tools\update-papers.mjs') $folder --numbers-only
+  if ($LASTEXITCODE) { throw "The numbers could not be read. $numbers" }
   $address = git -C $root remote get-url origin
   git -C $folder init -q -b data
   git -C $folder config user.name (git -C $root config user.name)
   git -C $folder config user.email (git -C $root config user.email)
   git -C $folder add scholar.json
   git -C $folder commit -qm "Numbers of $(Get-Date -Format 'yyyy-MM-dd')"
-  git -C $folder push -qf $address data
-  if ($LASTEXITCODE) { throw 'The numbers could not be published.' }
+  # As a task there is no window, and then the helper that knows the password only starts when git
+  # gets a plain input and output.
+  $answer = cmd /c "git -C `"$folder`" push -qf $address data < nul 2>&1"
+  if ($LASTEXITCODE) { throw "The numbers could not be published. $answer" }
+  "$(Get-Date -Format 'yyyy-MM-dd HH:mm')  $numbers" | Tee-Object $report
+} catch {
+  "$(Get-Date -Format 'yyyy-MM-dd HH:mm')  $_" | Set-Content $report
+  throw
 } finally {
   Remove-Item -Recurse -Force $folder -ErrorAction SilentlyContinue
 }

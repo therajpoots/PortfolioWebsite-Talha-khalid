@@ -1,4 +1,4 @@
-// The flight: inside the left carotid artery, from the aortic arch to the brain.
+// The flight: inside the left carotid artery, from the aortic arch to the brain, with a slow roll.
 
 import {
   BackSide, CatmullRomCurve3, InstancedMesh, LatheGeometry, Matrix4, Mesh, PerspectiveCamera, Quaternion, Scene,
@@ -158,54 +158,64 @@ export async function createArtery({ light }) {
   const scale = new Vector3();
   const window_ = 9.5;
 
+  function fly({ progress, heartbeat, time, view, calm }) {
+    const travelled = mix(1.7, length + 0.15, progress);
+    at(travelled, here);
+    at(Math.min(length, travelled + 1.5), ahead);
+    if (travelled > length - 1.5) {
+      // Near the end, keep looking the way the artery points.
+      at(length, ahead).addScaledVector(frames.tangents[STATIONS], travelled + 1.5 - length);
+    }
+    if (travelled > length) here.copy(at(length, place)).addScaledVector(frames.tangents[STATIONS], travelled - length);
+    const station = Math.min(STATIONS, Math.round(clamp(travelled / length) * STATIONS));
+    normal.copy(frames.normals[station]);
+    binormal.copy(frames.binormals[station]);
+    const sway = calm ? 0 : 0.05;
+    here.addScaledVector(normal, Math.sin(time * 0.7) * sway).addScaledVector(binormal, Math.cos(time * 0.9) * sway);
+    camera.position.copy(here);
+    // A little more than half a turn around the direction of flight.
+    const roll = Math.PI * 1.15 * smooth(0.04, 0.96, progress);
+    camera.up.copy(normal).multiplyScalar(-Math.cos(roll)).addScaledVector(binormal, -Math.sin(roll));
+    camera.lookAt(ahead);
+    project(camera, view.narrow ? 88 : 74, view);
+
+    live.uSince.value = Math.min(heartbeat.sinceVentricles, heartbeat.sinceEctopic);
+
+    seeds.forEach((seed, i) => {
+      const flow = seed.start * window_ + (calm ? 0 : time * 2.2 * seed.speed) - travelled;
+      const distance = travelled - 0.6 + (((flow % window_) + window_) % window_);
+      const slot = Math.min(STATIONS, Math.round(clamp(distance / length) * STATIONS));
+      side.copy(frames.normals[slot]);
+      over.copy(frames.binormals[slot]);
+      at(distance, place)
+        .addScaledVector(side, Math.cos(seed.angle) * seed.radius)
+        .addScaledVector(over, Math.sin(seed.angle) * seed.radius);
+      turn.setFromAxisAngle(side, seed.tilt + time * seed.spin * (calm ? 0 : 1));
+      spin.setFromAxisAngle(over, seed.tilt * 1.7);
+      turn.multiply(spin);
+      const visible = smooth(-0.6, 0.35, distance - travelled) * (1 - smooth(window_ - 2.5, window_ - 0.7, distance - travelled));
+      scale.setScalar(Math.max(1e-4, seed.size * visible * (distance < length ? 1 : 0)));
+      cells.setMatrixAt(i, matrix.compose(place, turn, scale));
+    });
+    cells.instanceMatrix.needsUpdate = true;
+  }
+
   return {
     scene,
     camera,
-    length,
     /** The point where the camera enters, for the approach from outside. */
     entry(out) {
       return at(1.7, out);
     },
-    update({ progress, heartbeat, time, fade, view, calm }) {
-      const travelled = mix(1.7, length + 0.15, progress);
-      at(travelled, here);
-      at(Math.min(length, travelled + 1.5), ahead);
-      if (travelled > length - 1.5) {
-        // Near the end, keep looking the way the artery points.
-        at(length, ahead).addScaledVector(frames.tangents[STATIONS], travelled + 1.5 - length);
-      }
-      if (travelled > length) here.copy(at(length, place)).addScaledVector(frames.tangents[STATIONS], travelled - length);
-      const station = Math.min(STATIONS, Math.round(clamp(travelled / length) * STATIONS));
-      normal.copy(frames.normals[station]);
-      binormal.copy(frames.binormals[station]);
-      const sway = calm ? 0 : 0.05;
-      here.addScaledVector(normal, Math.sin(time * 0.7) * sway).addScaledVector(binormal, Math.cos(time * 0.9) * sway);
-      camera.position.copy(here);
-      camera.up.copy(normal).negate();
-      camera.lookAt(ahead);
-      project(camera, view.narrow ? 88 : 74, view);
-
-      live.uSince.value = Math.min(heartbeat.sinceVentricles, heartbeat.sinceEctopic);
-      wallMaterial.uniforms.uFade.value = fade;
-      cellMaterial.uniforms.uFade.value = fade;
-
-      seeds.forEach((seed, i) => {
-        const flow = seed.start * window_ + (calm ? 0 : time * 2.2 * seed.speed) - travelled;
-        const distance = travelled - 0.6 + (((flow % window_) + window_) % window_);
-        const slot = Math.min(STATIONS, Math.round(clamp(distance / length) * STATIONS));
-        side.copy(frames.normals[slot]);
-        over.copy(frames.binormals[slot]);
-        at(distance, place)
-          .addScaledVector(side, Math.cos(seed.angle) * seed.radius)
-          .addScaledVector(over, Math.sin(seed.angle) * seed.radius);
-        turn.setFromAxisAngle(side, seed.tilt + time * seed.spin * (calm ? 0 : 1));
-        spin.setFromAxisAngle(over, seed.tilt * 1.7);
-        turn.multiply(spin);
-        const visible = smooth(-0.6, 0.35, distance - travelled) * (1 - smooth(window_ - 2.5, window_ - 0.7, distance - travelled));
-        scale.setScalar(Math.max(1e-4, seed.size * visible * (distance < length ? 1 : 0)));
-        cells.setMatrixAt(i, matrix.compose(place, turn, scale));
-      });
-      cells.instanceMatrix.needsUpdate = true;
+    plan: (stage) => [stage.at('artery', 0.6)],
+    isOn: (stage) => stage.head > stage.at('artery', -0.12) && stage.head < stage.at('artery', 1.06),
+    draw(stage) {
+      const [from, to] = [stage.at('artery', 0.26), stage.at('artery', 1.06)];
+      // Until then the camera is still on its way in, see approachArtery() in heart.js.
+      if (stage.head < from && !stage.inside) return;
+      const { heartbeat, view, state: { time }, calm } = stage;
+      fly({ progress: clamp((stage.head - from) / (to - from)), heartbeat, time, view, calm });
+      stage.show(scene, stage.inside ? stage.camera : camera);
     },
   };
 }

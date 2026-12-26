@@ -28,7 +28,7 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
-@media (min-width: 900px) {
+@media (min-width: 900px) and (min-height: 520px) {
   body {
     font-size: 1.125rem;
   }
@@ -170,8 +170,9 @@ strong {
   background: rgb(248 233 224 / 0.16);
 }
 
-@media (max-width: 899px) {
-  .button--wide-only {
+@media (max-width: 899px), (max-height: 519px) {
+  .button--wide-only,
+  .wide-only {
     display: none;
   }
 }
@@ -242,7 +243,7 @@ strong {
   display: flex;
   align-items: center;
   gap: 0.6rem;
-  max-width: 100%;
+  max-width: min(100%, 35rem);
   padding: var(--gap) var(--gap) var(--gap) 1.1rem;
   border-radius: calc(var(--r) * var(--gain));
   corner-shape: squircle;

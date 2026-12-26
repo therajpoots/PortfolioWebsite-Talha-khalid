@@ -10,6 +10,7 @@
 // 2. It looks for papers that are not in src/papers.json yet: on the profile, and in Crossref under
 //    the ORCID iD. A paper is only added if Crossref knows it as published and lists the author.
 //    Preprints and manuscripts under review are therefore never added.
+// 3. It notes the newest version of Pulse, so that the page does not have to ask for it.
 
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
@@ -24,7 +25,8 @@ const papersFile = path.join(root, 'src', 'papers.json');
 const numbersFile = path.join(root, 'src', 'scholar.json');
 const numbersOnly = process.argv.includes('--numbers-only');
 const output = process.argv.slice(2).find((word) => !word.startsWith('--'));
-const LIVE = 'https://raw.githubusercontent.com/therajpoots/PortfolioWebsite-Talha-khalid/data/scholar.json';
+const REPOSITORY = 'https://raw.githubusercontent.com/therajpoots/PortfolioWebsite-Talha-khalid';
+const PULSE = 'https://github.com/therajpoots/pulse-system-monitor/releases/latest';
 
 const pause = (milliseconds) => new Promise((resolve) => {
   setTimeout(resolve, milliseconds);
@@ -174,11 +176,19 @@ function moveOn(before, counted) {
   };
 }
 
+/** The newest version of Pulse, read from the address to which its download page leads. */
+async function readPulse() {
+  const { headers } = await fetch(PULSE, { redirect: 'manual', signal: AbortSignal.timeout(30000) });
+  return /\/tag\/v?(\d+(?:\.\d+)+)$/.exec(headers.get('location') ?? '')?.[1];
+}
+
 // ------------------------------------------------------------------ the run
 
-const papers = JSON.parse(await readFile(papersFile, 'utf8'));
+const own = JSON.parse(await readFile(papersFile, 'utf8'));
+// A PC may not have the newest list: papers are added on GitHub.
+const papers = numbersOnly ? await load(`${REPOSITORY}/main/src/papers.json`, {}, 1).then(JSON.parse).catch(() => own) : own;
 const built = JSON.parse(await readFile(numbersFile, 'utf8'));
-const published = await load(LIVE, {}, 1).then(JSON.parse).catch(() => built);
+const published = await load(`${REPOSITORY}/data/scholar.json`, {}, 1).then(JSON.parse).catch(() => built);
 const before = published.scholar >= built.scholar ? published : built;
 
 let scholar = null;
@@ -211,6 +221,7 @@ if (scholar) {
 } else {
   numbers = { ...moveOn(before, counted), updated: now };
 }
+numbers.pulse = await readPulse().catch(() => null) ?? before.pulse;
 if (output) {
   await mkdir(output, { recursive: true });
   await writeFile(path.join(output, 'scholar.json'), `${JSON.stringify(numbers, null, 2)}\n`);
