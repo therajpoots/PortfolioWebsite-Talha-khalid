@@ -262,8 +262,10 @@ function superellipse(center, radius, exponent = 4) {
 $('#playhead-track').setAttribute('d', superellipse(28, 24));
 $('#playhead-done').setAttribute('d', superellipse(28, 24));
 
+let last = 0; // where the page was, for the moment the window changes its size
 function follow() {
   const position = window.scrollY;
+  last = position;
   reveal(position);
   followPapers(position);
   followMachine(position);
@@ -302,23 +304,40 @@ window.addEventListener('scroll', () => {
   });
 }, { passive: true });
 
-let width = window.innerWidth;
-let height = window.innerHeight;
-function remeasure(force) {
-  // On phones the address bar changes the height while scrolling; that alone is no reason to cut.
-  if (!force && window.innerWidth === width && Math.abs(window.innerHeight - height) < 140) return;
-  width = window.innerWidth;
-  height = window.innerHeight;
+function remeasure() {
   cues.measure();
   decks.forEach((deck) => deck.measure());
+  if (player.track) player.lay();
   measureFilm();
   film?.resize();
   sound?.lay();
   follow();
 }
-window.addEventListener('resize', () => remeasure(false));
-window.addEventListener('load', () => remeasure(true));
-document.fonts.ready.then(() => remeasure(true));
+window.addEventListener('load', remeasure);
+document.fonts.ready.then(remeasure);
+
+// The film is 100lvh high. On phones the address bar comes and goes while one scrolls: that changes the
+// window, but not this height and nothing on the page. Every other change moves everything.
+const screenElement = $('#film');
+const sizeOfScreen = () => `${window.innerWidth} x ${screenElement.clientHeight}`;
+let size = sizeOfScreen();
+window.addEventListener('resize', () => {
+  if (sizeOfScreen() === size) return;
+  size = sizeOfScreen();
+  // Some phones shrink the page for their keyboard. Then the browser itself keeps the field in sight.
+  if (document.activeElement?.matches('input')) {
+    remeasure();
+    return;
+  }
+  // In full screen, or with the phone turned, the same words stay in front of the reader.
+  const place = cues.remember(last);
+  cues.measure();
+  const position = Math.round(cues.find(place));
+  window.scrollTo({ top: position, behavior: 'instant' });
+  film?.lead(null);
+  if (!calmQuery.matches) film?.cut(position);
+  remeasure();
+});
 
 // Whoever moves with the keyboard wants to see where: the film goes to the words with the focus.
 document.addEventListener('focusin', ({ target }) => {
@@ -515,7 +534,7 @@ $('#reach-open').addEventListener('click', async ({ currentTarget }) => {
   currentTarget.setAttribute('aria-expanded', 'true');
   const { openGate } = await import('./contact.js');
   openGate();
-  remeasure(true);
+  remeasure();
 });
 
 // ------------------------------------------------------------------ numbers that stay current
@@ -676,6 +695,6 @@ idle(() => {
   startFilm().catch((error) => {
     console.warn('The film cannot play here, the page works without it.', error);
     root.classList.add('no-film');
-    remeasure(true);
+    remeasure();
   });
 }, { timeout: 400 });

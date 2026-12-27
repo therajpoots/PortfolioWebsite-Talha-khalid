@@ -406,7 +406,7 @@ export const teaching = {
   title: 'Now I teach it.',
   text: [
     'I am a lab engineer at Riphah International University in Lahore, where I studied. I run the biomedical labs and mentor final-year projects, five so far.',
-    'I try to lead by working alongside people rather than above them. Listening works without machines too: I am a volunteer counsellor at Crisis Text Line. What matters most to me is work that actually helps someone.',
+    'I try to lead by working alongside people rather than above them. Listening works without machines too: I have volunteered as a counsellor at Crisis Text Line. What matters most to me is work that actually helps someone.',
   ],
   skills: ['Lab sessions', 'Mentoring', 'Laboratory procedures and safety', 'Academic evaluation'],
   // True as long as NAME in src/film/code.js says so.

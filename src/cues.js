@@ -27,6 +27,24 @@ export class Cues {
     this.length = document.documentElement.scrollHeight - this.view;
   }
 
+  /** Remembers a place by the two edges around it, so that `find` has it again in a window of another size. */
+  remember(position) {
+    const edges = [...this.marks.keys()].flatMap((name) => [() => this.top(name), () => this.bottom(name)]);
+    let before = edges[0];
+    let after = null;
+    edges.forEach((edge) => {
+      if (edge() <= position) before = edge() >= before() ? edge : before;
+      else if (!after || edge() < after()) after = edge;
+    });
+    after ??= before;
+    const part = (position - before()) / Math.max(1, after() - before());
+    return { before, after, part };
+  }
+
+  find({ before, after, part }) {
+    return before() + (after() - before()) * part;
+  }
+
   /** The section in the middle of the screen. */
   section(position) {
     const middle = position + this.view * 0.5;

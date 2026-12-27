@@ -124,7 +124,9 @@ export class Player {
     this.track = new Track(marks);
     this.length = marks.at(-1).at;
     this.end = marks.at(-1).y;
-    if (this.playing) this.clock = this.moment(window.scrollY);
+    if (!this.playing) return;
+    this.shown = window.scrollY;
+    this.clock = this.moment(window.scrollY);
   }
 
   /** The second at which a scroll position is due. */
