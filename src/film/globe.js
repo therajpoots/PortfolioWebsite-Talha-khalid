@@ -2,8 +2,9 @@
 
 import {
   AdditiveBlending, CatmullRomCurve3, DoubleSide, Group, LinearFilter, Mesh, NoColorSpace, PlaneGeometry,
-  RepeatWrapping, Scene, ShaderMaterial, SphereGeometry, TextureLoader, TubeGeometry, Vector3,
+  RepeatWrapping, Scene, ShaderMaterial, SphereGeometry, TubeGeometry, Vector3,
 } from 'three';
+import { loadTexture } from './geometry.js';
 import { contour } from './shaders.js';
 import { shared } from './materials.js';
 import { DEGREES, Track, applyOrbit, smooth } from './track.js';
@@ -144,7 +145,7 @@ const haloVertex = /* glsl */`
 `;
 
 export async function createGlobe({ light }) {
-  const coast = await new TextureLoader().loadAsync('/film/coast.webp');
+  const coast = await loadTexture('/film/coast.webp');
   coast.colorSpace = NoColorSpace;
   coast.wrapS = RepeatWrapping;
   coast.minFilter = LinearFilter;

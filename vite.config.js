@@ -30,8 +30,36 @@ function pageFromContent() {
   };
 }
 
+// Writes into the page which files every later part of the program needs, so that src/surely.js can ask
+// for them as often as it takes.
+function filesOfTheParts() {
+  return {
+    name: 'files-of-the-parts',
+    apply: 'build',
+    transformIndexHtml: {
+      order: 'post',
+      handler(page, { bundle }) {
+        const chunks = Object.values(bundle).filter(({ type }) => type === 'chunk');
+        const withImports = (file, found = new Set()) => {
+          if (found.has(file)) return found;
+          found.add(file);
+          bundle[file]?.imports?.forEach((other) => withImports(other, found));
+          return found;
+        };
+        const here = withImports(chunks.find(({ isEntry }) => isEntry).fileName);
+        // The module that opens a part is the last one in its file.
+        const parts = Object.fromEntries(chunks.filter(({ isDynamicEntry }) => isDynamicEntry).map(({ facadeModuleId, moduleIds, fileName }) => [
+          (facadeModuleId ?? moduleIds.at(-1)).replaceAll('\\', '/').split('/src/').at(-1),
+          [...withImports(fileName)].filter((file) => !here.has(file)).map((file) => `/${file}`),
+        ]));
+        return page.replace('</head>', () => `  <script type="application/json" id="parts">${JSON.stringify(parts)}</script>\n</head>`);
+      },
+    },
+  };
+}
+
 export default defineConfig({
-  plugins: [pageFromContent()],
+  plugins: [pageFromContent(), filesOfTheParts()],
   worker: { format: 'es' },
   build: {
     target: 'es2022',

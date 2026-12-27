@@ -547,6 +547,7 @@ function playhead() {
       </button>
     </div>
     <div class="narrator" id="narrator" aria-hidden="true"></div>
+    <p class="waiting" id="waiting" aria-hidden="true" hidden>Loading the scene</p>
     <div class="hush" id="hush" hidden></div>`;
 }
 

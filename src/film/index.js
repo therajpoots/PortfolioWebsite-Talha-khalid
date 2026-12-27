@@ -14,6 +14,7 @@ import { createDust } from './dust.js';
 import { createHeart } from './heart.js';
 import { shared } from './materials.js';
 import { loadHeartbeat } from './signal.js';
+import { part, pause } from '../surely.js';
 import { Strip } from './strip.js';
 import { applyOrbit, clamp, mix } from './track.js';
 
@@ -24,6 +25,9 @@ const ORDER = ['brain', 'heart', 'artery', 'panel', 'globe', 'range', 'machine',
 
 export async function createFilm({ canvas, stripCanvas, cues, papers, stops, bench, onTick, onLead, onReady, onCut, onFrame, calm }) {
   const small = window.matchMedia('(max-width: 899px), (max-height: 519px)').matches; // as in phone.css
+  // First everything that can get lost, so that the caller can simply try again.
+  const [heartbeat, heart] = await Promise.all([loadHeartbeat('/film/heartbeat.json'), createHeart({ light: small })]);
+
   const renderer = new WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
   renderer.autoClear = false;
   renderer.setClearColor(0x000000, 0);
@@ -51,7 +55,6 @@ export async function createFilm({ canvas, stripCanvas, cues, papers, stops, ben
     quality: 1,
   };
 
-  const [heartbeat, heart] = await Promise.all([loadHeartbeat('/film/heartbeat.json'), createHeart({ light: small })]);
   const acts = { heart };
   const strip = new Strip(stripCanvas);
   const dust = createDust(small ? 170 : 340);
@@ -379,86 +382,65 @@ export async function createFilm({ canvas, stripCanvas, cues, papers, stops, ben
 
   const { uniforms } = heart;
   const light = small;
+  // In the order of the page. What opens them all comes in one file, see scenes.js.
   const scenes = [
-    { cue: 'wards', load: async () => {
-      const { createScanner } = await import('./scanner.js');
-      await join(heart, 'scanner', () => createScanner({ light, uniforms }));
+    { cue: 'wards', load: (kit) => join(heart, 'scanner', () => kit.createScanner({ light, uniforms })) },
+    { cue: 'upec', load: (kit) => join(heart, 'device', () => kit.createDevice({ uniforms })) },
+    { cue: 'degree', load: (kit) => join(heart, 'cap', () => kit.createCap({ light })) },
+    { cue: 'age', load: (kit) => join(heart, 'leads', () => kit.createLeads({ heartbeat, light })) },
+    { cue: 'artery', load: async (kit) => {
+      await open('artery', () => kit.createArtery({ light }));
+      // The smoother vessels are nicer, but the flight also works without.
+      await heart.polish().catch(() => {});
     } },
-    { cue: 'upec', load: async () => {
-      const { createDevice } = await import('./device.js');
-      await join(heart, 'device', () => createDevice({ uniforms }));
-    } },
-    { cue: 'degree', load: async () => {
-      const { createCap } = await import('./cap.js');
-      await join(heart, 'cap', () => createCap({ light }));
-    } },
-    { cue: 'age', load: async () => {
-      const { createLeads } = await import('./leads.js');
-      await join(heart, 'leads', () => createLeads({ heartbeat, light }));
-    } },
-    { cue: 'artery', load: async () => {
-      const { createArtery } = await import('./artery.js');
-      await open('artery', () => createArtery({ light }));
-      await heart.polish();
-    } },
-    { cue: 'decoder', load: async () => {
-      const { createBrain } = await import('./brain.js');
-      await open('brain', () => createBrain({ light }));
-    } },
+    { cue: 'decoder', load: (kit) => open('brain', () => kit.createBrain({ light })) },
     // The hand hangs in the scene of the brain.
-    { cue: 'rehab', after: 'decoder', load: async () => {
-      const { createHand } = await import('./hand.js');
-      await join(acts.brain, 'hand', () => createHand({ light }));
-    } },
-    { cue: 'medargue', load: async () => {
-      const { createPanel } = await import('./panel.js');
-      await open('panel', async () => createPanel({ light }));
-    } },
-    { cue: 'papers', load: async () => {
-      const { createRange } = await import('./range.js');
-      await open('range', async () => createRange({ papers, light }));
-    } },
-    { cue: 'pulse', load: async () => {
-      const { createMachine } = await import('./machine.js');
-      await open('machine', async () => createMachine({ stops, light }));
-    } },
-    { cue: 'tour', load: async () => {
-      const { createGlobe } = await import('./globe.js');
-      await open('globe', () => createGlobe({ light }));
-    } },
-    { cue: 'biosim', load: async () => {
-      const { createRidge } = await import('./ridge.js');
-      await open('ridge', () => createRidge({ light }));
-    } },
-    { cue: 'workshop', load: async () => {
-      const { createWorkshop } = await import('./workshop.js');
-      await open('workshop', () => createWorkshop({ items: bench, light }));
-    } },
-    { cue: 'teaching', load: async () => {
-      const { createHelix } = await import('./helix.js');
-      await open('helix', async () => createHelix({ light }));
-    } },
+    { cue: 'rehab', after: 'decoder', load: (kit) => join(acts.brain, 'hand', () => kit.createHand({ light })) },
+    { cue: 'medargue', load: (kit) => open('panel', () => kit.createPanel({ light })) },
+    { cue: 'papers', load: (kit) => open('range', () => kit.createRange({ papers, light })) },
+    { cue: 'pulse', load: (kit) => open('machine', () => kit.createMachine({ stops, light })) },
+    { cue: 'tour', load: (kit) => open('globe', () => kit.createGlobe({ light })) },
+    { cue: 'biosim', load: (kit) => open('ridge', () => kit.createRidge({ light })) },
+    { cue: 'workshop', load: (kit) => open('workshop', () => kit.createWorkshop({ items: bench, light })) },
+    { cue: 'teaching', load: (kit) => open('helix', () => kit.createHelix({ light })) },
   ];
-
-  const missing = new Set(scenes.map(({ cue }) => cue));
+  const order = scenes.map(({ cue }) => cue);
+  const missing = new Set(order);
 
   // Whoever starts in the middle of the page gets the scene there first.
   const distance = ({ cue }) => {
     const away = cues.top(cue) - state.head;
     return away < -view.height ? 1e6 - away : Math.abs(away);
   };
+  let kit = null;
   const rest = (async () => {
     await started;
-    while (scenes.length) {
-      scenes.sort((a, b) => distance(a) - distance(b));
-      const next = scenes.find(({ cue }) => cue === scenes[0].after) ?? scenes[0];
-      scenes.splice(scenes.indexOf(next), 1);
+    const waiting = scenes.map((scene) => ({ ...scene, lost: 0, notBefore: 0 }));
+    while (waiting.length) {
+      const now = performance.now();
+      const ready = waiting.filter(({ notBefore }) => notBefore <= now).sort((a, b) => distance(a) - distance(b));
+      if (!ready.length) {
+        await pause(Math.min(...waiting.map(({ notBefore }) => notBefore)) - now);
+        waiting.forEach((scene) => {
+          scene.notBefore = 0;
+        });
+        continue;
+      }
+      const next = waiting.find(({ cue }) => cue === ready[0].after) ?? ready[0];
       try {
-        await next.load();
+        kit ??= await part('film/scenes.js', () => import('./scenes.js'));
+        await next.load(kit);
       } catch (error) {
+        // Lost on the way: the others have their turn, then it is asked for again.
+        if (error.lost && next.lost < 12) {
+          next.lost += navigator.onLine ? 1 : 0;
+          next.notBefore = performance.now() + 1500 * (next.lost + 1);
+          continue;
+        }
         // One scene less; the page and the other scenes go on.
         console.warn('A scene could not be opened.', error);
       }
+      waiting.splice(waiting.indexOf(next), 1);
       missing.delete(next.cue);
     }
     schedule();
@@ -494,11 +476,10 @@ export async function createFilm({ canvas, stripCanvas, cues, papers, stops, ben
     lead(position) {
       state.lead = position;
     },
-    /** Whether the scenes that come into view next have arrived. */
-    isReady: (position) => ![...missing].some((cue) => {
-      const away = cues.top(cue) - position;
-      return away > -view.height && away < view.height * 1.1;
-    }),
+    /** Whether the scene at a position, and the one that comes into view next, have arrived. */
+    isReady: (position) => !order.some((cue, i) => missing.has(cue)
+      && position > cues.top(cue) - view.height * 1.1
+      && position < cues.top(order[i + 1] ?? 'contact') - view.height * 0.5),
     /** Jumps the playhead to a scroll position without easing, for screenshots and tests. */
     cut(position) {
       state.head = position;

@@ -1,6 +1,8 @@
 // Reads the meshes written by tools/build_geometry.py and refines them. No three.js in here,
 // so that it can run in a worker (mesh.worker.js) without loading the whole library twice.
 
+import { load } from '../surely.js';
+
 const MILLIMETRES = 0.1; // the film works in centimetres
 
 /**
@@ -9,9 +11,8 @@ const MILLIMETRES = 0.1; // the film works in centimetres
  * a third, and both are relaxed into smooth curves.
  */
 export async function readMesh(url, { finer = true, focus = null } = {}) {
-  const response = await fetch(url);
-  if (!response.ok) throw new Error(`${url}: ${response.status}`);
-  const plain = response.body.pipeThrough(new DecompressionStream('gzip'));
+  const packed = await load(url, 'blob');
+  const plain = packed.stream().pipeThrough(new DecompressionStream('gzip'));
   let mesh = decode(await new Response(plain).arrayBuffer());
   if (finer) mesh = refine(mesh);
   if (focus) mesh = polish(mesh, focus);

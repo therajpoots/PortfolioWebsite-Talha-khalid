@@ -1,6 +1,7 @@
 // The sound of the film. It loads when somebody switches it on, and follows the picture from then on.
 
 import { clamp } from '../film/track.js';
+import { load } from '../surely.js';
 import { CHANNELS, layDesk } from './desk.js';
 import { Studio } from './studio.js';
 
@@ -8,17 +9,13 @@ const LOUD = 0.85;
 const QUIET = 0.004;
 
 async function loadBeats(studio) {
-  const response = await fetch('/sound/heart.json');
-  const { rate, first, second } = await response.json();
+  const { rate, first, second } = await load('/sound/heart.json', 'json');
   const cut = (beats) => beats.map((beat) => studio.recorded(beat, rate, 1 / 500));
   // Both sounds are cut with a little silence before them, the second with less.
   return { first: cut(first.beats), second: cut(second.beats), lead: first.before - second.before };
 }
 
-async function loadVoices(studio) {
-  const response = await fetch('/sound/argument.mp3');
-  return studio.context.decodeAudioData(await response.arrayBuffer());
-}
+const loadVoices = async (studio) => studio.context.decodeAudioData(await load('/sound/argument.mp3', 'arrayBuffer'));
 
 /**
  * context    opened by the click that asked for sound; browsers insist on that

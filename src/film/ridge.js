@@ -6,6 +6,7 @@ import {
   AdditiveBlending, BufferAttribute, BufferGeometry, DataTexture, DoubleSide, FloatType, Mesh, NearestFilter, Points, RedFormat,
   Scene, ShaderMaterial,
 } from 'three';
+import { load } from '../surely.js';
 import { label, showLabels } from './labels.js';
 import { shared } from './materials.js';
 import { Track, mix, smooth } from './track.js';
@@ -138,9 +139,7 @@ const penFragment = /* glsl */`
 const KINDS = ['drift', 'motion', 'hum', 'loss'];
 
 export async function createRidge({ light }) {
-  const response = await fetch('/film/signals.json');
-  if (!response.ok) throw new Error(`signals.json: ${response.status}`);
-  const { samples, unit, signals, noises } = await response.json();
+  const { samples, unit, signals, noises } = await load('/film/signals.json', 'json');
   const names = Object.keys(signals);
   const rows = [...names.flatMap((name) => [signals[name].clean, signals[name].noise]), ...KINDS.map((kind) => noises[kind])];
   const table = rows.map((changes) => {

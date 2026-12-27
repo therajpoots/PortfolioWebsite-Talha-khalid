@@ -3,6 +3,7 @@
 // runs along them, in and out. The chest piece of a stethoscope listens.
 
 import { Group, Mesh } from 'three';
+import { load } from '../surely.js';
 import { lacquerMaterial, machineMaterial } from './materials.js';
 import { ribbons } from './ribbons.js';
 import { assemble, curve, drum, pipe } from './solids.js';
@@ -50,9 +51,7 @@ const fragment = /* glsl */`
 const BREATH = 4.4; // seconds for one breath
 
 export async function createLungs({ light = false } = {}) {
-  const response = await fetch('/film/airways.json');
-  if (!response.ok) throw new Error(`airways.json: ${response.status}`);
-  const branches = await response.json();
+  const branches = await load('/film/airways.json', 'json');
   const live = { uBreath: { value: 0 }, uAir: { value: { x: 0, y: 0 } } };
   const material = lacquerMaterial({
     palette: 'lung', uniforms: { ...live, uHot: { value: { x: 1.0, y: 0.42, z: 0.3 } } }, vertex, fragment,

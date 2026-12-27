@@ -4,6 +4,7 @@ import { Cues } from './cues.js';
 import { Deck } from './deck.js';
 import { Narrator } from './narrator.js';
 import { Player, RATES, asTime, dimTheLights } from './play.js';
+import { mendPictures, mendTypefaces, part, patiently, pause, surely } from './surely.js';
 import { FrameCounter, describeMachine } from './yours.js';
 
 const root = document.documentElement;
@@ -14,6 +15,8 @@ const calmQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
 
 const cues = new Cues();
 let film = null;
+mendPictures();
+mendTypefaces(() => remeasure());
 
 /** Runs a task once, shortly before a chapter comes into view. */
 function whenNear(selector, task) {
@@ -21,7 +24,7 @@ function whenNear(selector, task) {
     if (!entry.isIntersecting) return;
     observer.disconnect();
     // Nothing on the page depends on these tasks; without them it shows what it came with.
-    Promise.resolve().then(task).catch(() => {});
+    patiently(task);
   }, { rootMargin: '150% 0px' });
   observer.observe($(selector));
 }
@@ -121,11 +124,22 @@ const followWorkshop = followList({ cue: 'workshop', items: benchItems, active: 
 const videos = $$('.card video');
 let tourVisible = false;
 let screenIndex = 0;
-function loadPosters() {
-  videos.forEach((video) => {
-    if (!video.poster) video.poster = video.dataset.poster;
-  });
-}
+const loadPosters = () => Promise.all(videos.map(async (video) => {
+  if (video.poster) return;
+  // Nobody tells when a poster gets lost, so it comes as a picture first.
+  const picture = new Image();
+  await surely(() => new Promise((resolve, reject) => {
+    picture.onload = resolve;
+    picture.onerror = reject;
+    picture.src = video.dataset.poster;
+  }));
+  video.poster = video.dataset.poster;
+}));
+videos.forEach((video) => video.addEventListener('error', () => {
+  // The recording got lost on the way. The next attempt starts from nothing.
+  video.removeAttribute('src');
+  pause(2500).then(playScreen);
+}));
 let curtain = 0;
 let waiting = -1; // the recording that is about to begin
 function playScreen() {
@@ -194,8 +208,8 @@ function showCaption() {
 /** The three signals of UPEC run while its device is open. */
 let traces = null;
 whenNear('[data-cue="upec"]', async () => {
-  const { Traces } = await import('./film/traces.js');
-  traces = new Traces($('#traces'));
+  const { Traces } = await part('film/traces.js', () => import('./film/traces.js'));
+  traces ??= new Traces($('#traces'));
   await traces.load();
 });
 function trace(position) {
@@ -441,7 +455,7 @@ function showSound() {
 }
 
 async function loadSound() {
-  const [{ createSound }] = await Promise.all([import('./sound/index.js'), filmReady]);
+  const [{ createSound }] = await Promise.all([part('sound/index.js', () => import('./sound/index.js')), filmReady]);
   sound = await createSound({
     context, film, cues, narrator, lists: { range: papers.length, machine: pulse.parts.length, tour: pulse.views.length + 1 },
   });
@@ -538,9 +552,14 @@ $$('[data-copy]').forEach((button) => {
 $('#reach-open').addEventListener('click', async ({ currentTarget }) => {
   if (currentTarget.getAttribute('aria-expanded') === 'true') return;
   currentTarget.setAttribute('aria-expanded', 'true');
-  const { openGate } = await import('./contact.js');
-  openGate();
-  remeasure();
+  try {
+    const { openGate } = await part('contact.js', () => import('./contact.js'));
+    openGate();
+    remeasure();
+  } catch {
+    // Lost on the way: the button works again.
+    currentTarget.setAttribute('aria-expanded', 'false');
+  }
 });
 
 // ------------------------------------------------------------------ numbers that stay current
@@ -641,7 +660,7 @@ function hasWebGL() {
 
 async function startFilm() {
   if (!hasWebGL()) throw new Error('WebGL 2 is not available');
-  const { createFilm } = await import('./film/index.js');
+  const { createFilm } = await part('film/index.js', () => import('./film/index.js'));
   const leadText = $('#strip-lead');
   const rateText = $('#strip-rate');
   const calm = calmQuery.matches;
@@ -698,12 +717,35 @@ async function startFilm() {
   film.wake();
 }
 
-if (window.scrollY > cues.view * 0.5) $('#film').classList.add('film--late');
-follow();
-idle(() => {
-  startFilm().catch((error) => {
+/** A lost file may come the next time. A browser that cannot show the film never will. */
+async function openFilm() {
+  try {
+    await startFilm();
+  } catch (error) {
+    if (error.lost) {
+      await pause(3000);
+      openFilm();
+      return;
+    }
     console.warn('The film cannot play here, the page works without it.', error);
     root.classList.add('no-film');
     remeasure();
-  });
-}, { timeout: 400 });
+  }
+}
+
+// Whoever is faster than the connection sees that something is still on its way.
+const waitingSign = $('#waiting');
+let empty = 0;
+const watch = setInterval(() => {
+  const isReady = film ? film.isReady(last) : last < cues.view * 0.4;
+  empty = isReady ? 0 : empty + 1;
+  waitingSign.hidden = empty < 2;
+  if (root.classList.contains('no-film') || film?.missing.size === 0) {
+    clearInterval(watch);
+    waitingSign.hidden = true;
+  }
+}, 400);
+
+if (window.scrollY > cues.view * 0.5) $('#film').classList.add('film--late');
+follow();
+idle(openFilm, { timeout: 400 });

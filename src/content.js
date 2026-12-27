@@ -1,5 +1,6 @@
 // Everything the site says lives here. Edit this file and both the page and the film follow.
 
+import { NAME } from './film/code.js';
 import journals from './journals.json' with { type: 'json' };
 import published from './papers.json' with { type: 'json' };
 import scholar from './scholar.json' with { type: 'json' };
@@ -409,8 +410,7 @@ export const teaching = {
     'I try to lead by working alongside people rather than above them. Listening works without machines too: I have volunteered as a counsellor at Crisis Text Line. What matters most to me is work that actually helps someone.',
   ],
   skills: ['Lab sessions', 'Mentoring', 'Laboratory procedures and safety', 'Academic evaluation'],
-  // True as long as NAME in src/film/code.js says so.
-  code: 'A cell passes on what it knows by copying it. This helix is written in real codons: read as a protein, it spells RANATALHAKHALID. With the sound on you hear it, one note for every base.',
+  code: `A cell passes on what it knows by copying it. This helix is written in real codons: read as a protein, it spells ${NAME}. With the sound on you hear it, one note for every base.`,
   coursesTitle: 'Courses taught',
   courses: [
     { when: 'Fall 2026', list: ['Medical Image Processing', 'Applications of ICT', 'Basic Electronics', 'Basic Electrical Engineering'] },

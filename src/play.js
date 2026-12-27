@@ -45,6 +45,7 @@ export class Player {
     this.length = 0;
     this.pace = 0;        // how fast the clock runs right now, it starts and stops softly
     this.held = false;    // a finger on the screen holds the film
+    this.waited = 0;      // seconds without the scene that belongs here
     this.frame = 1 / 60;  // seconds between two pictures of this screen
     this.recent = [];
     this.listen();
@@ -169,7 +170,10 @@ export class Player {
       this.clock = this.moment(here);
     }
 
-    const wanted = this.held || this.stopping || !this.isReady(here) ? 0 : this.rate;
+    // It waits for a scene that is still on its way, but not for one that never comes.
+    const isReady = this.isReady(here);
+    this.waited = isReady ? 0 : this.waited + passed;
+    const wanted = this.held || this.stopping || (!isReady && this.waited < 15) ? 0 : this.rate;
     this.pace = this.calm() ? wanted : this.pace + (wanted - this.pace) * (1 - Math.exp(-passed * 6));
     this.clock = Math.min(this.length, this.clock + this.even(passed) * this.pace);
     if (this.calm()) this.goto(this.rests.findLast(({ at }) => at <= this.clock).y);

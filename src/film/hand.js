@@ -3,6 +3,7 @@
 // and closes the hand.
 
 import { Group, Matrix4, Mesh, Vector3 } from 'three';
+import { load } from '../surely.js';
 import { loadMesh } from './geometry.js';
 import { lacquerMaterial } from './materials.js';
 import { ribbons } from './ribbons.js';
@@ -95,10 +96,7 @@ const impulse = /* glsl */`
 export async function createHand({ light = false } = {}) {
   const [geometry, rig] = await Promise.all([
     loadMesh('/film/hand.bin', ['aBone'], { finer: !light }),
-    fetch('/film/hand.json').then((response) => {
-      if (!response.ok) throw new Error(`hand.json: ${response.status}`);
-      return response.json();
-    }),
+    load('/film/hand.json', 'json'),
   ]);
   const count = rig.joints.length;
   const live = {

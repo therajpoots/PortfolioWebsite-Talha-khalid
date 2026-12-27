@@ -1,6 +1,8 @@
 // The heartbeat. Biosim, my signal library, produced the heart's electrical vector in 3D
 // (public/film/heartbeat.json). An ECG lead is that vector seen from one direction.
 
+import { load } from '../surely.js';
+
 const HISTORY_SECONDS = 16;
 
 // Where the chest electrodes sit, as degrees around the heart: 0 is straight in front.
@@ -13,11 +15,7 @@ const ELECTRODES = [
   { name: 'V6', angle: 90 },
 ];
 
-export async function loadHeartbeat(url) {
-  const response = await fetch(url);
-  if (!response.ok) throw new Error(`${url}: ${response.status}`);
-  return new Heartbeat(await response.json());
-}
+export const loadHeartbeat = async (url) => new Heartbeat(await load(url, 'json'));
 
 class Heartbeat {
   constructor({ fs, unit, leads, rhythms }) {

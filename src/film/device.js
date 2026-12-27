@@ -4,6 +4,7 @@
 import {
   CanvasTexture, ExtrudeGeometry, Group, Mesh, MeshBasicMaterial, PlaneGeometry, Shape, Vector2,
 } from 'three';
+import { typeface } from '../surely.js';
 import { label, showLabels } from './labels.js';
 import { lacquerMaterial, machineMaterial } from './materials.js';
 import { assemble, drum, nextPicture, plate } from './solids.js';
@@ -180,7 +181,7 @@ const onArm = (arm, along, height) => {
 };
 
 export async function createDevice({ uniforms }) {
-  await document.fonts.load("500 104px 'Anybody'");
+  await Promise.all([typeface('Anybody'), typeface('Mona Sans')]);
   const object = new Group();
   const shell = (geometry, named) => new Mesh(geometry, lacquerMaterial({
     palette: 'device', uniforms: { ...uniforms, uNamed: { value: named } }, vertex: sheetVertex, fragment: shellFragment,

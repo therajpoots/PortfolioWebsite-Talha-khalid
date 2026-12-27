@@ -2,6 +2,7 @@
 // pulse that arrives in the finger a fifth of a second later. The heart sounds are those one can hear with
 // the sound on, see src/sound.
 
+import { load } from '../surely.js';
 import { clamp, smooth } from './track.js';
 
 const PEN = 'rgba(255, 236, 226, 0.92)';
@@ -31,8 +32,7 @@ export class Traces {
   }
 
   async load() {
-    const response = await fetch('/sound/heart.json');
-    const { rate, first, second } = await response.json();
+    const { rate, first, second } = await load('/sound/heart.json', 'json');
     this.beats = { rate, first, second };
   }
 

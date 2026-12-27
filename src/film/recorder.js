@@ -8,6 +8,7 @@
 import {
   CanvasTexture, ExtrudeGeometry, Group, Mesh, MeshBasicMaterial, PlaneGeometry, Shape, Vector2, Vector4,
 } from 'three';
+import { typeface } from '../surely.js';
 import { lacquerMaterial, machineMaterial } from './materials.js';
 import { assemble, curve, drum, pipe, plate } from './solids.js';
 import { smooth } from './track.js';
@@ -146,7 +147,7 @@ const area = ([left, right, top, bottom]) => new Vector4(
 );
 
 export async function createRecorder({ light = false } = {}) {
-  await document.fonts.load("450 80px 'Anybody'");
+  await typeface('Anybody');
   const object = new Group();
   // It lies on the bench, with the sockets away from the viewer.
   const board = new Group();

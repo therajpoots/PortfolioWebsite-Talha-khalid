@@ -1,8 +1,10 @@
 // Turns the numbers of a mesh file into a three.js geometry. The reading happens in a worker.
 
-import { BufferAttribute, BufferGeometry } from 'three';
+import { BufferAttribute, BufferGeometry, TextureLoader } from 'three';
+import { load } from '../surely.js';
+import { readMesh } from './mesh.js';
 
-let worker;
+let worker = null;
 let count = 0;
 const waiting = new Map();
 
@@ -15,6 +17,8 @@ function startWorker() {
     else resolve(mesh);
   });
   fresh.addEventListener('error', () => {
+    // It has never started, its file got lost. The next mesh tries a new one.
+    worker = null;
     waiting.forEach(({ reject }) => reject(new Error('The mesh worker failed')));
     waiting.clear();
   });
@@ -37,7 +41,7 @@ export async function loadMesh(url, names, detail) {
   try {
     mesh = await readInWorker(url, detail);
   } catch {
-    const { readMesh } = await import('./mesh.js');
+    // Without the worker it costs a moment of standstill, but it is there.
     mesh = await readMesh(url, detail);
   }
   const geometry = new BufferGeometry();
@@ -46,4 +50,14 @@ export async function loadMesh(url, names, detail) {
   geometry.setAttribute('normal', new BufferAttribute(mesh.normal, 3));
   names.forEach((name, k) => geometry.setAttribute(name, new BufferAttribute(mesh.extras[k], 1, true)));
   return geometry;
+}
+
+/** A picture as a texture. */
+export async function loadTexture(url) {
+  const address = URL.createObjectURL(await load(url, 'blob'));
+  try {
+    return await new TextureLoader().loadAsync(address);
+  } finally {
+    URL.revokeObjectURL(address);
+  }
 }

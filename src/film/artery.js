@@ -4,6 +4,7 @@ import {
   BackSide, CatmullRomCurve3, InstancedMesh, LatheGeometry, Matrix4, Mesh, PerspectiveCamera, Quaternion, Scene,
   TubeGeometry, Vector2, Vector3,
 } from 'three';
+import { load } from '../surely.js';
 import { lacquerMaterial } from './materials.js';
 import { clamp, mix, project, smooth } from './track.js';
 
@@ -107,9 +108,7 @@ function redCellGeometry(rings, around) {
 }
 
 export async function createArtery({ light }) {
-  const response = await fetch('/film/carotid.json');
-  if (!response.ok) throw new Error(`carotid.json: ${response.status}`);
-  const { points } = await response.json();
+  const { points } = await load('/film/carotid.json', 'json');
   const curve = new CatmullRomCurve3(points.map(([x, y, z]) => new Vector3(x / 10, y / 10, z / 10)), false, 'centripetal');
   curve.arcLengthDivisions = 1200;
   const length = curve.getLength();

@@ -22,7 +22,24 @@
   <meta name="twitter:card" content="summary_large_image">
   <link rel="preload" href="/fonts/anybody.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/fonts/mona-sans.woff2" as="font" type="font/woff2" crossorigin>
-  <script>document.documentElement.classList.add('js');</script>
+  <script>
+    document.documentElement.classList.add('js');
+    // Loads the page again at the same place, at most five times in a row.
+    function startAgain() {
+      const [count, time] = (sessionStorage.getItem('started again') ?? '0 0').split(' ').map(Number);
+      const round = Date.now() - time > 90000 ? 1 : count + 1;
+      if (round > 5) return false;
+      sessionStorage.setItem('started again', `${round} ${Date.now()}`);
+      setTimeout(() => location.reload(), 700 * round);
+      return true;
+    }
+    // The look of the page or its program got lost on the way: ask again. Everything else is in src/surely.js.
+    addEventListener('error', ({ target }) => {
+      if (target.rel === 'stylesheet') setTimeout(() => target.replaceWith(target.cloneNode()), 1200);
+      // Without its program the page is still complete, only without the film.
+      if (target.tagName === 'SCRIPT' && !startAgain()) document.documentElement.classList.remove('js');
+    }, true);
+  </script>
   <link rel="stylesheet" href="/src/styles/main.css">
   <!--head-->
 </head>
