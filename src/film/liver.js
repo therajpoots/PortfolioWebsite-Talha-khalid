@@ -140,8 +140,10 @@ export function createLiver({ light = false } = {}) {
 
   const object = new Group();
   object.add(probe, ...planes, outline, drug);
+  const heard = { heat: 0 };
   return {
     object,
+    heard,
     update({ stage, fade }) {
       const { state, calm } = stage;
       const phase = calm ? 0.7 : (state.time % ROUND) / ROUND;
@@ -151,6 +153,7 @@ export function createLiver({ light = false } = {}) {
       live.uSpread.value = Math.sqrt(Math.max(0, spread - 0.12)) * rest;
       live.uFade.value = fade;
       metal.uniforms.uFade.value = fade;
+      heard.heat = rest * smooth(0, 0.3, phase);
       metal.uniforms.uGlow.value = 1.4 * rest * smooth(0, 0.08, phase);
       outline.material.uniforms.uFade.value = fade;
     },

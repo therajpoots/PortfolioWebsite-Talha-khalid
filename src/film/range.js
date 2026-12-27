@@ -7,6 +7,7 @@ import {
 } from 'three';
 import { contour } from './shaders.js';
 import { shared } from './materials.js';
+import { nextPicture } from './solids.js';
 import { DEGREES, Track, clamp, mix, project, smooth } from './track.js';
 
 const HEIGHT = 0.19; // scene units per point of impact factor
@@ -271,15 +272,16 @@ const skyFragment = /* glsl */`
 `;
 
 // How far away a place is from a summit, measured in widths of the mountain.
-const remote = (site, x, z) => Math.hypot(x - site.top.x, z - site.top.z) / site.width;
+const remote = (site, x, z) => Math.sqrt((x - site.top.x) ** 2 + (z - site.top.z) ** 2) / site.width;
 
 // A disc around one summit. Its rows are the superelliptic rings themselves, close together at the
 // top. Discs overlap: where another summit is closer, this one gives way to the finer mesh there.
 function summitGeometry(site, others, rows, columns) {
   const reach = 4.4;
-  const points = [];
-  const sink = [];
-  const index = [];
+  const points = new Float32Array((rows + 1) * columns * 3);
+  const sink = new Float32Array((rows + 1) * columns);
+  const index = new Uint16Array(rows * columns * 6);
+  let [spot, corner] = [0, 0];
   const [cos, sin] = [Math.cos(site.turn), Math.sin(site.turn)];
   for (let row = 0; row <= rows; row += 1) {
     const ring = reach * (row / rows) ** 1.35;
@@ -290,24 +292,28 @@ function summitGeometry(site, others, rows, columns) {
       const x = c * radius * site.width * site.stretch;
       const z = (s * radius * site.width) / site.stretch;
       const [px, pz] = [site.top.x + cos * x - sin * z, site.top.z + sin * x + cos * z];
-      const closest = Math.min(9, ...others.map((other) => remote(other, px, pz)));
-      points.push(px, 0, pz);
-      sink.push(0.35 * clamp((remote(site, px, pz) - closest) * 2));
+      let closest = 9;
+      for (let i = 0; i < others.length; i += 1) closest = Math.min(closest, remote(others[i], px, pz));
+      points[spot * 3] = px;
+      points[spot * 3 + 2] = pz;
+      sink[spot] = 0.35 * clamp((remote(site, px, pz) - closest) * 2);
+      spot += 1;
       if (row < rows) {
         const next = (column + 1) % columns;
         const [a, b] = [row * columns + column, row * columns + next];
-        index.push(a, b, a + columns, b, b + columns, a + columns);
+        index.set([a, b, a + columns, b, b + columns, a + columns], corner);
+        corner += 6;
       }
     }
   }
   const geometry = new BufferGeometry();
-  geometry.setAttribute('position', new BufferAttribute(new Float32Array(points), 3));
-  geometry.setAttribute('aSink', new BufferAttribute(new Float32Array(sink), 1));
-  geometry.setIndex(index);
+  geometry.setAttribute('position', new BufferAttribute(points, 3));
+  geometry.setAttribute('aSink', new BufferAttribute(sink, 1));
+  geometry.setIndex(new BufferAttribute(index, 1));
   return geometry;
 }
 
-export function createRange({ papers, light }) {
+export async function createRange({ papers, light }) {
   const sites = layOut(papers);
   // The shaders know only the mountains around the camera, however long the range is, and the
   // highest of all, which shows from afar.
@@ -357,11 +363,11 @@ export function createRange({ papers, light }) {
   plain.setAttribute('aSink', new BufferAttribute(new Float32Array(plain.attributes.position.count), 1));
   land(plain, 1).renderOrder = 100;
   const raised = sites.filter((site) => site.height);
-  sites.forEach((site) => {
-    if (!site.height) return;
+  for (const site of raised) {
+    await nextPicture();
     const others = raised.filter((other) => other !== site);
     site.mesh = land(summitGeometry(site, others, light ? 44 : 72, light ? 52 : 72), 0);
-  });
+  }
 
   /** Tells the shaders which mountains are near. The last ones rise out of the plain as one comes closer. */
   function survey(active) {

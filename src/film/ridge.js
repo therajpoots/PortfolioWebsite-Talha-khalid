@@ -248,8 +248,11 @@ export async function createRidge({ light }) {
 
   const wanted = { kinds: [0, 0, 0, 0], mixed: 1 };
   let track = null;
+  // What the pens of the first and the last line write right now.
+  const heard = { clean: 0, spoilt: 0, hum: 0 };
   return {
     scene,
+    heard,
 
     plan({ at, view }) {
       track = new Track([
@@ -258,18 +261,18 @@ export async function createRidge({ light }) {
         { at: at('biosim', -0.3), azimuth: -62, elevation: 9, distance: 24, x: 0, y: 0, z: -1, roll: -5, shiftX: 0.3 },
         { at: at('biosim', 0.1), azimuth: -42, elevation: 22, distance: 36.5, x: 1.2, y: -0.6, fov: 34, roll: 0, shiftX: 0.38, narrowX: -0.16, narrowY: 0.42, fit: 1.2 },
         { at: at('biosim', 0.95), azimuth: -20, elevation: 32, distance: 36.5, shiftX: 0.38 },
-        { at: at('biosim', 1) + view.height, azimuth: 8, elevation: 56, distance: 36, roll: 10 },
+        { at: at('biosim', 1.9), azimuth: -4, elevation: 44, distance: 38, shiftX: 0, shiftY: 0.22, narrowX: 0, narrowY: 0.36 },
+        { at: at('biosim', 2.5), azimuth: 12, elevation: 62, distance: 42, roll: 12 },
       ]);
       return [at('biosim', 0.5), at('biosim', 1) + view.height * 1.5];
     },
 
-    isOn: ({ at, view, head }) => head > at('biosim', -0.9) && head < at('biosim', 1) + view.height,
+    isOn: ({ at, head }) => head > at('biosim', -0.9) && head < at('biosim', 2.5),
 
     draw(stage) {
       const { at, camera, view, head, delta, state } = stage;
       stage.orbit(track.sample(head));
-      const end = at('biosim', 1);
-      const fade = smooth(at('biosim', -0.8), at('biosim', -0.1), head) * (1 - smooth(end + view.height * 0.2, end + view.height * 0.9, head));
+      const fade = smooth(at('biosim', -0.8), at('biosim', -0.1), head) * (1 - smooth(at('biosim', 1.75), at('biosim', 2.35), head));
       live.uFade.value = fade;
       const ease = 1 - Math.exp(-delta * 4);
       now.blend = now.blend > 0.995 ? 1 : mix(now.blend, 1, ease);
@@ -277,6 +280,9 @@ export async function createRidge({ light }) {
       now.kinds = now.kinds.map((amount, i) => mix(amount, wanted.kinds[i], ease));
       if (state.playing) now.run = (now.run + delta * PACE) % samples;
       draw();
+      heard.clean = heights[steps];
+      heard.spoilt = heights.at(-1);
+      heard.hum = now.kinds[2];
       scene.updateMatrixWorld(true);
       showLabels(marks, camera, view, fade * smooth(at('biosim', -0.2), at('biosim', 0.1), head) * now.mixed);
       stage.show(scene);

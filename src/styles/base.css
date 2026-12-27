@@ -174,7 +174,34 @@ strong {
   background: rgb(248 233 224 / 0.16);
 }
 
+/* The button that starts the film. */
+.button--play {
+  gap: 0.75rem;
+}
+
+.button--play svg {
+  width: 0.7rem;
+  height: 0.92rem;
+  fill: currentcolor;
+  stroke: currentcolor;
+  stroke-width: 2;
+  stroke-linejoin: round;
+  overflow: visible;
+}
+
+.button__length {
+  min-width: 3.1rem;
+  color: rgb(23 9 10 / 0.68);
+}
+
+@media (max-width: 1199px) {
+  .button--wide-only {
+    display: none;
+  }
+}
+
 @media (max-width: 899px), (max-height: 519px) {
+  .button__length,
   .button--wide-only,
   .wide-only {
     display: none;

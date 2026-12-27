@@ -1,8 +1,9 @@
 // Turns src/content.js into the HTML of the page. Runs at build time (see vite.config.js),
 // so the finished page is readable before, and without, any JavaScript.
 
+import argument from '../argument.json' with { type: 'json' };
 import {
-  artery, biosim, brain, chapters, colophon, contact, credits, heart, metrics, opening, papers,
+  artery, biosim, brain, chapters, colophon, contact, credits, heart, metrics, narrator, opening, papers,
   papersIntro, papersOutro, person, pulse, rhythms, site, teaching, workshop,
 } from '../content.js';
 import { html } from './html.js';
@@ -13,6 +14,10 @@ const paragraphs = (text) => text.map((part) => html`<p>${part}</p>`);
 
 const skills = (list) => html`
   <p class="took"><span class="took__label">Skills</span> ${list.join(', ')}</p>`;
+
+/** The narrator between two chapters: a sentence that leads to the next cue, see src/narrator.js. */
+const line = (cue) => html`
+  <p class="line" data-cue="to-${cue}"><span class="line__words">${narrator[cue].split(/(?<=[.?!]) /).map((sentence) => html`<span>${sentence}</span> `)}</span></p>`;
 
 /** What a project is, under its name. */
 const what = (words) => words && html`<p class="what">${words}</p>`;
@@ -48,7 +53,10 @@ function header() {
       <nav aria-label="Chapters, menu">
         ${chapters.map((chapter) => html`<a href="#${chapter.id}">${chapter.label}</a>`)}
       </nav>
-      <p class="actions"><a class="button" href="${person.cv}" download>Download CV</a></p>
+      <p class="actions">
+        <a class="button" href="${person.cv}" download>Download CV</a>
+        <button class="button button--quiet" type="button" id="menu-motion" data-needs-film>Hold the scenes still</button>
+      </p>
     </div>`;
 }
 
@@ -62,25 +70,32 @@ function title() {
           </h1>
           <p class="lead">${opening.lead}</p>
           <p class="actions">
-            <a class="button" href="${person.cv}" download>Download CV</a>
+            <button class="button button--play" type="button" data-play data-needs-film>
+              <svg viewBox="0 0 13 17" aria-hidden="true"><path d="M0 0v17l13-8.5z"></path></svg>
+              Play the film <span class="button__length" data-length></span>
+            </button>
+            <a class="button button--quiet" href="${person.cv}" download>Download CV</a>
             <a class="button button--quiet button--wide-only" href="#credits">Skip to the credits</a>
-            <span class="scroll-cue">Scroll to play</span>
           </p>
         </div>
       </div>
       <div class="strip" id="strip">
         <canvas class="strip__canvas" id="strip-canvas" aria-hidden="true"></canvas>
         <div class="strip__panel">
-          <p class="strip__reading" aria-live="off">
-            <span id="strip-lead">V4</span> <span id="strip-rate">73</span> bpm
-          </p>
+          <div class="strip__line">
+            <p class="strip__reading" aria-live="off">
+              <span id="strip-lead">V4</span> <span id="strip-rate">73</span> bpm
+            </p>
+            <button type="button" class="link" id="hear">Hear it</button>
+          </div>
           <div class="choice" role="group" aria-label="Heart rhythm">
             ${rhythms.map((rhythm, index) => html`
               <button type="button" data-rhythm="${rhythm.id}" aria-pressed="${index === 0 ? 'true' : 'false'}">${rhythm.label}</button>`)}
           </div>
-          <p class="strip__hint"><strong>Scroll to play.</strong> Or turn the heart: the trace shows what an electrode would record from there.</p>
+          <p class="strip__hint"><strong>Press play or scroll.</strong> Or turn the heart: the trace shows what an electrode would record from there.</p>
         </div>
       </div>
+      ${line('wards')}
     </section>`;
 }
 
@@ -92,13 +107,17 @@ const more = (id, ...content) => html`
 const picture = ({ src, width, height, alt }) => html`
   <img src="${src}" width="${width}" height="${height}" alt="${alt}" loading="lazy" decoding="async">`;
 
+/** A chapter that consists of one beat takes its title as the heading of the chapter: `chapter` is its id. */
 function beat(entry, options = {}) {
-  const { side = 'left', length = 1.5, extra = null } = options;
+  const { side = 'left', length = 1.5, extra = null, chapter = null, beside = null } = options;
+  const heading = chapter
+    ? html`<h2 class="beat__title" id="${chapter}-title">${entry.title}</h2>`
+    : html`<h3 class="beat__title">${entry.title}</h3>`;
   return html`
     <div class="beat" data-cue="${entry.cue}" style="--length: ${length}">
       <article class="beat__card beat__card--${side}">
         <p class="when">${entry.when}</p>
-        <h3 class="beat__title">${entry.title}</h3>
+        ${heading}
         ${what(entry.what)}
         <div class="beat__text">${paragraphs(entry.text)}</div>
         ${extra}
@@ -114,24 +133,45 @@ function beat(entry, options = {}) {
           <div class="deck">${card({
             rank: entry.card.suit, title: entry.card.title, media: picture(entry.card), ratio: entry.card.width / entry.card.height,
           })}</div>
+          ${entry.spoken && html`<p class="caption" id="caption" aria-hidden="true" data-needs-film data-lasts="${Math.ceil(argument.turns.at(-1).to - 1.5)}"></p>`}
         </div>`}
+      ${beside}
     </div>`;
 }
 
-function heartAct() {
-  const [wards, upec, age] = heart;
+/** The three signals of UPEC under the device, drawn by src/film/traces.js. */
+const traces = () => html`
+  <div class="table table--left traces" data-needs-film aria-hidden="true">
+    <div class="traces__paper">
+      <canvas id="traces"></canvas>
+      <span>ECG</span><span>Heart sounds</span><span>Pulse</span>
+    </div>
+  </div>`;
+
+/** The heart: the machines around it, the studies, its age, and the way out of it. */
+function heartActs() {
+  const [wards, upec, degree, age] = heart;
   return html`
     <section class="act" id="heart" data-grade="heart" aria-labelledby="heart-title">
       <h2 class="visually-hidden" id="heart-title">Heart</h2>
       ${beat(wards, { side: 'left', length: 1.9 })}
-      ${beat(upec, { side: 'right', length: 2.3 })}
-      ${beat(age, { side: 'left', length: 2.1 })}
-      <div class="beat" data-cue="artery" style="--length: 2.3">
+      ${line('upec')}
+      ${beat(upec, { side: 'right', length: 2.3, beside: traces() })}
+      ${line('degree')}
+    </section>
+    <section class="act" id="education" data-grade="education" aria-labelledby="education-title">
+      ${beat(degree, { side: 'left', length: 2, chapter: 'education' })}
+      ${line('age')}
+    </section>
+    <section class="act" id="age" data-grade="heart" aria-labelledby="age-title">
+      ${beat(age, { side: 'right', length: 2.1, chapter: 'age' })}
+      <div class="beat" data-cue="artery" style="--length: 2.5">
         <article class="beat__card beat__card--caption">
           <h3 class="beat__title">${artery.title}</h3>
-          <p>${artery.text}</p>
+          ${paragraphs(artery.text)}
         </article>
       </div>
+      ${line('decoder')}
     </section>`;
 }
 
@@ -161,8 +201,11 @@ function brainAct() {
     <section class="act" id="brain" data-grade="brain" aria-labelledby="brain-title">
       <h2 class="visually-hidden" id="brain-title">Brain</h2>
       ${beat(decoder, { side: 'left', length: 2.2, extra: controls })}
+      ${line('rehab')}
       ${beat(rehab, { side: 'right', length: 2, extra: hand })}
+      ${line('medargue')}
       ${beat(medargue, { side: 'left', length: 2.3 })}
+      ${line('papers')}
     </section>`;
 }
 
@@ -240,6 +283,7 @@ function papersAct() {
           <p class="range__total"><span><span data-paper-number>1</span> of ${papers.length}.</span> <span>${papersOutro.text}</span></p>
         </div>
       </div>
+      ${line('pulse')}
     </section>`;
 }
 
@@ -300,6 +344,7 @@ function pulseAct() {
           </div>
         </div>
       </div>
+      ${line('biosim')}
     </section>`;
 }
 
@@ -328,6 +373,7 @@ function biosimAct() {
             </div>`, skills(biosim.skills), html`<p class="actions">${biosim.links.map(textLink)}</p>`)}
         </div>
       </div>
+      ${line('workshop')}
     </section>`;
 }
 
@@ -348,6 +394,7 @@ function workshopAct() {
           </div>
         </div>
       </div>
+      ${line('teaching')}
     </section>`;
 }
 
@@ -415,6 +462,7 @@ function creditsAct() {
         ${textLink({ href: person.links.github, label: 'All repositories on GitHub' })}
         <a class="link" href="${person.cv}" download>The same as a CV, in PDF</a>
       </p>
+      ${line('contact')}
     </section>`;
 }
 
@@ -470,11 +518,26 @@ function contactAct() {
     </section>`;
 }
 
+/** The buttons of the film: hold the scenes still, the speed, and play with the ring that shows how far it is. */
 function playhead() {
   return html`
     <div class="playhead" id="playhead">
-      <span class="playhead__chapter" id="playhead-chapter" aria-hidden="true">Opening</span>
-      <button class="playhead__button" id="motion" type="button" aria-pressed="false" aria-label="Pause the motion">
+      <button class="playhead__small playhead__motion" id="motion" type="button" aria-pressed="false" aria-label="Hold the scenes still" title="Hold the scenes still">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path class="off" d="M2.5 12.5h4.7l2-6.4 3.5 12.4 2.3-6h6.5"></path>
+          <path class="on" d="M2.5 12.5h19"></path>
+        </svg>
+      </button>
+      <button class="playhead__small" id="sound" type="button" aria-pressed="false" aria-label="Sound" title="Sound">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M3.5 9.6v4.8h3.3l4.4 3.7V5.9L6.8 9.6z"></path>
+          <path class="on" d="M14.6 9.3a4 4 0 0 1 0 5.4M17.4 6.7a7.8 7.8 0 0 1 0 10.6"></path>
+          <path class="off" d="M15.4 9.6l4.8 4.8M20.2 9.6l-4.8 4.8"></path>
+        </svg>
+      </button>
+      <button class="playhead__small" id="rate" type="button" aria-label="Speed of the film: 1 times" title="Speed of the film">1×</button>
+      <span class="playhead__left" id="left" aria-hidden="true"></span>
+      <button class="playhead__button" id="play" type="button" data-play aria-label="Play the film" title="Play the film">
         <svg viewBox="0 0 56 56" aria-hidden="true">
           <path class="playhead__track" id="playhead-track" pathLength="1"></path>
           <path class="playhead__done" id="playhead-done" pathLength="1"></path>
@@ -482,7 +545,9 @@ function playhead() {
           <path class="playhead__play" d="M24 19.5v17l13-8.5z"></path>
         </svg>
       </button>
-    </div>`;
+    </div>
+    <div class="narrator" id="narrator" aria-hidden="true"></div>
+    <div class="hush" id="hush" hidden></div>`;
 }
 
 function structuredData() {
@@ -511,11 +576,11 @@ export function renderPage() {
       </picture>
       <canvas id="film-canvas"></canvas>
     </div>
-    <div class="aperture" aria-hidden="true"></div>
+    <div class="aperture" aria-hidden="true"><i></i><i></i></div>
     ${header()}
     <main id="main">
       ${title()}
-      ${heartAct()}
+      ${heartActs()}
       ${brainAct()}
       ${papersAct()}
       ${pulseAct()}

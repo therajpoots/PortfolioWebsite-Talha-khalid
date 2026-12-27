@@ -50,15 +50,52 @@
   opacity: 0;
 }
 
-.aperture {
-  --r: var(--r-frame);
+/* The aperture has two halves. While the film plays by itself they move together and leave the
+   picture of a cinema; their corners stay the same curve. */
+.aperture i {
+  --r: calc(var(--r-frame) * var(--gain));
   position: fixed;
   z-index: 30;
-  inset: var(--margin);
-  border-radius: calc(var(--r) * var(--gain));
+  inset: var(--margin) var(--margin) calc(50% - 1px);
+  border-radius: var(--r) var(--r) 0 0;
   corner-shape: squircle;
-  box-shadow: 0 0 0 100vmax var(--theatre), inset 0 0 0 1px rgb(248 233 224 / 0.07);
+  box-shadow: 0 0 0 9rem var(--theatre), inset 0 0 0 1px rgb(248 233 224 / 0.07);
+  clip-path: inset(-9rem -9rem 1px);
   pointer-events: none;
+  transition: transform 1.1s var(--settle);
+}
+
+.aperture i + i {
+  inset: calc(50% - 1px) var(--margin) var(--margin);
+  border-radius: 0 0 var(--r) var(--r);
+  clip-path: inset(1px -9rem -9rem);
+}
+
+@media (min-width: 900px) and (min-height: 700px) {
+  .playing .aperture i { transform: translateY(var(--closed)); }
+  .playing .aperture i + i { transform: translateY(calc(var(--closed) * -1)); }
+
+  /* What stands at the lower edge goes with it. */
+  .playhead,
+  .caption,
+  .traces canvas,
+  .traces span {
+    transition: transform 1.1s var(--settle), opacity 0.4s, visibility 0.4s;
+  }
+
+  .playing :is(.playhead, .caption, .traces canvas, .traces span) {
+    transform: translateY(calc(var(--closed) * -1));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .aperture i,
+  .playhead,
+  .caption,
+  .traces canvas,
+  .traces span {
+    transition: none;
+  }
 }
 
 main {
@@ -131,9 +168,11 @@ main {
   pointer-events: none;
 }
 
+/* On the right it leaves room for the buttons of the film. */
 .beat__card--right {
   margin-left: auto;
   padding-left: 3vw;
+  padding-right: max(var(--side), 6.4rem);
 }
 
 .beat__card--caption {
@@ -226,6 +265,95 @@ main {
   box-shadow: inset 0 0 0 1px var(--grade);
 }
 
+/* ------------------------------------------------------------------ the narrator */
+
+/* A sentence between two chapters. Without the moving picture it simply stands there. */
+.line,
+.narrator {
+  font-family: var(--title);
+  font-stretch: 132%;
+  font-weight: 300;
+  font-size: clamp(1.7rem, min(3.4vw, 6.2svh), 3.4rem);
+  line-height: 1.18;
+  letter-spacing: -0.014em;
+  text-align: center;
+  text-wrap: balance;
+  color: var(--ivory);
+}
+
+.line {
+  position: relative;
+  z-index: 1;
+  max-width: 22em;
+  margin-inline: auto;
+  padding: 5rem var(--side);
+}
+
+.line__words > span {
+  display: block;
+}
+
+/* While the film runs the page only keeps the place, and the words come up over the picture. */
+@media (prefers-reduced-motion: no-preference) {
+  .js:not(.no-film) .line {
+    height: 90svh;
+    padding: 0;
+  }
+
+  .js:not(.no-film) .line__words {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+
+/* Over a still picture. */
+@media (prefers-reduced-motion: reduce) {
+  .js:not(.no-film) .line {
+    display: grid;
+    align-content: center;
+    min-height: 90svh;
+    background: radial-gradient(closest-side, rgb(6 3 4 / 0.86) 20%, rgb(6 3 4 / 0));
+  }
+}
+
+.narrator {
+  position: fixed;
+  z-index: 2;
+  inset: auto 0 calc(var(--margin) + 13svh);
+  padding-inline: max(var(--side), 50% - 11em);
+  opacity: calc(1 - var(--leaving, 0));
+  transform: translateY(calc(var(--leaving, 0) * -1.6rem));
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.narrator--speaking {
+  visibility: visible;
+}
+
+.narrator::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: -90% 0 -80%;
+  background: radial-gradient(closest-side, rgb(6 3 4 / 0.86) 30%, rgb(6 3 4 / 0));
+  opacity: var(--said, 0);
+}
+
+/* Each word begins when the four before it are still rising. */
+.narrator__word {
+  --risen: clamp(0, (var(--said, 0) * (var(--words) + 4) - var(--turn)) / 4, 1);
+  --height: calc(var(--risen) * (2 - var(--risen)));
+  display: inline-block;
+  opacity: calc(0.12 + 0.88 * var(--height));
+  transform: scaleY(calc(0.04 + 0.96 * var(--height)));
+  transform-origin: 50% 80%;
+}
+
 /* ------------------------------------------------------------------ opening */
 
 .name {
@@ -256,6 +384,10 @@ main {
       opacity: 0;
     }
   }
+}
+
+.act--title .actions {
+  max-width: none;
 }
 
 .act--title .beat__card--title {
@@ -296,6 +428,18 @@ main {
 
 .strip__panel > * {
   pointer-events: auto;
+}
+
+.strip__line {
+  display: flex;
+  align-items: baseline;
+  gap: 1.6rem;
+}
+
+.strip__line .link {
+  margin-block: -0.6rem;
+  padding: 0.6rem 0.2rem;
+  font-size: 0.9875rem;
 }
 
 .strip__reading {
@@ -356,25 +500,6 @@ main {
   .strip__hint {
     display: none;
   }
-
-  .scroll-cue.scroll-cue {
-    display: inline;
-  }
-}
-
-.scroll-cue {
-  color: var(--ivory);
-}
-
-.no-film .scroll-cue,
-html:not(.js) .scroll-cue {
-  display: none;
-}
-
-@media (min-width: 900px) and (min-height: 520px) {
-  .scroll-cue {
-    display: none;
-  }
 }
 
 /* ------------------------------------------------------------------ top bar */
@@ -420,6 +545,37 @@ html:not(.js) .scroll-cue {
   color: var(--ivory);
   text-decoration: none;
   transition: opacity 0.4s, visibility 0.4s;
+}
+
+/* While somebody only watches, the controls go. */
+.bar::before,
+.bar > *,
+.playhead__small,
+.playhead__left {
+  transition: opacity 0.7s, visibility 0.7s;
+}
+
+.cinema :is(.bar > :not(.reel), .playhead__small, .playhead__left) {
+  opacity: 0;
+  visibility: hidden;
+}
+
+.cinema .bar::before {
+  opacity: 0;
+}
+
+/* A clear pane without a pointer. */
+.hush {
+  position: fixed;
+  z-index: 45;
+  inset: 0;
+  cursor: none;
+}
+
+@media (hover: none) {
+  .hush {
+    display: none;
+  }
 }
 
 .js .bar--opening .bar__name {
@@ -543,8 +699,9 @@ html:not(.js) .scroll-cue {
   right: calc(var(--margin) + 0.9rem);
   bottom: calc(var(--margin) + 0.9rem + env(safe-area-inset-bottom, 0px));
   display: flex;
+  flex-direction: column;
   align-items: center;
-  gap: 0.8rem;
+  gap: 0.5rem;
   transition: opacity 0.4s, visibility 0.4s;
 }
 
@@ -553,12 +710,6 @@ html:not(.js) .scroll-cue {
     opacity: 0;
     visibility: hidden;
   }
-}
-
-.playhead__chapter {
-  display: none;
-  font-size: 0.9375rem;
-  color: var(--ivory-soft);
 }
 
 .playhead__button {
@@ -589,14 +740,58 @@ html:not(.js) .scroll-cue {
 }
 
 .playhead__play {
+  fill: var(--ivory);
+  stroke-linejoin: round;
+}
+
+.playing .playhead__play,
+html:not(.playing) .playhead__pause {
   display: none;
 }
 
-[aria-pressed='true'] .playhead__play {
-  display: inline;
+/* The speed, and a line that beats or lies flat: whether the scenes move. */
+.playhead__small {
+  --r: 14px;
+  display: grid;
+  place-items: center;
+  width: 2.4rem;
+  height: 2.4rem;
+  border-radius: calc(var(--r) * var(--gain));
+  corner-shape: squircle;
+  color: var(--ivory-text);
+  background: rgb(6 3 4 / 0.6);
+  font-size: 0.9375rem;
+  font-variant-numeric: tabular-nums;
 }
 
-[aria-pressed='true'] .playhead__pause {
+.playhead__small:hover {
+  color: var(--ivory);
+  box-shadow: inset 0 0 0 1px var(--grade);
+}
+
+.playhead .playhead__small svg {
+  width: 1.35rem;
+  height: 1.35rem;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+[aria-pressed='true'] .off,
+[aria-pressed='false'] .on,
+/* A picture that stands still has no sound. */
+.playhead__motion[aria-pressed='true'] ~ #sound {
+  display: none;
+}
+
+.playhead__left {
+  min-height: 1.3em;
+  font-size: 0.875rem;
+  line-height: 1.3;
+  font-variant-numeric: tabular-nums;
+  color: var(--ivory-soft);
+}
+
+.playhead__left:empty {
   display: none;
 }
 
@@ -621,7 +816,7 @@ html:not(.js) .film {
   height: 100svh;
 }
 
-:is(.no-film, html:not(.js)) :is(#heart, #brain, #papers, #pulse, #biosim, #workshop, #teaching, #contact)::before {
+:is(.no-film, html:not(.js)) :is(#heart, #education, #age, #brain, #papers, #pulse, #biosim, #workshop, #teaching, #contact)::before {
   content: '';
   position: sticky;
   z-index: -1;
@@ -632,7 +827,8 @@ html:not(.js) .film {
   background: var(--still) right center / cover no-repeat;
 }
 
-:is(.no-film, html:not(.js)) :is(#heart, #contact) { --still: url('/film/still-heart.webp'); }
+:is(.no-film, html:not(.js)) :is(#heart, #age, #contact) { --still: url('/film/still-heart.webp'); }
+:is(.no-film, html:not(.js)) #education { --still: url('/film/still-education.webp'); }
 :is(.no-film, html:not(.js)) #brain { --still: url('/film/still-brain.webp'); }
 :is(.no-film, html:not(.js)) #papers { --still: url('/film/still-papers.webp'); }
 :is(.no-film, html:not(.js)) #pulse { --still: url('/film/still-pulse.webp'); }

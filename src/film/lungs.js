@@ -112,8 +112,10 @@ export async function createLungs({ light = false } = {}) {
   const object = new Group();
   object.add(airways, listener, sound);
 
+  const heard = { flow: 0 };
   return {
     object,
+    heard,
     update({ stage, fade }) {
       const { state, heartbeat, calm } = stage;
       const phase = calm ? 0.3 : (state.time % BREATH) / BREATH;
@@ -123,6 +125,7 @@ export async function createLungs({ light = false } = {}) {
       live.uBreath.value = full;
       live.uAir.value.x = phase < 0.42 ? phase / 0.42 : 1 - (phase - 0.42) / 0.58;
       live.uAir.value.y = flow;
+      heard.flow = flow;
       const beat = Math.exp(-Math.min(heartbeat.sinceVentricles, 3) * 7) + 0.6 * Math.exp(-Math.abs(heartbeat.sinceVentricles - 0.32) * 14);
       sound.material.uniforms.uBeat.value = Math.min(1, beat + 0.4 * Math.abs(flow));
       metal.uniforms.uGlow.value = Math.min(1, beat);

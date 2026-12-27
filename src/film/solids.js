@@ -13,50 +13,60 @@ export function reach(angle, power = POWER) {
 
 /** A closed skin over rows and columns of points. `place` returns [x, y, z, field]. */
 function skin(rows, columns, place, { closed = false } = {}) {
-  const position = [];
-  const field = [];
-  for (let row = 0; row < rows; row += 1) {
-    for (let column = 0; column < columns; column += 1) {
+  const position = new Float64Array(rows * columns * 3);
+  const field = new Float32Array(rows * columns);
+  for (let row = 0, k = 0; row < rows; row += 1) {
+    for (let column = 0; column < columns; column += 1, k += 1) {
       const [x, y, z, value] = place(row, column);
-      position.push(x, y, z);
-      field.push(value);
+      position[k * 3] = x;
+      position[k * 3 + 1] = y;
+      position[k * 3 + 2] = z;
+      field[k] = value;
     }
   }
-  const at = (row, column) => {
-    const i = (row * columns + ((column + columns) % columns)) * 3;
-    return [position[i], position[i + 1], position[i + 2]];
+
+  /** Writes the step from one place to another, and says whether there is one at all. */
+  const step = (from, to, out) => {
+    out[0] = position[to * 3] - position[from * 3];
+    out[1] = position[to * 3 + 1] - position[from * 3 + 1];
+    out[2] = position[to * 3 + 2] - position[from * 3 + 2];
+    return out[0] * out[0] + out[1] * out[1] + out[2] * out[2] > 1e-12;
   };
-  const minus = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
-  const long = (v) => Math.hypot(...v);
-
-  const normal = [];
-  for (let row = 0; row < rows; row += 1) {
-    for (let column = 0; column < columns; column += 1) {
-      const above = closed ? (row + rows - 1) % rows : Math.max(0, row - 1);
-      const below = closed ? (row + 1) % rows : Math.min(rows - 1, row + 1);
-      const down = minus(at(below, column), at(above, column));
-      let around = minus(at(row, column + 1), at(row, column - 1));
+  const down = [0, 0, 0];
+  const around = [0, 0, 0];
+  const normal = new Float32Array(position.length);
+  for (let row = 0, k = 0; row < rows; row += 1) {
+    const here = row * columns;
+    const above = (closed ? (row + rows - 1) % rows : Math.max(0, row - 1)) * columns;
+    const below = (closed ? (row + 1) % rows : Math.min(rows - 1, row + 1)) * columns;
+    for (let column = 0; column < columns; column += 1, k += 3) {
+      const [before, after] = [(column + columns - 1) % columns, (column + 1) % columns];
+      step(above + column, below + column, down);
       // Where a row has shrunk to a point or a line, its neighbour knows the direction.
-      if (long(around) < 1e-6) around = minus(at(below, column + 1), at(below, column - 1));
-      if (long(around) < 1e-6) around = minus(at(above, column + 1), at(above, column - 1));
-      const cross = [
-        around[1] * down[2] - around[2] * down[1],
-        around[2] * down[0] - around[0] * down[2],
-        around[0] * down[1] - around[1] * down[0],
-      ];
-      const length = long(cross) || 1;
-      normal.push(-cross[0] / length, -cross[1] / length, -cross[2] / length);
+      if (!step(here + before, here + after, around) && !step(below + before, below + after, around)) step(above + before, above + after, around);
+      const x = around[1] * down[2] - around[2] * down[1];
+      const y = around[2] * down[0] - around[0] * down[2];
+      const z = around[0] * down[1] - around[1] * down[0];
+      const length = Math.sqrt(x * x + y * y + z * z) || 1;
+      normal[k] = -x / length;
+      normal[k + 1] = -y / length;
+      normal[k + 2] = -z / length;
     }
   }
 
-  const index = [];
   const last = closed ? rows : rows - 1;
-  for (let row = 0; row < last; row += 1) {
-    for (let column = 0; column < columns; column += 1) {
+  const index = new Uint32Array(last * columns * 6);
+  for (let row = 0, k = 0; row < last; row += 1) {
+    const here = row * columns;
+    const below = ((row + 1) % rows) * columns;
+    for (let column = 0; column < columns; column += 1, k += 6) {
       const next = (column + 1) % columns;
-      const below = ((row + 1) % rows) * columns;
-      const [a, b, c, d] = [row * columns + column, row * columns + next, below + column, below + next];
-      index.push(a, c, b, b, c, d);
+      index[k] = here + column;
+      index[k + 1] = below + column;
+      index[k + 2] = here + next;
+      index[k + 3] = here + next;
+      index[k + 4] = below + column;
+      index[k + 5] = below + next;
     }
   }
   return { position, normal, field, index };
@@ -256,35 +266,46 @@ export function blades({ count = 9, inner, outer, chord = 1, lean = 0.6, sweep =
  * parts: [{ solid, at?, turn?, scale?, tone? }]. A tone of 1 is a part that can light up.
  */
 export function assemble(parts) {
-  const position = [];
-  const normal = [];
-  const field = [];
-  const tone = [];
-  const index = [];
-  const matrix = new Matrix4();
-  const quaternion = new Quaternion();
-  const point = new Vector3();
-  parts.forEach(({ solid, at = [0, 0, 0], turn = [0, 0, 0], scale = 1, tone: level = 0 }) => {
-    quaternion.setFromEuler(new Euler(...turn));
-    matrix.compose(new Vector3(...at), quaternion, new Vector3(scale, scale, scale));
-    (Array.isArray(solid) ? solid : [solid]).forEach((piece) => {
-      const first = position.length / 3;
-      for (let i = 0; i < piece.position.length; i += 3) {
-        point.set(piece.position[i], piece.position[i + 1], piece.position[i + 2]).applyMatrix4(matrix);
-        position.push(point.x, point.y, point.z);
-        point.set(piece.normal[i], piece.normal[i + 1], piece.normal[i + 2]).applyQuaternion(quaternion);
-        normal.push(point.x, point.y, point.z);
-        tone.push(level);
+  const pieces = parts.flatMap(({ solid, at = [0, 0, 0], turn = [0, 0, 0], scale = 1, tone = 0 }) => {
+    const matrix = new Matrix4().compose(new Vector3(...at), new Quaternion().setFromEuler(new Euler(...turn)), new Vector3(scale, scale, scale));
+    return (Array.isArray(solid) ? solid : [solid]).map((piece) => ({ piece, m: matrix.elements, scale, tone }));
+  });
+  const count = pieces.reduce((sum, { piece }) => sum + piece.field.length, 0);
+  const corners = pieces.reduce((sum, { piece }) => sum + piece.index.length, 0);
+  const position = new Float32Array(count * 3);
+  const normal = new Float32Array(count * 3);
+  const field = new Float32Array(count);
+  const tones = new Float32Array(count);
+  const index = new (count > 65535 ? Uint32Array : Uint16Array)(corners);
+  let first = 0;
+  let corner = 0;
+  pieces.forEach(({ piece, m, scale, tone }) => {
+    const { position: from, normal: facing } = piece;
+    for (let i = 0; i < from.length; i += 3) {
+      const k = first * 3 + i;
+      for (let axis = 0; axis < 3; axis += 1) {
+        const [a, b, c] = [m[axis], m[axis + 4], m[axis + 8]];
+        position[k + axis] = a * from[i] + b * from[i + 1] + c * from[i + 2] + m[axis + 12];
+        normal[k + axis] = (a * facing[i] + b * facing[i + 1] + c * facing[i + 2]) / scale;
       }
-      field.push(...piece.field);
-      piece.index.forEach((i) => index.push(first + i));
-    });
+    }
+    field.set(piece.field, first);
+    tones.fill(tone, first, first + piece.field.length);
+    for (let i = 0; i < piece.index.length; i += 1) index[corner + i] = first + piece.index[i];
+    first += piece.field.length;
+    corner += piece.index.length;
   });
   const geometry = new BufferGeometry();
-  geometry.setAttribute('position', new BufferAttribute(new Float32Array(position), 3));
-  geometry.setAttribute('normal', new BufferAttribute(new Float32Array(normal), 3));
-  geometry.setAttribute('aField', new BufferAttribute(new Float32Array(field), 1));
-  geometry.setAttribute('aTone', new BufferAttribute(new Float32Array(tone), 1));
-  geometry.setIndex(index);
+  geometry.setAttribute('position', new BufferAttribute(position, 3));
+  geometry.setAttribute('normal', new BufferAttribute(normal, 3));
+  geometry.setAttribute('aField', new BufferAttribute(field, 1));
+  geometry.setAttribute('aTone', new BufferAttribute(tones, 1));
+  geometry.setIndex(new BufferAttribute(index, 1));
   return geometry;
 }
+
+/** Waits until the next picture has been shown, so that a scene can be built between two of them. */
+export const nextPicture = () => new Promise((resolve) => {
+  if (document.hidden) setTimeout(resolve);
+  else requestAnimationFrame(() => setTimeout(resolve));
+});

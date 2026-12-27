@@ -108,6 +108,14 @@ export const palettes = {
     edge: [1.0, 0.1, 0.1],
     cool: [0.3, 0.12, 0.3],
   },
+  // Black felt that lies in the light of the heart.
+  cap: {
+    shadow: [0.0026, 0.002, 0.0026],
+    body: [0.034, 0.03, 0.036],
+    line: [1.0, 0.88, 0.74],
+    edge: [0.7, 0.16, 0.14],
+    cool: [0.2, 0.26, 0.7],
+  },
   // Machines around the heart: cold metal, so that the heart stays the only red thing.
   steel: {
     shadow: [0.0022, 0.0024, 0.0032],

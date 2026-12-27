@@ -44,6 +44,12 @@ export class Cues {
     return this.marks.get(name).top;
   }
 
+  /** Where the element of a cue ends. */
+  bottom(name) {
+    const { top, height } = this.marks.get(name);
+    return top + height;
+  }
+
   /** How far one can scroll while the text of a cue stands still. */
   span(name) {
     return Math.max(1, this.marks.get(name).height - this.view);

@@ -1,10 +1,14 @@
 # Rana Talha Khalid
 
-The portfolio of a biomedical engineer, told as a film you scroll: **[talha-biomedical.netlify.app](https://talha-biomedical.netlify.app/)**
+The portfolio of a biomedical engineer, told as a film. Press play, or scroll: **[talha-biomedical.netlify.app](https://talha-biomedical.netlify.app/)**
 
 ![Eighteen moments of the film](docs/scenes.jpg)
 
-The page is one long camera move, and your scroll position is the playhead. It starts at a beating heart, goes through an MRI scanner, takes the ECG device UPEC apart, flies up the carotid artery to the brain and follows a nerve into a hand. Then come the papers as a mountain range, a computer that opens for [Pulse](https://github.com/therajpoots/pulse-system-monitor), [Biosim](https://github.com/therajpoots/Biosim) running live, a new recorder and four older projects on a workbench, and the credits between two strands of DNA. Screenshots are dealt like playing cards.
+The page is one long camera move, and your scroll position is the playhead. It starts at a beating heart, goes through an MRI scanner, takes the ECG device UPEC apart, puts a graduation cap on the heart, flies up the carotid artery to the brain and follows a nerve into a hand. Then come the papers as a mountain range, a computer that opens for [Pulse](https://github.com/therajpoots/pulse-system-monitor), [Biosim](https://github.com/therajpoots/Biosim) running live, a new recorder and four older projects on a workbench, and the credits between two strands of DNA. Screenshots are dealt like playing cards. Between the chapters a narrator says one sentence that leads from what was to what comes.
+
+**Play the film** scrolls by itself, at the pace of somebody who reads along: about seven minutes, or half of that at double speed. The controls fade, black bars close the picture to that of a cinema. Whoever scrolls, swipes or presses a key takes over at once; the space bar and a finger on the screen hold it.
+
+**The sound** belongs to the picture and starts with the film, or with the loudspeaker beside it: heart sounds in step with the beating heart, a ward with a scanner, the blood in the carotid as an ultrasound device lets it be heard, alpha waves that go quiet on one side when a hand is imagined, doctors who argue, and under the credits a name as a melody.
 
 ## What is real in it
 
@@ -17,12 +21,15 @@ The page is one long camera move, and your scroll position is the playhead. It s
 | Mountains | one per paper. Height is the journal impact factor (JCR 2026), one contour line per point |
 | Citations, h-index, i10-index | Google Scholar, read once a day, see below |
 | "Yours" in the tour of Pulse | what your own browser says about your machine. It stays in the page |
-| Biosim | the signals and the noise of the library itself, clean in front, 0 dB at the back |
+| Heart sounds | a real phonocardiogram, recording a0094 of the [PhysioNet/CinC Challenge 2016](https://physionet.org/content/challenge-2016/1.0.0/). First and second sound are struck one by one: the faster the heart, the shorter its systole; the longer the pause, the stronger the next beat |
+| Alpha waves | ten a second, one half of the brain in each ear. Too slow for a tone, so a tone swells with them |
+| The case at MedArgue | made up and spoken by synthetic voices, but the medicine holds: a depressed PR segment speaks for pericarditis, equal pulses do not rule out a dissection, a low D-dimer makes one unlikely |
+| Biosim | the signals and the noise of the library itself, clean in front, 0 dB at the back. With the sound on, the pens are tones: clean in one ear, spoilt in the other |
 | Hydrogel beams | the peak displacements of the COMSOL model |
 | Liver | the heat equation around a probe, one contour line for every two degrees |
-| DNA | B-DNA in its real proportions. The sequence is written in human codons: `ATG CGG GCC AAC GCC ACC GCC CTG CAC GCC AAG CAC GCC CTG ATC GAC TAA`, start, RANATALHAKHALID, stop |
+| DNA | B-DNA in its real proportions. The sequence is written in human codons: `ATG CGG GCC AAC GCC ACC GCC CTG CAC GCC AAG CAC GCC CTG ATC GAC TAA`, start, RANATALHAKHALID, stop. The same bases are the melody: A, C and G are notes already, T becomes an E |
 
-Made up are the people under the electrodes, the words of the seven agents and the exercises of the robotic arm. Work that is not published yet is named without results, and of the Xlectrographer there is only its outside: outline, sockets, buttons and closed shields, no circuit and no tracks.
+Made up are the people under the electrodes, what the seven agents say and the exercises of the robotic arm. Work that is not published yet is named without results, and of the Xlectrographer there is only its outside: outline, sockets, buttons and closed shields, no circuit and no tracks.
 
 Everything is drawn with contour lines, and every corner of the interface follows the same rule: one superellipse, with nested corners as offset contours (`src/styles/tokens.css`).
 
@@ -52,9 +59,9 @@ python tools/build_contact.py "Anybody[wdth,wght].ttf" <mail address> <phone num
 
 ## Light
 
-three.js and nothing else. The first screen costs about 310 KB, the whole film with its five recordings about 2.2 MB. The anatomy is small meshes that a web worker refines once; the contour lines are computed in the shader instead of stored. Scenes load one at a time, the nearest first.
+three.js and nothing else. The first screen costs about 310 KB, the whole film with its five recordings about 2.2 MB. The anatomy is small meshes that a web worker refines once; the contour lines are computed in the shader instead of stored. Scenes load one at a time, the nearest first, and are built between two pictures, so that nothing stutters while the film runs. The sound costs nothing until somebody wants it. Then it is 12 KB of code that calculates almost everything it plays, 6 KB of heartbeats and, shortly before MedArgue, 137 KB of voices.
 
-There is a version for every visitor. Phones get their own layout, on their side as well. `prefers-reduced-motion` gets cuts instead of camera moves. Browsers without WebGL 2 or JavaScript get stills. A slow graphics card gets fewer pixels instead of fewer frames. Text and search engines need none of it: the page is plain HTML, written at build time.
+There is a version for every visitor. Phones get their own layout, on their side as well. `prefers-reduced-motion` gets cuts instead of camera moves, and the film becomes a slide show. Browsers without WebGL 2 or JavaScript get stills. A slow graphics card gets fewer pixels instead of fewer frames. Text and search engines need none of it: the page is plain HTML, written at build time.
 
 ## Changing the content
 
@@ -72,10 +79,15 @@ Netlify builds and publishes every push to `main`. With `[skip netlify]` in the 
 
 | Path | What it does |
 |---|---|
-| `src/content.js` | every sentence |
+| `src/content.js` | every sentence, the narrator's as well |
+| `src/argument.json` | what the doctors say, and when |
 | `src/papers.json`, `src/journals.json`, `src/scholar.json` | papers, impact factors, the last known numbers |
 | `src/page/` | turns the content into HTML at build time |
 | `src/main.js` | texts, lists, menu, live numbers |
+| `src/play.js` | the player: how long everything takes, and who takes over when |
+| `src/narrator.js` | the sentences between the chapters |
+| `src/sound/desk.js` | the mixing desk: which sound is how loud at which place |
+| `src/sound/sounds.js` | how every sound is made |
 | `src/deck.js` | the playing cards |
 | `src/yours.js` | what the visitor's browser tells about its machine |
 | `src/contact.js`, `src/contact.json` | the check before the address, and the sealed address |
@@ -86,11 +98,15 @@ Netlify builds and publishes every push to `main`. With `[skip netlify]` in the 
 | `tools/update-papers.mjs` | the daily job |
 | `tools/build_geometry.py` | builds the anatomy in `public/film` from the atlas |
 | `tools/build_noise.py` | adds the kinds of noise, made with Biosim |
+| `tools/build_heart_sounds.py` | cuts the heart sounds out of the phonocardiogram |
+| `tools/build_voices.py` | lets the doctors argue |
 | `tools/build_contact.py` | draws the pictures of the check and seals the address |
 | `tools/build_fonts.py` | cuts the fonts down to the letters in use |
 
 ## Credits
 
 - Anatomy: BodyParts3D, © The Database Center for Life Science licensed under CC Attribution 4.0 International. Meshes were combined, simplified and reshaped.
+- Heart sounds: [PhysioNet/CinC Challenge 2016](https://physionet.org/content/challenge-2016/1.0.0/), Open Data Commons Attribution License 1.0. Liu et al., *An open access database for the evaluation of heart sound algorithms*, Physiol. Meas. 2016.
+- Voices: [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M), Apache License 2.0.
 - Coastlines: [Natural Earth](https://www.naturalearthdata.com/), public domain.
 - Typefaces: Anybody, Mona Sans and Noto Nastaliq Urdu, all under the SIL Open Font License 1.1.

@@ -304,6 +304,13 @@ export async function createBrain({ light = false } = {}) {
   let hand = null;
   return {
     scene,
+    // Which half is quiet, and how far the hand is closed.
+    heard: {
+      hands: live.uHands.value,
+      get grip() {
+        return hand?.closed ?? 0;
+      },
+    },
 
     /** The hand and the nerve to it. */
     join(name, thing) {
@@ -316,16 +323,20 @@ export async function createBrain({ light = false } = {}) {
         // Out of the artery the brain hangs above the camera.
         { at: at('artery', 0.55), azimuth: 10, elevation: -34, distance: 96, x: 0, y: 1.2, z: 0, fov: 30, roll: 20, shiftX: 0, shiftY: 0, narrowX: 0, narrowY: 0, fit: 1, room: 1, grip: 0 },
         { at: at('artery', 1), azimuth: 6, elevation: -20, distance: 62, roll: 8, narrowY: 0.1 },
-        { at: at('decoder', -0.2), azimuth: -8, elevation: 16, distance: 54, roll: 0, shiftX: 0.26, narrowY: 0.3 },
-        { at: at('decoder', 0.12), azimuth: -32, elevation: 38, distance: 53, shiftX: 0.44, narrowY: 0.34, room: 1.75 },
+        { at: at('decoder', -0.95), azimuth: 0, elevation: 0, distance: 62, roll: 2, shiftY: 0.2, narrowY: 0.3 },
+        { at: at('decoder', -0.3), azimuth: -12, elevation: 18, distance: 55, roll: 0, shiftX: 0.28, shiftY: 0.03 },
+        { at: at('decoder', 0.12), azimuth: -32, elevation: 38, distance: 53, shiftX: 0.44, shiftY: 0, narrowY: 0.34, room: 1.75 },
         { at: at('decoder', 0.95), azimuth: -66, elevation: 48, distance: 49, shiftX: 0.44 },
         // Down to the active side, into the nerve and along the arm.
         { at: at('decoder', 1.22), azimuth: -84, elevation: 44, distance: 25, x: -2.4, y: 4.6, z: -1, fov: 38, roll: -12, shiftX: 0.1, narrowY: 0.1, room: 1 },
-        { at: at('rehab', -0.5), azimuth: -46, elevation: 24, distance: 24, x: 0.4, y: -14, z: -3.4, fov: 46, roll: 10, shiftX: 0, narrowY: 0 },
-        { at: at('rehab', -0.24), azimuth: -4, elevation: 12, distance: 30, x: 15, y: -34, z: 2, fov: 42, roll: -8, shiftX: -0.1 },
+        { at: at('rehab', -0.98), azimuth: -74, elevation: 26, distance: 47, x: 0, y: -1, z: 0, fov: 34, roll: -4, shiftX: 0, shiftY: 0.2, narrowY: 0.3 },
+        // Down the nerve, to the hand.
+        { at: at('rehab', -0.62), azimuth: -46, elevation: 24, distance: 26, x: 0.4, y: -14, z: -3.4, fov: 46, roll: 10, shiftY: 0.1, narrowY: 0.1 },
+        { at: at('rehab', -0.36), azimuth: -4, elevation: 12, distance: 32, x: 15, y: -34, z: 6, fov: 40, roll: -6, shiftX: -0.2, shiftY: 0, narrowY: 0.2 },
         { at: at('rehab', 0.06), azimuth: 18, elevation: 0, distance: 41, x: 17.4, y: -35.4, z: 18, fov: 30, roll: 0, shiftX: -0.46, narrowY: 0.46, fit: 1.06 },
         { at: at('rehab', 0.95), azimuth: 62, elevation: 10, distance: 38, shiftX: -0.46 },
-        { at: at('medargue', -0.05), azimuth: 104, elevation: 30, distance: 92, y: -30, roll: 16 },
+        { at: at('medargue', -1.0), azimuth: 92, elevation: 14, distance: 46, y: -36.5, shiftX: 0, shiftY: 0.22, narrowY: 0.34 },
+        { at: at('medargue', -0.05), azimuth: 112, elevation: 30, distance: 92, y: -30, roll: 16 },
       ]);
       return [at('decoder', 0.5), at('rehab', 0.5)];
     },

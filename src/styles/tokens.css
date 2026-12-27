@@ -64,12 +64,14 @@
     --margin: 10px;
     --side: clamp(2.6rem, 5.4vw, 6.5rem);
     --r-frame: 34px;
+    --closed: 6.4svh;
   }
 }
 
 /* Every chapter has its colour. The bar and the playhead take that of the chapter on the screen. It is
    never animated on the document itself: that would restyle the whole page with every frame. */
 [data-grade='heart'] { --grade: #ff5964; }
+[data-grade='education'] { --grade: #ffd068; }
 [data-grade='brain'] { --grade: #a8c0ff; }
 [data-grade='papers'] { --grade: #ffc48c; }
 [data-grade='pulse'] { --grade: #9fdf2f; }

@@ -431,6 +431,77 @@
   height: 3.4rem;
 }
 
+/* What is being said at the table. Red is a contradiction, as is the light that runs across. */
+.caption {
+  position: absolute;
+  z-index: 1;
+  isolation: isolate;
+  inset: auto 0 calc(var(--margin) + 2.6rem);
+  margin: auto;
+  width: fit-content;
+  max-width: min(100% - 3rem, 25rem);
+  padding: 0.5rem 1.1rem 0.6rem;
+  color: #c9d8ff;
+  font-size: 1.0625rem;
+  line-height: 1.35;
+  text-align: center;
+  text-wrap: balance;
+  opacity: 0;
+  transition: opacity 0.16s;
+}
+
+.caption::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: -90% -18%;
+  background: radial-gradient(closest-side, rgb(6 3 4 / 0.9) 30%, rgb(6 3 4 / 0));
+}
+
+.caption--on {
+  opacity: 1;
+}
+
+.caption--against {
+  color: #ff9a9d;
+}
+
+/* The paper strip of UPEC: three rows, each with its name. */
+.traces__paper {
+  position: absolute;
+  inset: auto 2rem calc(var(--margin) + 1rem) var(--side);
+  display: grid;
+  grid-template-rows: repeat(3, 1fr);
+  height: 11rem;
+  opacity: 0;
+}
+
+.traces__paper::before {
+  content: '';
+  position: absolute;
+  inset: -2.4rem -3rem -2rem calc(var(--side) * -1);
+  background: linear-gradient(to top, rgb(6 3 4 / 0.9) 62%, rgb(6 3 4 / 0));
+}
+
+.traces__paper canvas {
+  position: absolute;
+  inset: 0 0 0 7rem;
+  width: calc(100% - 7rem);
+  height: 100%;
+  mask-image: linear-gradient(to right, transparent, #000 16%);
+}
+
+.traces__paper span {
+  position: relative;
+  align-self: center;
+  font-size: 0.9375rem;
+  color: var(--ivory-text);
+}
+
+.traces__paper span:nth-of-type(2) {
+  color: var(--grade);
+}
+
 @media (min-width: 900px) and (min-height: 520px) {
   /* Beside the words of a beat. */
   .beat > .table {

@@ -1,0 +1,93 @@
+{
+  "credit": "Spoken by synthetic voices: Kokoro-82M, Apache 2.0. See tools/build_voices.py.",
+  "turns": [
+    {
+      "from": 0.35,
+      "to": 2.85,
+      "seat": 0,
+      "target": 1,
+      "against": 0,
+      "says": "Fifty-four, chest pain since this morning."
+    },
+    {
+      "from": 2.95,
+      "to": 5.73,
+      "seat": 1,
+      "target": 0,
+      "against": 0,
+      "says": "Pericarditis. The PR segment is depressed."
+    },
+    {
+      "from": 5.43,
+      "to": 8.7,
+      "seat": 4,
+      "target": 1,
+      "against": 1,
+      "says": "No! The pain goes through to his back. That could be a dissection."
+    },
+    {
+      "from": 8.58,
+      "to": 9.57,
+      "seat": 1,
+      "target": 4,
+      "against": 1,
+      "says": "With equal pulses?"
+    },
+    {
+      "from": 9.47,
+      "to": 11.1,
+      "seat": 4,
+      "target": 1,
+      "against": 1,
+      "says": "Equal pulses don't rule it out!"
+    },
+    {
+      "from": 11.16,
+      "to": 12.44,
+      "seat": 6,
+      "target": 4,
+      "against": 1,
+      "says": "The D-dimer is low."
+    },
+    {
+      "from": 12.39,
+      "to": 13.99,
+      "seat": 0,
+      "target": 6,
+      "against": 1,
+      "says": "Says who? Show me the paper."
+    },
+    {
+      "from": 14.09,
+      "to": 15.66,
+      "seat": 6,
+      "target": 0,
+      "against": 0,
+      "says": "Checked. The DOI is real."
+    },
+    {
+      "from": 15.71,
+      "to": 17.46,
+      "seat": 3,
+      "target": 4,
+      "against": 0,
+      "says": "Then dissection moves down the list."
+    },
+    {
+      "from": 17.48,
+      "to": 18.59,
+      "seat": 4,
+      "target": 3,
+      "against": 1,
+      "says": "I still object!"
+    },
+    {
+      "from": 18.41,
+      "to": 19.26,
+      "seat": 1,
+      "target": 4,
+      "against": 1,
+      "says": "Of course you do."
+    }
+  ]
+}

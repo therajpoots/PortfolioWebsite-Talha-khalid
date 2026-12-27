@@ -1,11 +1,14 @@
 // MedArgue: seven agents around a table argue about one patient. Light runs from the one who speaks
 // to the one who is meant, red when he disagrees. In the middle the ranking of the diagnoses moves
 // with every argument, and on the rim fifteen lamps count the steps of the debate.
+//
+// The first arguments are those one can read and, with the sound on, hear: src/argument.json.
 
 import { Mesh, Scene, Vector3, Vector4 } from 'three';
+import { turns } from '../argument.json';
 import { lacquerMaterial, machineMaterial } from './materials.js';
 import { ribbons } from './ribbons.js';
-import { assemble, drum, plate, reach, turned } from './solids.js';
+import { assemble, drum, nextPicture, plate, reach, turned } from './solids.js';
 import { Track, clamp, mix, smooth } from './track.js';
 
 const AGENTS = 7;
@@ -70,7 +73,7 @@ const agentFragment = /* glsl */`
   }
 `;
 
-export function createPanel({ light = false } = {}) {
+export async function createPanel({ light = false } = {}) {
   const scene = new Scene();
 
   // ---------------------------------------------------------------- the table
@@ -116,6 +119,8 @@ export function createPanel({ light = false } = {}) {
     return { column, material, height: 0.4 };
   });
 
+  await nextPicture();
+
   // ---------------------------------------------------------------- the agents
 
   const rows = light ? 20 : 30;
@@ -137,6 +142,8 @@ export function createPanel({ light = false } = {}) {
     };
   })), agentMaterial);
   scene.add(agents);
+
+  await nextPicture();
 
   // ---------------------------------------------------------------- the arguments
 
@@ -177,21 +184,35 @@ export function createPanel({ light = false } = {}) {
   });
   scene.add(threads);
 
-  const from = new Vector3();
+  const END = turns.at(-1).to + 0.6;
+  /** The arguments one can hear: who spoke `back` turns ago, how far the light is, how loud he is. */
+  function heardTurn(time, back) {
+    const index = turns.findLastIndex((turn) => turn.from <= time) - back;
+    const line = (index + TALKS) % TALKS;
+    if (index < 0) return { line, progress: 1, voice: 0, speaker: 0, target: 0, against: 0 };
+    const { seat: speaker, target, against, from: begins, to } = turns[index];
+    const voice = smooth(begins, begins + 0.12, time) * (1 - smooth(to - 0.05, to + 0.45, time));
+    return { line, progress: clamp((time - begins) / 1.9), voice, speaker, target, against };
+  }
+
+  /** Afterwards they go on for ever, at a steady pace. */
+  function endlessTurn(time, back) {
+    const turn = Math.floor(time / BEAT) - back;
+    const age = time / BEAT - turn;
+    const [speaker, target, against] = SCRIPT[((turn % SCRIPT.length) + SCRIPT.length) % SCRIPT.length];
+    return { line: ((turn % TALKS) + TALKS) % TALKS, progress: clamp(age / TALKS), voice: 1 - smooth(1.0, 2.6, age), speaker, target, against };
+  }
+
+  const middle = new Vector3(0, 3.4, 0);
   function debate(time) {
     speech.forEach((glow) => {
       glow.w = 0;
     });
-    for (let slot = 0; slot < TALKS; slot += 1) {
-      const turn = Math.floor(time / BEAT) - slot;
-      const age = time / BEAT - turn;
-      const progress = clamp(age / TALKS);
-      const [speaker, target, against] = SCRIPT[((turn % SCRIPT.length) + SCRIPT.length) % SCRIPT.length];
-      const line = ((turn % TALKS) + TALKS) % TALKS;
-      live.uFrom.value[line].copy(seat(speaker, 3.4)).lerp(from.set(0, 3.4, 0), 0.12);
-      live.uTo.value[line].copy(seat(target, 3.4)).lerp(from, 0.12);
+    for (let back = 0; back < TALKS; back += 1) {
+      const { line, progress, voice, speaker, target, against } = time < END ? heardTurn(time, back) : endlessTurn(time, back);
+      live.uFrom.value[line].copy(seat(speaker, 3.4)).lerp(middle, 0.12);
+      live.uTo.value[line].copy(seat(target, 3.4)).lerp(middle, 0.12);
       live.uTalk.value[line].set(progress, against, 0, 0);
-      const voice = (1 - smooth(1.0, 2.6, age));
       if (voice > speech[speaker].w) {
         if (against) speech[speaker].set(1.5, 0.2, 0.26, voice);
         else speech[speaker].set(0.62, 0.78, 1.2, voice);
@@ -200,35 +221,44 @@ export function createPanel({ light = false } = {}) {
   }
 
   let track = null;
+  let last = -99;
+  const heard = { debate: 0 }; // seconds since the argument began
   return {
     scene,
+    heard,
 
     plan({ at }) {
       track = new Track([
-        { at: at('medargue', -0.42), azimuth: -70, elevation: 74, distance: 64, x: 0, y: 1.2, z: 0, fov: 30, roll: -24, shiftX: 0.3, shiftY: 0, narrowX: 0, narrowY: 0.2 },
+        { at: at('medargue', -0.42), azimuth: -70, elevation: 74, distance: 64, x: 0, y: 1.2, z: 0, fov: 30, roll: -24, shiftX: 0.3, shiftY: 0, narrowX: 0, narrowY: 0.2, room: 1.75 },
         { at: at('medargue', 0.05), azimuth: -30, elevation: 42, distance: 47, roll: 0, shiftX: 0.42, narrowY: 0.36 },
         { at: at('medargue', 0.62), azimuth: 26, elevation: 26, distance: 43 },
         { at: at('medargue', 1), azimuth: 66, elevation: 18, distance: 46, shiftX: 0.42 },
-        { at: at('papers', -0.35), azimuth: 104, elevation: 46, distance: 70, roll: 18, shiftX: 0.3 },
+        { at: at('papers', -1.0), azimuth: 88, elevation: 30, distance: 50, shiftX: 0, shiftY: 0.24, narrowY: 0.34 },
+        { at: at('papers', -0.35), azimuth: 104, elevation: 50, distance: 70, roll: 18 },
       ]);
       return [at('medargue', 0.5)];
     },
 
-    isOn: ({ at, head }) => head > at('medargue', -0.42) && head < at('papers', -0.56),
+    isOn: ({ at, head }) => head > at('medargue', -0.42) && head < at('papers', -0.48),
 
     draw(stage) {
       const { at, head, state, delta, calm } = stage;
       stage.orbit(track.sample(head));
-      debate(calm ? 3.3 : state.time);
+      // Whoever comes back to the table hears it from the beginning.
+      if (state.time - last > 1.5) heard.debate = 0;
+      last = state.time;
+      if (head > at('medargue', -0.22) && head < at('medargue', 1.5)) heard.debate += state.playing ? delta : 0;
+      debate(calm ? 6.2 : heard.debate);
 
       // The debate is over when the last lamp is on: then the result comes in as a card, see main.js.
       const steps = clamp((head - at('medargue', -0.12)) / (at('medargue', 0.56) - at('medargue', -0.12)));
       tableMaterial.uniforms.uLit.value = steps * STEPS;
       const round = steps * (RANKING.length - 1);
       const [a, b] = [Math.floor(round), Math.min(RANKING.length - 1, Math.floor(round) + 1)];
-      const fade = smooth(at('medargue', -0.42), at('medargue', -0.05), head) * (1 - smooth(at('papers', -0.85), at('papers', -0.58), head));
+      const fade = smooth(at('medargue', -0.42), at('medargue', -0.05), head) * (1 - smooth(at('papers', -0.8), at('papers', -0.5), head));
       // Behind the card the table steps back into the dark.
-      const dim = fade * (1 - 0.62 * smooth(at('medargue', 0.4), at('medargue', 0.62), head));
+      const covered = smooth(at('medargue', 0.4), at('medargue', 0.62), head) * (1 - smooth(at('medargue', 1.2), at('medargue', 1.6), head));
+      const dim = fade * (1 - 0.62 * covered);
       bars.forEach((bar, i) => {
         const goal = mix(RANKING[a][i], RANKING[b][i], smooth(0, 1, round - a)) + (calm ? 0 : 0.03 * Math.sin(state.time * 1.7 + i * 2));
         bar.height = mix(bar.height, goal, 1 - Math.exp(-delta * 5));

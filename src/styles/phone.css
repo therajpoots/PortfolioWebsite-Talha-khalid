@@ -53,6 +53,11 @@
   display: none;
 }
 
+/* The buttons of a scene need room, so its words may begin a little higher. */
+.beat__card:has(.controls) {
+  padding-top: 40svh;
+}
+
 /* Two buttons need room as well. */
 .js .beat[data-cue='pulse'] .beat__card:not(.beat__card--open) .beat__text p {
   -webkit-line-clamp: 4;
@@ -232,6 +237,8 @@
 }
 
 .playhead {
+  flex-direction: row;
+  gap: 0.1rem;
   top: calc(var(--margin) + 0.85rem);
   right: calc(var(--margin) + 4.7rem);
   bottom: auto;
@@ -240,6 +247,25 @@
 .playhead__button {
   width: 2.75rem;
   height: 2.75rem;
+}
+
+.playhead__small {
+  width: 2.75rem;
+  height: 2.75rem;
+  background: none;
+  color: var(--ivory);
+}
+
+/* The other one waits in the menu. */
+.playhead__motion,
+.playhead__left,
+html:not(.playing) #rate {
+  display: none;
+}
+
+.playing .bar__name {
+  opacity: 0;
+  visibility: hidden;
 }
 
 .playhead__track {
@@ -339,6 +365,35 @@
   padding: calc(var(--bar) + 0.6rem) var(--side) 0;
 }
 
+/* What is said at the table stands under it, the strip of UPEC under its device. There the shadow behind
+   the words begins further down. */
+.beat:is([data-cue='upec'], [data-cue='medargue']) .beat__card::before {
+  top: 51svh;
+}
+
+.caption {
+  bottom: 0.4rem;
+  font-size: 1rem;
+}
+
+.traces__paper {
+  inset: auto var(--side) 0;
+  height: 5.4rem;
+}
+
+.traces__paper::before {
+  inset: -1.6rem calc(var(--side) * -1) -1rem;
+}
+
+.traces__paper canvas {
+  left: 5.6rem;
+  width: calc(100% - 5.6rem);
+}
+
+.traces__paper span {
+  font-size: 0.8125rem;
+}
+
 .walk--cards .table {
   order: -1;
   height: 47svh;
@@ -400,6 +455,12 @@
   display: none;
 }
 
+@media (max-width: 379px) {
+  .bar__name {
+    font-size: 0.9rem;
+  }
+}
+
 /* ------------------------------------------------------------------ small phones */
 
 @media (max-height: 700px) {
@@ -423,6 +484,15 @@
 
   .beat__card .button {
     min-height: 2.75rem;
+  }
+
+  .beat > .table {
+    height: 48svh;
+    margin-bottom: 52svh;
+  }
+
+  .beat:is([data-cue='upec'], [data-cue='medargue']) .beat__card::before {
+    top: 46svh;
   }
 }
 
@@ -545,6 +615,14 @@
     height: 100svh;
     margin: -100svh 0 0 auto;
     padding: 3.4rem var(--side) 1rem 0;
+  }
+
+  .beat > .table--left {
+    margin-left: 0;
+  }
+
+  .traces__paper {
+    bottom: 0.8rem;
   }
 
   .walk--cards .table {

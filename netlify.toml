@@ -40,6 +40,11 @@
     Cache-Control = "public, max-age=86400, stale-while-revalidate=604800"
 
 [[headers]]
+  for = "/sound/*"
+  [headers.values]
+    Cache-Control = "public, max-age=86400, stale-while-revalidate=604800"
+
+[[headers]]
   for = "/media/*"
   [headers.values]
     Cache-Control = "public, max-age=86400, stale-while-revalidate=604800"

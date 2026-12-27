@@ -1,5 +1,5 @@
 // Act one and the finale: the heart with its coronary arteries. What stands around it, the scanner,
-// the UPEC device and the twelve leads, comes from files of its own and joins later.
+// the UPEC device, the cap and the twelve leads, comes from files of its own and joins later.
 
 import { CatmullRomCurve3, Mesh, Scene, Vector2, Vector3 } from 'three';
 import { loadMesh } from './geometry.js';
@@ -227,9 +227,11 @@ export async function createHeart({ light = false } = {}) {
     arteryMaterial.uniforms.uFade.value = fade;
   }
 
+  const heard = { cap: 0 }; // what the sound listens to, see src/sound
   return {
     scene,
     lead,
+    heard,
     uniforms: live,
 
     /** Works out the heart with the smoother vessels. That takes longer, so the film starts without. */
@@ -237,7 +239,7 @@ export async function createHeart({ light = false } = {}) {
       smooth_ = await loadMesh(...MUSCLE, { focus: VESSELS });
     },
 
-    /** The scanner, the device or the leads join the scene. */
+    /** The scanner, the device, the cap or the leads join the scene. */
     join(name, thing) {
       beside[name] = thing;
       scene.add(thing.object);
@@ -246,11 +248,13 @@ export async function createHeart({ light = false } = {}) {
     plan({ at, view }) {
       opening = new Track([
         // The first key is also the poster image, see .film__poster in src/styles/film.css.
-        { at: at('title', 0), azimuth: 50, elevation: 5, distance: 54, x: 0.5, y: 3.1, z: 0, fov: 26, roll: 0, shiftX: 0.40, shiftY: 0.13, narrowX: 0.24, narrowY: 0.42, fit: 1, room: 1, ring: 0, device: 0, open: 0, dim: 0, limbs: 0, chest: 0 },
-        { at: at('title', 1), azimuth: 34, elevation: 8, distance: 46, y: 3.2, shiftY: 0.04 },
+        { at: at('title', 0), azimuth: 50, elevation: 5, distance: 54, x: 0.5, y: 3.1, z: 0, fov: 26, roll: 0, shiftX: 0.40, shiftY: 0.13, narrowX: 0.24, narrowY: 0.42, fit: 1, room: 1, ring: 0, device: 0, open: 0, dim: 0, limbs: 0, chest: 0, cap: 0 },
+        { at: at('title', 1), azimuth: 34, elevation: 8, distance: 46, y: 3.2, shiftX: 0.3, shiftY: 0.08 },
+        // While the narrator speaks, the subject stands in the middle and the words below it.
+        { at: at('wards', -1.0), azimuth: 14, elevation: 11, distance: 60, shiftX: 0, shiftY: 0.27, narrowX: 0, narrowY: 0.3, ring: 0 },
         // The scanner comes down around the heart.
-        { at: at('wards', -0.55), azimuth: 26, elevation: 15, distance: 50, shiftX: 0.38, shiftY: 0, narrowX: 0, narrowY: 0.36, ring: 0 },
-        { at: at('wards', 0.02), azimuth: 16, elevation: 36, distance: 74, y: 2.6, room: 1.75, ring: 1 },
+        { at: at('wards', -0.45), azimuth: 14, elevation: 19, distance: 56, shiftX: 0.24, shiftY: 0.06, narrowY: 0.36, ring: 0.05 },
+        { at: at('wards', 0.02), azimuth: 16, elevation: 36, distance: 74, y: 2.6, shiftX: 0.38, shiftY: 0, room: 1.75, ring: 1 },
         { at: at('wards', 0.9), azimuth: -24, elevation: 58, distance: 66, ring: 1 },
         // Through its bore, past the heart, and out below.
         { at: at('wards', 1.22), azimuth: -34, elevation: 62, distance: 21, y: 3.0, fov: 46, shiftX: 0.16, narrowY: 0.12, room: 1, ring: 1 },
@@ -258,43 +262,51 @@ export async function createHeart({ light = false } = {}) {
         { at: at('wards', 1.70), azimuth: -30, elevation: -54, distance: 16, fov: 52, shiftX: -0.1, narrowY: 0.12, ring: 1, device: 0 },
         { at: at('upec', -0.02), azimuth: 6, elevation: -18, distance: 40, y: 2.8, fov: 28, shiftX: -0.40, narrowY: 0.34, ring: 0.45, device: 0.6, dim: 0.7 },
         // UPEC opens.
-        { at: at('upec', 0.14), azimuth: 26, elevation: 4, distance: 43, y: 2.6, fov: 26, shiftX: -0.42, fit: 1.08, room: 1.6, ring: 0, device: 1, open: 0, dim: 1 },
+        { at: at('upec', 0.14), azimuth: 26, elevation: 4, distance: 43, y: 2.6, fov: 26, shiftX: -0.42, narrowY: 0.44, fit: 1.12, room: 1.85, ring: 0, device: 1, open: 0, dim: 1 },
         { at: at('upec', 0.50), azimuth: 40, elevation: 10, distance: 45, shiftX: -0.44, device: 1, open: 1, dim: 1 },
         { at: at('upec', 0.82), azimuth: 58, elevation: 12, distance: 45, shiftX: -0.44, device: 1, open: 1, dim: 1 },
         { at: at('upec', 1.06), azimuth: 64, elevation: 10, distance: 46, shiftX: -0.40, device: 1, open: 0, dim: 0.9 },
+        // The box closes and goes, and a cap comes down on the heart.
+        { at: at('degree', -0.92), azimuth: 60, elevation: 8, distance: 52, y: 2.4, shiftX: 0, shiftY: 0.2, narrowY: 0.3, fit: 1, room: 1, device: 0.94, dim: 0.75, cap: 0 },
+        { at: at('degree', -0.34), azimuth: 42, elevation: 20, distance: 62, y: 5.2, shiftX: 0.3, shiftY: 0.04, device: 0, dim: 0, cap: 0.42 },
+        { at: at('degree', 0.06), azimuth: 30, elevation: 25, distance: 60, y: 4.7, shiftX: 0.42, shiftY: 0, fit: 1.05, room: 1.6, cap: 1 },
+        { at: at('degree', 0.6), azimuth: 12, elevation: 18, distance: 56, cap: 1 },
+        { at: at('degree', 1), azimuth: 2, elevation: 5, distance: 58, cap: 1 },
+        // Up they go, seen from below.
+        { at: at('degree', 1.5), azimuth: -8, elevation: -17, distance: 68, y: 5.4, shiftX: 0, shiftY: 0.12, fit: 1, room: 1, cap: 1.4 },
         // Twelve leads: first from the front, then from above.
-        { at: at('age', -0.4), azimuth: 34, elevation: 6, distance: 66, y: 2.9, shiftX: 0, device: 0, dim: 0.1, limbs: 0.4 },
-        { at: at('age', 0.02), azimuth: 6, elevation: 4, distance: 84, shiftX: 0.40, fit: 1.24, room: 2, dim: 0, limbs: 1, chest: 0 },
+        { at: at('age', -0.5), azimuth: -4, elevation: -4, distance: 76, y: 2.9, shiftY: 0.04, cap: 2, limbs: 0 },
+        { at: at('age', 0.02), azimuth: 6, elevation: 4, distance: 90, shiftX: -0.5, fit: 1.24, room: 2, limbs: 1, chest: 0 },
         { at: at('age', 0.42), azimuth: -8, elevation: 12, distance: 80, limbs: 1, chest: 0.25 },
         { at: at('age', 0.95), azimuth: -26, elevation: 56, distance: 82, y: 2.2, z: 1.6, limbs: 0.42, chest: 1 },
         { at: at('artery', -0.12), azimuth: -16, elevation: 14, distance: 27, x: -0.2, y: 5.6, z: -0.6, shiftX: 0.12, narrowY: 0.1, fit: 1, room: 1, limbs: 0, chest: 0 },
       ]);
       closing = new Track([
-        { at: at('contact', 0) - view.height * 0.9, azimuth: 118, elevation: -16, distance: 70, x: 0.5, y: 2.9, z: 0, fov: 26, roll: -14, shiftX: 0.36, narrowY: 0.36 },
-        { at: at('contact', 0), azimuth: 46, elevation: 5, distance: 45, roll: 0, hold: true },
+        { at: at('contact', -1.4), azimuth: 150, elevation: -18, distance: 84, x: 0.5, y: 2.9, z: 0, fov: 26, roll: -14, shiftX: 0, shiftY: 0.22, narrowX: 0, narrowY: 0.32 },
+        { at: at('contact', -0.8), azimuth: 96, elevation: -4, distance: 56, roll: -4 },
+        { at: at('contact', 0), azimuth: 46, elevation: 5, distance: 45, roll: 0, shiftX: 0.36, shiftY: 0, narrowY: 0.36, hold: true },
       ]);
       approach = null;
-      return [at('title', 0), at('wards', 0.35), at('upec', 0.62), at('age', 0.15), at('contact', 0)];
+      return [at('title', 0), at('wards', 0.35), at('upec', 0.62), at('degree', 0.4), at('age', 0.15), at('contact', 0)];
     },
 
     isOn({ at, view, head }) {
-      return head < at('artery', 0.26) || (head > at('contact', 0) - view.height * 0.9 && head < at('contact', 1) + view.height * 2);
+      return head < at('artery', 0.26) || (head > at('contact', -1.4) && head < at('contact', 1) + view.height * 2);
     },
 
     draw(stage) {
       const { at, view, camera, state, heartbeat, head, acts, onLead } = stage;
-      const { scanner, device, leads } = beside;
+      const { scanner, device, cap, leads } = beside;
       // Four times the triangles, so only while the camera is on its way to the vessels.
       const close = smooth_ && head > at('age', 1) && head < at('artery', 1);
       heartMesh.geometry = close ? smooth_ : muscle;
       if (head > at('artery', 0.26)) {
-        const from = at('contact', 0) - view.height * 0.9;
         stage.orbit(closing.sample(head), { turn: 1 });
-        [scanner, device, leads].forEach((thing) => {
+        [scanner, device, cap, leads].forEach((thing) => {
           if (thing) thing.object.visible = false;
         });
         live.uScan.value.set(99, 0);
-        beat(stage, smooth(from, from + view.height * 0.7, head));
+        beat(stage, smooth(at('contact', -1.4), at('contact', -0.75), head));
         stage.show(scene);
         return;
       }
@@ -333,6 +345,14 @@ export async function createHeart({ light = false } = {}) {
           device.update({ open, camera, view, fade: 1, since: Math.min(heartbeat.sinceVentricles, heartbeat.sinceEctopic) });
         }
       }
+      heard.cap = pose.cap;
+      cap?.update({
+        phase: pose.cap,
+        delta: state.playing ? stage.delta : 0,
+        since: Math.min(heartbeat.sinceVentricles, heartbeat.sinceEctopic),
+        squeeze: live.uVentricles.value,
+        calm: stage.calm,
+      });
       leads?.update({ camera, view, limbs: clamp(pose.limbs), chest: clamp(pose.chest) });
       stage.show(scene);
     },

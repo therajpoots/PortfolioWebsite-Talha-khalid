@@ -160,8 +160,10 @@ export function createArm({ light = false } = {}) {
   const ray = new Vector3();
   const towards = new Vector3();
   const middle = new Vector3();
+  const heard = { speed: 0 };
   return {
     object,
+    heard,
 
     update({ stage, delta, fade }) {
       const { camera, state, calm } = stage;
@@ -209,7 +211,8 @@ export function createArm({ light = false } = {}) {
         uniforms.uFade.value = fade;
       });
       // The screws light up while the joints turn.
-      black.uniforms.uGlow.value = 0.35 + 0.5 * Math.min(1, Math.abs(joints.lower[1]) + Math.abs(joints.yaw[1]));
+      heard.speed = Math.abs(joints.lower[1]) + Math.abs(joints.yaw[1]);
+      black.uniforms.uGlow.value = 0.35 + 0.5 * Math.min(1, heard.speed);
     },
   };
 }

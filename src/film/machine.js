@@ -4,7 +4,7 @@
 import { Group, Mesh, Scene, Vector3 } from 'three';
 import { machineMaterial } from './materials.js';
 import { ribbons } from './ribbons.js';
-import { assemble, blades, drum, frame, pipe, plate } from './solids.js';
+import { assemble, blades, drum, frame, nextPicture, pipe, plate } from './solids.js';
 import { Track, clamp, mix, smooth } from './track.js';
 
 const GREEN = [0.62, 1.0, 0.16];
@@ -156,13 +156,15 @@ const STOPS = {
   network: { at: [-16, 3, 0], azimuth: -58, elevation: 22, distance: 46, roll: -10 },
 };
 
-export function createMachine({ stops, light = false } = {}) {
+export async function createMachine({ stops, light = false } = {}) {
   const scene = new Scene();
   const machine = new Group();
   scene.add(machine);
   const plans = parts(light);
   const rotors = {};
-  const list = Object.entries(plans).map(([name, { home, away, turn, open = turn, pieces, fans = [], size = 1, late = false }]) => {
+  const list = [];
+  for (const [name, { home, away, turn, open = turn, pieces, fans = [], size = 1, late = false }] of Object.entries(plans)) {
+    await nextPicture();
     const material = machineMaterial({
       palette: name === 'board' || name === 'drive' ? 'circuit' : 'graphite',
       hot: GREEN,
@@ -180,11 +182,11 @@ export function createMachine({ stops, light = false } = {}) {
       return blade;
     });
     machine.add(object);
-    return {
+    list.push({
       name, object, material, spinning, late, size, glow: 0, share: 1,
       home: new Vector3(...home), away: new Vector3(...away), turn: new Vector3(...turn), open: new Vector3(...open),
-    };
-  });
+    });
+  }
   const byName = Object.fromEntries(list.map((part) => [part.name, part]));
 
   // The cable, and the data in it: green comes in, blue goes out.

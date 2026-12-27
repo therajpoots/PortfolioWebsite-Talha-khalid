@@ -27,11 +27,14 @@ export async function createFilm({ canvas, stripCanvas, cues, papers, stops, ben
   const renderer = new WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
   renderer.autoClear = false;
   renderer.setClearColor(0x000000, 0);
+  // To ask every shader for its errors makes the graphics card finish it at once, in the middle of the film.
+  renderer.debug.checkShaderErrors = import.meta.env.DEV;
 
   const camera = new PerspectiveCamera(26, 1, 0.1, 400);
   const view = { width: 1, height: 1, narrow: false, reach: 1, scale: 1 };
   const state = {
     head: window.scrollY,
+    lead: null,   // the exact position while the film plays by itself, see src/play.js
     time: 0,
     playing: !calm,
     calm,
@@ -186,7 +189,7 @@ export async function createFilm({ canvas, stripCanvas, cues, papers, stops, ben
     });
     if (head < stage.at('title', 0) + view.height * 1.3) strip.draw(heartbeat, heart.lead);
     // Whatever on the page moves with the film, moves in the same frame.
-    onFrame?.(head);
+    onFrame?.(head, delta);
   }
 
   // ------------------------------------------------------------------ the loop
@@ -202,7 +205,7 @@ export async function createFilm({ canvas, stripCanvas, cues, papers, stops, ben
     const delta = Math.min(0.1, (now - before) / 1000 || 0.016);
     before = now;
 
-    const target = window.scrollY;
+    const target = state.lead ?? window.scrollY;
     const gap = target - state.head;
     if (state.calm) cutTo(target);
     else state.head = Math.abs(gap) < 0.3 || Math.abs(gap) > view.height * 6 ? target : state.head + gap * (1 - Math.exp(-delta * 7.5));
@@ -383,6 +386,10 @@ export async function createFilm({ canvas, stripCanvas, cues, papers, stops, ben
       const { createDevice } = await import('./device.js');
       await join(heart, 'device', () => createDevice({ uniforms }));
     } },
+    { cue: 'degree', load: async () => {
+      const { createCap } = await import('./cap.js');
+      await join(heart, 'cap', () => createCap({ light }));
+    } },
     { cue: 'age', load: async () => {
       const { createLeads } = await import('./leads.js');
       await join(heart, 'leads', () => createLeads({ heartbeat, light }));
@@ -431,6 +438,8 @@ export async function createFilm({ canvas, stripCanvas, cues, papers, stops, ben
     } },
   ];
 
+  const missing = new Set(scenes.map(({ cue }) => cue));
+
   // Whoever starts in the middle of the page gets the scene there first.
   const distance = ({ cue }) => {
     const away = cues.top(cue) - state.head;
@@ -448,6 +457,7 @@ export async function createFilm({ canvas, stripCanvas, cues, papers, stops, ben
         // One scene less; the page and the other scenes go on.
         console.warn('A scene could not be opened.', error);
       }
+      missing.delete(next.cue);
     }
     schedule();
   })();
@@ -456,6 +466,7 @@ export async function createFilm({ canvas, stripCanvas, cues, papers, stops, ben
     state,
     acts,
     heartbeat,
+    missing,
     rest,
     grab,
     resize() {
@@ -476,6 +487,15 @@ export async function createFilm({ canvas, stripCanvas, cues, papers, stops, ben
       before = performance.now();
       schedule();
     },
+    /** While the film plays by itself it is told exactly where it is; a page only scrolls by whole dots. */
+    lead(position) {
+      state.lead = position;
+    },
+    /** Whether the scenes that come into view next have arrived. */
+    isReady: (position) => ![...missing].some((cue) => {
+      const away = cues.top(cue) - position;
+      return away > -view.height && away < view.height * 1.1;
+    }),
     /** Jumps the playhead to a scroll position without easing, for screenshots and tests. */
     cut(position) {
       state.head = position;

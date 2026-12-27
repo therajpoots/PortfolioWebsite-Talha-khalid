@@ -30,6 +30,26 @@ export const opening = {
   lead: 'Biomedical engineer from Lahore. I build sensors, devices and models that turn messy real-world signals into clear, useful answers.',
 };
 
+// ---------------------------------------------------------------- the narrator
+
+// Between the chapters somebody speaks: one sentence that leads from what was to what comes.
+// The name in front is the cue it leads to. How the words appear stands in src/narrator.js.
+export const narrator = {
+  wards: 'Everything alive sends a signal. In 2021 I began to learn how to listen.',
+  upec: 'The machines stay in the hospital. Hearts do not.',
+  degree: 'Four years of study fit into that small box.',
+  age: 'The caps came down. The questions got harder.',
+  decoder: 'Up here, everything talks at once.',
+  rehab: 'And if a thought can be heard, what could it move?',
+  medargue: 'One machine can be wrong. So I let several argue.',
+  papers: 'What I learn, I write down.',
+  pulse: 'Then a different kind of patient came in.',
+  biosim: 'And how do you test a listener? With noise.',
+  workshop: 'Some things you only learn with your hands.',
+  teaching: 'And then I went back, to the other side of the bench.',
+  contact: 'That was my signal. Now send me yours.',
+};
+
 export const rhythms = [
   { id: 'sinus', label: 'Sinus' },
   { id: 'fast', label: 'Running' },
@@ -51,7 +71,7 @@ export const heart = [
     title: 'Clinical training',
     what: 'Doctors Hospital in Lahore, then Endokare',
     text: [
-      'First I learned the machines. Two months with cardiac monitors, ventilators and a 1.5 T MRI scanner at the hospital, and a year later the image sensors inside endoscopes at Endokare.',
+      'First I met the machines that already listen. Two months with cardiac monitors, ventilators and a 1.5 T MRI scanner at the hospital, and a year later the image sensors inside endoscopes at Endokare.',
     ],
     skills: ['Patient monitors', 'Ventilators', 'MRI', 'CCD and CMOS sensors', 'Technical documentation'],
   },
@@ -61,7 +81,7 @@ export const heart = [
     title: 'UPEC',
     what: 'Multi-modal portable cardiac diagnostics device',
     text: [
-      'Then I built my own machine. UPEC records ECG, heart sounds and pulse at the same moment. A hybrid neural network reads them and flags arrhythmia and heart disease in real time, with an AUC above 97%.',
+      'So I built one that goes along. UPEC records ECG, heart sounds and pulse at the same moment. A hybrid neural network reads them and flags arrhythmia and heart disease in real time, with an AUC above 97%.',
       'It was my final-year project, from the analogue front end to the classifier.',
     ],
     skills: ['Analogue front end', 'ESP32', 'PCB design', 'Wavelet denoising', 'CNN-Transformer', 'Final-year project lead'],
@@ -69,6 +89,17 @@ export const heart = [
       label: 'UPEC on GitHub',
       href: 'https://github.com/therajpoots/UPEC-A-Multi-Modal-AI-Powered-Device-for-Portable-ECG-PCG-and-PPG-Cardiac-Diagnostics',
     },
+  },
+  {
+    cue: 'degree',
+    when: 'Education, 2021 to 2025',
+    title: 'B.Sc. Biomedical Engineering',
+    what: 'Riphah International University, Lahore',
+    text: [
+      'CGPA 3.80 of 4.00, and two scholarships on the way: Tameer, for the first or second of the class, and Mukhawat, which paid half of the tuition.',
+      'Between lectures I co-founded the Riphah Society of Engineering and Sciences, won two inter-university debates, and came first runner-up at ETECTE’23 with a poster on AI-enhanced wearable sensors.',
+    ],
+    skills: ['Biomedical instrumentation', 'Signal processing', 'Circuit design', 'Technical leadership', 'Public speaking'],
   },
   {
     cue: 'age',
@@ -85,7 +116,10 @@ export const heart = [
 
 export const artery = {
   title: 'Follow the blood.',
-  text: 'From the aortic arch up the left carotid, about 25 centimetres to the brain, along the real course of the artery.',
+  text: [
+    'From the aortic arch up the left carotid, about 25 centimetres to the brain, along the real course of the artery.',
+    'I follow it off the screen as well: 34 blood drives with Al-Khidmat Foundation, for thalassaemia patients and surgical emergencies.',
+  ],
 };
 
 // ---------------------------------------------------------------- the brain
@@ -126,6 +160,8 @@ export const brain = [
       'A diagnosis should survive an argument. MedArgue gives a patient case to a panel of AI agents whose job is to disagree. Fifteen steps later the clinician has a ranked differential with every citation checked against its DOI, and no raw patient data has left the machine.',
     ],
     skills: ['Multi-agent AI', 'DeepSeek-V3 and R1', 'MCP server', 'FastAPI', 'Kotlin for Android', 'De-identification'],
+    // The argument stands in src/argument.json: it runs under the table as text, and with the sound on as voices.
+    spoken: true,
     card: {
       suit: 'A',
       title: 'MedArgue at work',
@@ -184,7 +220,7 @@ export const pulse = {
   title: 'Pulse',
   what: 'Performance monitor for Windows and Linux',
   text: [
-    'Then I took the pulse of a computer. Pulse is one 12 MB file, written in Rust, in the place of five separate tools. It watches a machine the way a ward monitor watches a patient. What a PC does not report, it calls “not reported” instead of guessing.',
+    'Pulse watches a computer the way a ward monitor watches a patient. It is one 12 MB file, written in Rust, in the place of five separate tools. What a PC does not report, it calls “not reported” instead of guessing.',
   ],
   skills: ['Rust', 'HLSL', 'OpenGL', 'GPU drivers', 'Windows and Linux internals'],
   version: '0.7.4',
@@ -370,11 +406,11 @@ export const teaching = {
   title: 'Now I teach it.',
   text: [
     'I am a lab engineer at Riphah International University in Lahore, where I studied. I run the biomedical labs and mentor final-year projects, five so far.',
-    'I try to lead by working alongside people rather than above them. What matters most to me is work that actually helps someone.',
+    'I try to lead by working alongside people rather than above them. Listening works without machines too: I am a volunteer counsellor at Crisis Text Line. What matters most to me is work that actually helps someone.',
   ],
   skills: ['Lab sessions', 'Mentoring', 'Laboratory procedures and safety', 'Academic evaluation'],
-  // True as long as NAME in src/film/helix.js says so.
-  code: 'A cell passes on what it knows by copying it. This helix is written in real codons: read as a protein, it spells RANATALHAKHALID.',
+  // True as long as NAME in src/film/code.js says so.
+  code: 'A cell passes on what it knows by copying it. This helix is written in real codons: read as a protein, it spells RANATALHAKHALID. With the sound on you hear it, one note for every base.',
   coursesTitle: 'Courses taught',
   courses: [
     { when: 'Fall 2026', list: ['Medical Image Processing', 'Applications of ICT', 'Basic Electronics', 'Basic Electrical Engineering'] },
@@ -496,12 +532,14 @@ export const contact = {
 
 export const colophon = [
   'Heart, arteries, brain, hand and airways are built from BodyParts3D, © The Database Center for Life Science licensed under CC Attribution 4.0 International.',
-  'Coastlines: Natural Earth. Heart signals: Biosim. Typefaces: Anybody and Mona Sans.',
+  'Heart signals: Biosim. Heart sounds: PhysioNet/CinC Challenge 2016, ODC-BY 1.0. The voices at MedArgue are synthetic, Kokoro. Coastlines: Natural Earth. Typefaces: Anybody and Mona Sans.',
 ];
 
 export const chapters = [
   { id: 'top', label: 'Opening', nav: false },
   { id: 'heart', label: 'Heart', nav: true },
+  { id: 'education', label: 'Education', nav: true },
+  { id: 'age', label: 'Heart age', nav: false },
   { id: 'brain', label: 'Brain', nav: true },
   { id: 'papers', label: 'Papers', nav: true },
   { id: 'pulse', label: 'Pulse', nav: true },

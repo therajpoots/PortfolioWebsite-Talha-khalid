@@ -85,6 +85,19 @@ class Heartbeat {
     this.fibrillating += ((this.name === 'afib' ? 1 : 0) - this.fibrillating) * Math.min(1, seconds * 3);
   }
 
+  /** The beats of the last seconds: how long ago each began, and whether it was an extra beat. */
+  past(seconds) {
+    const { beats, length } = this.rhythm;
+    const found = [];
+    for (let round = 0; round * length < seconds; round += 1) {
+      beats.forEach(([, r, premature]) => {
+        const ago = ((this.time - r + 0.035 + length) % length) + round * length;
+        if (ago < seconds) found.push({ ago, premature: Boolean(premature) });
+      });
+    }
+    return found.sort((a, b) => b.ago - a.ago);
+  }
+
   /** The recording direction for somebody who looks at the heart from this angle. */
   lead(angle, out) {
     const list = this.electrodes;

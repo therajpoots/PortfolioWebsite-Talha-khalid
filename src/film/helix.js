@@ -6,14 +6,11 @@
 // reads it would build a protein with that name.
 
 import { BufferAttribute, BufferGeometry, Mesh, Scene } from 'three';
+import { CODE, NAME } from './code.js';
 import { label, showLabels } from './labels.js';
 import { lacquerMaterial } from './materials.js';
 import { DEGREES, Track, clamp, mix, smooth } from './track.js';
 
-// The most common human codon for every amino acid the name needs.
-const CODONS = { R: 'CGG', A: 'GCC', N: 'AAC', T: 'ACC', L: 'CTG', H: 'CAC', K: 'AAG', I: 'ATC', D: 'GAC' };
-const NAME = 'RANATALHAKHALID';
-const CODE = ['ATG', ...[...NAME].map((letter) => CODONS[letter]), 'TAA'].join('');
 const PARTNER = { A: 'T', T: 'A', G: 'C', C: 'G' };
 
 // One nanometre is two units. B-DNA: 2 nm across, 0.332 nm from base to base, 10.5 bases a turn.
@@ -259,7 +256,7 @@ export function createHelix({ light = false } = {}) {
     plan({ at, view }) {
       const last = at('contact', 0) - view.height;
       track = new Track([
-        { at: at('teaching', -0.75), azimuth: -58, elevation: 34, distance: 66, x: 0, y: 0, z: 0, fov: 30, roll: -52, shiftX: 0.24, shiftY: 0, narrowX: 0, narrowY: 0.3, fit: 1, fork: 15, apart: 4.4, flank: 0 },
+        { at: at('teaching', -1.0), azimuth: -58, elevation: 34, distance: 66, x: 0, y: 0, z: 0, fov: 30, roll: -52, shiftX: 0.24, shiftY: 0, narrowX: 0, narrowY: 0.3, fit: 1, fork: 15, apart: 4.4, flank: 0 },
         { at: at('teaching', 0.04), azimuth: -30, elevation: 14, distance: 37, y: 0.6, roll: -20, shiftX: 0.42, narrowY: 0.36, fork: 5.4, apart: 4.4 },
         { at: at('teaching', 0.92), azimuth: 26, elevation: -8, distance: 36, roll: 12, shiftX: 0.42, fork: -6.4, apart: 4.4 },
         // The copies go apart, one to each side of the credits.
@@ -270,7 +267,7 @@ export function createHelix({ light = false } = {}) {
       return [at('teaching', 0.5), at('credits', 0), last];
     },
 
-    isOn: ({ at, view, head }) => head > at('teaching', -0.75) && head < at('contact', 0) - view.height * 0.2,
+    isOn: ({ at, view, head }) => head > at('teaching', -1.0) && head < at('contact', 0) - view.height * 0.2,
 
     draw(stage) {
       const { at, camera, view, state, head } = stage;
@@ -303,7 +300,7 @@ export function createHelix({ light = false } = {}) {
         view.narrow ? edge * 1.33 : mix(edge, clamp(beside, edge * 0.875, edge + 0.6), free),
         flank,
       );
-      const fade = smooth(at('teaching', -0.75), at('teaching', -0.15), head)
+      const fade = smooth(at('teaching', -1.0), at('teaching', -0.35), head)
         * (1 - smooth(at('contact', 0) - view.height * 0.85, at('contact', 0) - view.height * 0.25, head));
       [strands, bases].forEach(({ material }) => {
         material.uniforms.uFade.value = fade * mix(1, room, flank);

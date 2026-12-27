@@ -6,7 +6,7 @@ import {
 } from 'three';
 import { label, showLabels } from './labels.js';
 import { lacquerMaterial, machineMaterial } from './materials.js';
-import { assemble, drum, plate } from './solids.js';
+import { assemble, drum, nextPicture, plate } from './solids.js';
 import { clamp, smooth } from './track.js';
 
 const ARM = 3.15;
@@ -194,9 +194,11 @@ export async function createDevice({ uniforms }) {
   name.position.set(1.12, 0, 0.19);
   lid.add(lidShell, name);
 
+  await nextPicture();
   const boardMaterial = lacquerMaterial({ palette: 'copper', uniforms, vertex: sheetVertex, fragment: boardFragment });
   const board = new Mesh(sheet({ inset: 0.16, depth: 0.03, bevel: 0.025 }), boardMaterial);
 
+  await nextPicture();
   // What sits on the board: the processor in the middle, one sensor chip on each arm.
   const turnOf = (arm) => [0, 0, (arm * Math.PI * 2) / 3];
   const chipMaterial = machineMaterial({ palette: 'chip', hot: [1.0, 0.24, 0.16] });
@@ -215,7 +217,8 @@ export async function createDevice({ uniforms }) {
     { solid: plate({ width: 1.5, height: 1.05, depth: 0.34, corner: 0.2, edge: 0.09, spacing: 0.085 }) },
   ]), batteryMaterial);
 
-  const base = shell(sheet({ inset: 0, depth: 0.1, bevel: 0.13 }), 0);
+  await nextPicture();
+  const base = shell(lidShell.geometry, 0);
   const layers = [
     { part: lid, closed: 0.12, open: 4.6 },
     { part: chips, closed: 0.0, open: 1.05 },

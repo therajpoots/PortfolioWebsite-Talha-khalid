@@ -190,6 +190,9 @@ export async function createHand({ light = false } = {}) {
 
   return {
     object,
+    get closed() {
+      return hand.visible ? grip : 0;
+    },
 
     /** "by itself", "closed" or "open". */
     grip(mode) {

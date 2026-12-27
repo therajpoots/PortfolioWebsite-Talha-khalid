@@ -1,6 +1,9 @@
+import { turns } from './argument.json';
 import { biosim, chapters, metrics, papers, pulse, workshop } from './content.js';
 import { Cues } from './cues.js';
 import { Deck } from './deck.js';
+import { Narrator } from './narrator.js';
+import { Player, RATES, asTime, dimTheLights } from './play.js';
 import { FrameCounter, describeMachine } from './yours.js';
 
 const root = document.documentElement;
@@ -73,7 +76,10 @@ function followList({ cue, items, active, extra = 0, onChange }) {
     onChange?.(index);
   };
   items.forEach((item, i) => {
-    const go = (behavior) => window.scrollTo({ top: cues.top(cue) + ((i + 0.5) / total) * cues.span(cue), behavior });
+    const go = (behavior) => {
+      player.pause();
+      window.scrollTo({ top: cues.top(cue) + ((i + 0.5) / total) * cues.span(cue), behavior });
+    };
     $('button', item).addEventListener('click', () => go(calmQuery.matches ? 'auto' : 'smooth'));
     // With the keyboard, entries that are folded away come up as soon as they have the focus.
     item.addEventListener('focusin', ({ target }) => {
@@ -121,18 +127,24 @@ function loadPosters() {
   });
 }
 let curtain = 0;
+let waiting = -1; // the recording that is about to begin
 function playScreen() {
   videos.forEach((video, i) => {
     if (!video.paused && (i !== screenIndex || !tourVisible)) video.pause();
   });
+  // To open a recording costs a few frames, so it waits until the page has come to rest. While the
+  // film plays by itself the page never rests: then it waits until the card lies on the table.
+  if (player.playing && tourVisible && waiting === screenIndex) return;
   clearTimeout(curtain);
+  waiting = -1;
   const video = videos[screenIndex];
   if (!tourVisible || (video.src && !video.paused)) return;
-  // To open a recording costs a few frames, so it waits until the page has come to rest.
+  waiting = screenIndex;
   curtain = setTimeout(() => {
+    waiting = -1;
     if (!video.src) video.src = video.dataset.src;
     if (!calmQuery.matches && film?.state.playing !== false) video.play().catch(() => {});
-  }, 220);
+  }, player.playing ? 600 : 220);
 }
 const followTour = followList({
   cue: 'tour',
@@ -163,8 +175,44 @@ whenNear('[data-cue="machine"]', () => describeMachine($$('[data-yours]')));
 const frames = new FrameCounter($('[data-yours="screen"]'));
 const framesStop = pulse.parts.findIndex(({ id }) => id === 'screen');
 
+const narrator = new Narrator($('#narrator'), cues);
+
+/** What is being said at the table of MedArgue, for everybody who has the sound off. */
+const caption = $('#caption');
+let saying;
+function showCaption() {
+  const time = film.acts.panel?.heard.debate ?? 0;
+  const turn = turns.findLast(({ from, to }) => time >= from && time < to + 0.5);
+  if (turn === saying) return;
+  saying = turn;
+  caption.classList.toggle('caption--on', Boolean(turn));
+  if (!turn) return;
+  caption.classList.toggle('caption--against', turn.against === 1);
+  caption.textContent = turn.says;
+}
+
+/** The three signals of UPEC run while its device is open. */
+let traces = null;
+whenNear('[data-cue="upec"]', async () => {
+  const { Traces } = await import('./film/traces.js');
+  traces = new Traces($('#traces'));
+  await traces.load();
+});
+function trace(position) {
+  if (!traces) return;
+  traces.draw(film.heartbeat, ramp(cues.at('upec', 0.12), cues.at('upec', 0.4), position) * (1 - ramp(cues.at('upec', 1), cues.at('upec', 1.35), position)));
+}
+
 /** Runs with every frame of the film. */
-function withEveryFrame(position) {
+function withEveryFrame(position, delta) {
+  // The very first picture is drawn before the film is handed over.
+  if (film) {
+    sound?.follow(position, delta);
+    trace(position);
+    showCaption();
+  }
+  if (calmQuery.matches) return;
+  narrator.follow(position);
   deal(position);
   // Two stops earlier it begins to count, so that there is something to show.
   if (stop >= framesStop - 2 && stop <= framesStop) frames.tick(performance.now());
@@ -195,9 +243,7 @@ function deal(position) {
 
 const bar = $('#bar');
 const chapterLinks = $$('[data-chapter]');
-const labels = new Map(chapters.map(({ id, label }) => [id, label]));
 const playhead = $('#playhead');
-const chapterName = $('#playhead-chapter');
 const reel = $$('[data-reel]').map((segment) => ({ segment, id: segment.dataset.reel }));
 let chapter = '';
 
@@ -229,7 +275,6 @@ function follow() {
   const current = cues.section(position);
   if (current.id !== chapter) {
     chapter = current.id;
-    chapterName.textContent = labels.get(chapter);
     chapterLinks.forEach((link) => link.setAttribute('aria-current', String(link.dataset.chapter === chapter)));
     [bar, playhead].forEach((element) => {
       element.dataset.grade = current.grade;
@@ -266,7 +311,9 @@ function remeasure(force) {
   height = window.innerHeight;
   cues.measure();
   decks.forEach((deck) => deck.measure());
+  measureFilm();
   film?.resize();
+  sound?.lay();
   follow();
 }
 window.addEventListener('resize', () => remeasure(false));
@@ -281,11 +328,134 @@ document.addEventListener('focusin', ({ target }) => {
   if (window.scrollY < first - 1 || window.scrollY > last + 1) window.scrollTo({ top: Math.ceil(first), behavior: 'auto' });
 });
 
+// ------------------------------------------------------------------ the film plays by itself
+
+const idle = window.requestIdleCallback ?? ((task) => setTimeout(task, 60));
+const player = new Player({
+  cues,
+  calm: () => calmQuery.matches,
+  isLoud: () => audible,
+  isReady: (position) => film?.isReady(position) ?? false,
+  onStep: showTime,
+  onChange: showPlayer,
+});
+
+// The controls go while somebody only watches, and a clear pane keeps the pointer out of the picture.
+const lights = dimTheLights({
+  isOn: () => player.playing && !player.stopping,
+  onChange(dark) {
+    root.classList.toggle('cinema', dark);
+    $('#hush').hidden = !dark;
+  },
+});
+
+const ring = $('#play');
+const rate = $('#rate');
+const left = $('#left');
+function showTime(position) {
+  film?.lead(position);
+  const time = position === null ? '' : asTime(player.left);
+  if (left.textContent !== time) left.textContent = time;
+}
+
+function showPlayer() {
+  const plays = player.playing && !player.stopping;
+  const label = plays ? 'Pause the film' : 'Play the film';
+  root.classList.toggle('playing', plays);
+  ring.setAttribute('aria-label', label);
+  ring.title = label;
+  rate.textContent = `${player.rate}×`;
+  rate.setAttribute('aria-label', `Speed of the film: ${player.rate} times`);
+  lights();
+}
+
+/** The length of the film depends on the size of the window. It is only read when there is time. */
+let measuring = false;
+function measureFilm() {
+  if (measuring) return;
+  measuring = true;
+  idle(() => {
+    measuring = false;
+    player.read();
+    $('[data-length]').textContent = `${Math.round(player.length / 60)} min`;
+  }, { timeout: 1500 });
+}
+
+$$('[data-play]').forEach((button) => button.addEventListener('click', ({ detail }) => {
+  player.toggle();
+  // After a click with the mouse the space bar belongs to the page again, and not to this button.
+  if (detail > 0) button.blur();
+  // A film has sound, unless somebody has switched it off before.
+  if (player.playing && !audible && !silenced() && film?.state.playing !== false) setSound(true);
+}));
+rate.addEventListener('click', () => player.setRate(RATES[(RATES.indexOf(player.rate) + 1) % RATES.length]));
+
+// ------------------------------------------------------------------ the sound
+
+const soundButton = $('#sound');
+const hearButton = $('#hear');
+let audible = false;  // what the button says
+let sound = null;     // the studio, once it has loaded
+let context = null;
+let loading = null;
+let filmStarted;
+const filmReady = new Promise((resolve) => {
+  filmStarted = resolve;
+});
+const silenced = () => {
+  try {
+    return localStorage.getItem('sound') === 'off';
+  } catch {
+    return false;
+  }
+};
+
+function showSound() {
+  soundButton.setAttribute('aria-pressed', String(audible));
+  hearButton.textContent = audible ? 'Mute' : 'Hear it';
+}
+
+async function loadSound() {
+  const [{ createSound }] = await Promise.all([import('./sound/index.js'), filmReady]);
+  sound = await createSound({
+    context, film, cues, narrator, lists: { range: papers.length, machine: pulse.parts.length, tour: pulse.views.length + 1 },
+  });
+}
+
+async function setSound(on) {
+  audible = on;
+  showSound();
+  if (player.track) player.lay();
+  try {
+    localStorage.setItem('sound', on ? 'on' : 'off');
+  } catch { /* storage is off */ }
+  if (!on) {
+    sound?.turn(false);
+    return;
+  }
+  // Browsers only allow sound that a click asked for, so the click itself has to open it.
+  context ??= new AudioContext();
+  context.resume();
+  loading ??= loadSound();
+  try {
+    await loading;
+    sound.turn(audible);
+  } catch (error) {
+    console.warn('There is no sound here.', error);
+    loading = null;
+    audible = false;
+    showSound();
+  }
+}
+[soundButton, hearButton].forEach((button) => button.addEventListener('click', () => setSound(!audible)));
+document.addEventListener('visibilitychange', () => sound?.rest(document.hidden || !film.state.playing));
+
 // ------------------------------------------------------------------ menu, copy, contact
 
 const menu = $('#menu');
 const menuButton = $('.bar__menu');
 function toggleMenu(open) {
+  if (open) player.pause();
   menu.hidden = !open;
   menuButton.setAttribute('aria-expanded', String(open));
   menuButton.textContent = open ? 'Close' : 'Menu';
@@ -304,6 +474,7 @@ document.addEventListener('keydown', (event) => {
 $$('.more').forEach((button) => {
   button.addEventListener('click', () => {
     const open = button.getAttribute('aria-expanded') !== 'true';
+    if (open) player.pause();
     button.setAttribute('aria-expanded', String(open));
     button.textContent = open ? 'Less' : 'More';
     button.closest('.beat__card').classList.toggle('beat__card--open', open);
@@ -467,8 +638,9 @@ async function startFilm() {
     onCut(cutting) {
       $('#film').classList.toggle('film--cutting', cutting);
     },
-    onFrame: calm ? null : withEveryFrame,
+    onFrame: withEveryFrame,
   });
+  filmStarted();
 
   $$('main > .act:not(.act--credits)').forEach((act) => film.grab(act));
   pressOne(document, 'data-rhythm', (name) => film.rhythm(name));
@@ -482,21 +654,24 @@ async function startFilm() {
   });
   film.rest.then(() => film.tell('ridge', 'show', biosim.signals[0].id));
 
-  const motion = $('#motion');
-  const setMotion = (playing) => {
-    motion.setAttribute('aria-pressed', String(!playing));
-    motion.setAttribute('aria-label', playing ? 'Pause the motion' : 'Play the motion');
-    film.play(playing);
+  // The heart, the recordings and everything else that moves without the scroll, and what one hears of it.
+  const [holdButton, holdInMenu] = [$('#motion'), $('#menu-motion')];
+  const setMotion = (moves) => {
+    holdButton.setAttribute('aria-pressed', String(!moves));
+    hearButton.hidden = !moves;
+    holdInMenu.textContent = moves ? 'Hold the scenes still' : 'Let the scenes move';
+    film.play(moves);
+    sound?.rest(!moves);
     playScreen();
   };
-  motion.addEventListener('click', () => setMotion(!film.state.playing));
+  [holdButton, holdInMenu].forEach((button) => button.addEventListener('click', () => setMotion(!film.state.playing)));
   setMotion(!calm);
-  window.theFilm = film;
+  // For tests from the console.
+  window.theFilm = Object.assign(film, { player });
 }
 
 if (window.scrollY > cues.view * 0.5) $('#film').classList.add('film--late');
 follow();
-const idle = window.requestIdleCallback ?? ((task) => setTimeout(task, 60));
 idle(() => {
   startFilm().catch((error) => {
     console.warn('The film cannot play here, the page works without it.', error);
