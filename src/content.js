@@ -14,7 +14,6 @@ export const person = {
   links: {
     linkedin: 'https://www.linkedin.com/in/rana-talha-khalid-a0759923b',
     scholar: 'https://scholar.google.com/citations?user=5fxhlsQAAAAJ&hl=en',
-    researchgate: 'https://www.researchgate.net/profile/Rana-Khalid-11',
     github: 'https://github.com/therajpoots',
     linktree: 'https://linktr.ee/talha.khaliid',
   },

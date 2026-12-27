@@ -504,7 +504,6 @@ function contactAct() {
           ${gate()}
           <p class="actions actions--links">
             ${textLink({ href: links.scholar, label: 'Google Scholar' })}
-            ${textLink({ href: links.researchgate, label: 'ResearchGate' })}
             ${textLink({ href: links.github, label: 'GitHub' })}
             ${textLink({ href: links.linktree, label: 'Linktree' })}
           </p>
