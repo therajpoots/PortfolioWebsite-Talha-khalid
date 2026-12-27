@@ -1,5 +1,8 @@
 // The narrator. The sentences stand in the page, between the chapters. While the film runs they come up
 // over the picture instead: every word lies flat, like a line without a signal, and rises in its turn.
+//
+// Only what moves in this frame is touched. A value that the whole sentence shares would be shorter to
+// write, but then the browser works out every word again with every frame.
 
 import { clamp, smooth } from './film/track.js';
 
@@ -7,6 +10,7 @@ import { clamp, smooth } from './film/track.js';
 // the page. Before that the last card is still leaving, and after it the next one comes up.
 const COMES = [-0.6, -0.22];
 const GOES = [-0.68, -0.46];
+const RISING = 4; // so many words rise at the same time
 
 /** From where to where a sentence is on the screen. The player takes its time over the same stretch. */
 export const heard = (cues, cue) => ({
@@ -24,14 +28,19 @@ export class Narrator {
       cue: line.dataset.cue,
       sentences: [...line.querySelectorAll('.line__words > span')].map((sentence) => sentence.textContent.split(' ')),
     }));
+    this.shade = document.createElement('i');
+    this.shade.className = 'narrator__shade';
     this.line = null;
     this.index = -1;
+    this.words = [];
+    this.said = 0;
+    this.leaving = 0;
     this.loudness = 0; // of the chord under the sentence, see src/sound
   }
 
   /** Shows what is said at a place of the film. */
   follow(position) {
-    const { element, cues } = this;
+    const { cues } = this;
     const line = this.lines.find(({ cue }) => {
       const { from, to } = heard(cues, cue);
       return position > from && position < to;
@@ -42,11 +51,31 @@ export class Narrator {
       return;
     }
     const { from, spoken, fades, to } = heard(cues, line.cue);
-    const leaving = smooth(fades, to, position);
-    const said = clamp((position - from) / (spoken - from));
-    element.style.setProperty('--said', said.toFixed(4));
-    element.style.setProperty('--leaving', leaving.toFixed(4));
-    this.loudness = said * (1 - leaving);
+    this.say(clamp((position - from) / (spoken - from)));
+    this.leave(smooth(fades, to, position));
+    this.loudness = this.said * (1 - this.leaving);
+  }
+
+  /** So much of the sentence has been said, 0 to 1. */
+  say(said) {
+    if (said === this.said) return;
+    this.said = said;
+    this.shade.style.opacity = said.toFixed(3);
+    this.words.forEach((word, turn) => {
+      const risen = clamp((said * (this.words.length + RISING) - turn) / RISING);
+      if (risen === word.risen) return;
+      word.risen = risen;
+      const height = risen * (2 - risen);
+      word.element.style.opacity = (0.12 + 0.88 * height).toFixed(3);
+      word.element.style.transform = `scaleY(${(0.04 + 0.96 * height).toFixed(4)})`;
+    });
+  }
+
+  leave(leaving) {
+    if (leaving === this.leaving) return;
+    this.leaving = leaving;
+    this.element.style.opacity = (1 - leaving).toFixed(3);
+    this.element.style.transform = `translateY(${(leaving * -1.6).toFixed(3)}rem)`;
   }
 
   open(line) {
@@ -54,19 +83,19 @@ export class Narrator {
     this.index = this.lines.indexOf(line);
     this.element.classList.toggle('narrator--speaking', line !== null);
     if (!line) return;
-    let turn = 0;
-    this.element.replaceChildren(...line.sentences.map((words) => {
+    this.words = [];
+    this.said = 0;
+    this.element.replaceChildren(this.shade, ...line.sentences.map((words) => {
       const sentence = document.createElement('p');
       words.forEach((word) => {
-        const span = document.createElement('span');
-        span.className = 'narrator__word';
-        span.style.setProperty('--turn', turn);
-        span.textContent = word;
-        sentence.append(span, ' ');
-        turn += 1;
+        const element = document.createElement('span');
+        element.className = 'narrator__word';
+        element.textContent = word;
+        sentence.append(element, ' ');
+        this.words.push({ element, risen: 0 });
       });
       return sentence;
     }));
-    this.element.style.setProperty('--words', turn);
+    this.shade.style.opacity = '0';
   }
 }

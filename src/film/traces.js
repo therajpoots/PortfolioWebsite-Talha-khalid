@@ -18,7 +18,16 @@ export class Traces {
     this.canvas = canvas;
     this.context = canvas.getContext('2d');
     this.beats = null;
-    this.size = '';
+    this.measure();
+  }
+
+  measure() {
+    const { canvas } = this;
+    this.ratio = Math.min(2, window.devicePixelRatio || 1);
+    this.width = canvas.clientWidth;
+    this.height = canvas.clientHeight;
+    canvas.width = Math.round(this.width * this.ratio);
+    canvas.height = Math.round(this.height * this.ratio);
   }
 
   async load() {
@@ -29,16 +38,10 @@ export class Traces {
 
   /** `shown` fades the strip in and out, 0 to 1. */
   draw(heartbeat, shown) {
-    const { canvas, context } = this;
-    canvas.parentElement.style.opacity = shown.toFixed(3);
+    const { canvas, context, ratio, width, height } = this;
+    const opacity = shown.toFixed(3);
+    if (canvas.parentElement.style.opacity !== opacity) canvas.parentElement.style.opacity = opacity;
     if (shown < 0.01) return;
-    const ratio = Math.min(2, window.devicePixelRatio || 1);
-    const [width, height] = [canvas.clientWidth, canvas.clientHeight];
-    if (this.size !== `${width} ${height} ${ratio}`) {
-      this.size = `${width} ${height} ${ratio}`;
-      canvas.width = Math.round(width * ratio);
-      canvas.height = Math.round(height * ratio);
-    }
     context.setTransform(ratio, 0, 0, ratio, 0, 0);
     context.clearRect(0, 0, width, height);
     context.lineJoin = 'round';

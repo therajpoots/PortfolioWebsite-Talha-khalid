@@ -325,8 +325,6 @@ main {
   z-index: 2;
   inset: auto 0 calc(var(--margin) + 13svh);
   padding-inline: max(var(--side), 50% - 11em);
-  opacity: calc(1 - var(--leaving, 0));
-  transform: translateY(calc(var(--leaving, 0) * -1.6rem));
   visibility: hidden;
   pointer-events: none;
 }
@@ -335,22 +333,19 @@ main {
   visibility: visible;
 }
 
-.narrator::before {
-  content: '';
+.narrator__shade {
   position: absolute;
   z-index: -1;
   inset: -90% 0 -80%;
   background: radial-gradient(closest-side, rgb(6 3 4 / 0.86) 30%, rgb(6 3 4 / 0));
-  opacity: var(--said, 0);
+  opacity: 0;
 }
 
-/* Each word begins when the four before it are still rising. */
+/* Flat until its turn comes, see src/narrator.js. */
 .narrator__word {
-  --risen: clamp(0, (var(--said, 0) * (var(--words) + 4) - var(--turn)) / 4, 1);
-  --height: calc(var(--risen) * (2 - var(--risen)));
   display: inline-block;
-  opacity: calc(0.12 + 0.88 * var(--height));
-  transform: scaleY(calc(0.04 + 0.96 * var(--height)));
+  opacity: 0.12;
+  transform: scaleY(0.04);
   transform-origin: 50% 80%;
 }
 
@@ -736,7 +731,7 @@ main {
   transition: stroke 0.9s linear;
   stroke-width: 2;
   stroke-dasharray: 1;
-  stroke-dashoffset: calc(1 - var(--played, 0));
+  stroke-dashoffset: 1;
 }
 
 .playhead__play {

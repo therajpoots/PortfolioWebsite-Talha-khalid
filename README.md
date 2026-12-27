@@ -59,7 +59,7 @@ python tools/build_contact.py "Anybody[wdth,wght].ttf" <mail address> <phone num
 
 ## Light
 
-three.js and nothing else. The first screen costs about 310 KB, the whole film with its five recordings about 2.2 MB. The anatomy is small meshes that a web worker refines once; the contour lines are computed in the shader instead of stored. Scenes load one at a time, the nearest first, and are built between two pictures, so that nothing stutters while the film runs. The sound costs nothing until somebody wants it. Then it is 12 KB of code that calculates almost everything it plays, 6 KB of heartbeats and, shortly before MedArgue, 137 KB of voices.
+three.js and nothing else. The first screen costs about 310 KB, the whole film with its five recordings about 2.2 MB. The anatomy is small meshes that a web worker refines once; the contour lines are computed in the shader instead of stored. Scenes load one at a time, the nearest first, and are built between two pictures, so that nothing stutters while the film runs. The sound costs nothing until somebody wants it. Then it is 8 KB of code that calculates almost everything it plays, 6 KB of heartbeats and, shortly before MedArgue, 137 KB of voices.
 
 There is a version for every visitor. Phones get their own layout, on their side as well. `prefers-reduced-motion` gets cuts instead of camera moves, and the film becomes a slide show. Browsers without WebGL 2 or JavaScript get stills. A slow graphics card gets fewer pixels instead of fewer frames. Text and search engines need none of it: the page is plain HTML, written at build time.
 

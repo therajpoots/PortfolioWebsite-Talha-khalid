@@ -22,7 +22,7 @@ const MAX_PIXELS = 3.4e6;
 // In the order in which they are drawn: a later act covers an earlier one.
 const ORDER = ['brain', 'heart', 'artery', 'panel', 'globe', 'range', 'machine', 'ridge', 'workshop', 'helix'];
 
-export async function createFilm({ canvas, stripCanvas, cues, papers, stops, bench, onLead, onReady, onCut, onFrame, calm }) {
+export async function createFilm({ canvas, stripCanvas, cues, papers, stops, bench, onTick, onLead, onReady, onCut, onFrame, calm }) {
   const small = window.matchMedia('(max-width: 899px), (max-height: 519px)').matches; // as in phone.css
   const renderer = new WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
   renderer.autoClear = false;
@@ -204,6 +204,8 @@ export async function createFilm({ canvas, stripCanvas, cues, papers, stops, ben
     if (hidden) return;
     const delta = Math.min(0.1, (now - before) / 1000 || 0.016);
     before = now;
+    // Whoever scrolls the page does it first, see src/play.js.
+    const driven = onTick?.(now) ?? false;
 
     const target = state.lead ?? window.scrollY;
     const gap = target - state.head;
@@ -223,7 +225,7 @@ export async function createFilm({ canvas, stripCanvas, cues, papers, stops, ben
     drawFrame(delta);
     if (state.playing) watchSpeed(delta);
     const moving = (!state.calm && Math.abs(target - state.head) > 0.3) || state.held || Math.abs(state.turnSpeed) > 0.5;
-    if (state.playing || moving) schedule();
+    if (state.playing || moving || driven) schedule();
   }
 
   function schedule() {
@@ -487,6 +489,7 @@ export async function createFilm({ canvas, stripCanvas, cues, papers, stops, ben
       before = performance.now();
       schedule();
     },
+    wake: schedule,
     /** While the film plays by itself it is told exactly where it is; a page only scrolls by whole dots. */
     lead(position) {
       state.lead = position;

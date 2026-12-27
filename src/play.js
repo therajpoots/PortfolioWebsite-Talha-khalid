@@ -1,5 +1,8 @@
 // Plays the page like a film: it scrolls by itself, at the pace of somebody who reads along.
 //
+// It has no clock of its own. The film calls `step` at the beginning of every frame, before anything on the
+// page has changed: to scroll later would make the browser work out the whole page twice in one frame.
+//
 // The page gets a timeline, marks that say which scroll position is due at which second. Between the
 // marks runs the same smooth curve as between the camera keys, so the speed never jumps. Whoever
 // scrolls, swipes or presses a key takes over again at once.
@@ -30,11 +33,12 @@ export class Player {
    * calm()          whether somebody asked for less motion: then it goes from picture to picture
    * isLoud()        whether the sound is on: then nobody interrupts the doctors
    * isReady(y)      whether the scenes around a position have arrived
+   * wake()          asks the film for the next frame
    * onChange()      it was started, stopped, or has another speed
    * onStep(y)       the exact position with every frame, null when it stops
    */
-  constructor({ cues, calm, isLoud, isReady, onChange, onStep }) {
-    Object.assign(this, { cues, calm, isLoud, isReady, onChange, onStep });
+  constructor({ cues, calm, isLoud, isReady, wake, onChange, onStep }) {
+    Object.assign(this, { cues, calm, isLoud, isReady, wake, onChange, onStep });
     this.playing = false;
     this.rate = 1;
     this.clock = 0;       // seconds of film
@@ -43,7 +47,6 @@ export class Player {
     this.held = false;    // a finger on the screen holds the film
     this.frame = 1 / 60;  // seconds between two pictures of this screen
     this.recent = [];
-    this.step = this.step.bind(this);
     this.listen();
   }
 
@@ -148,31 +151,32 @@ export class Player {
 
   // ---------------------------------------------------------------- the clock
 
+  /** One frame. Says whether it needs another one. */
   step(now) {
-    if (!this.playing) return;
+    if (!this.playing) return false;
     const passed = this.before === null ? 0 : (now - this.before) / 1000;
     this.before = now;
     this.learnFrame(passed);
 
     // Somebody went to another chapter: the film goes on from there. Whoever keeps scrolling takes over.
-    if (Math.abs(window.scrollY - this.shown) > 3) {
+    const here = window.scrollY;
+    if (Math.abs(here - this.shown) > 3) {
       if (now - this.moved < 400) {
         this.pause();
-        return;
+        return false;
       }
       this.moved = now;
-      this.clock = this.moment(window.scrollY);
+      this.clock = this.moment(here);
     }
 
-    const wanted = this.held || this.stopping || !this.isReady(window.scrollY) ? 0 : this.rate;
+    const wanted = this.held || this.stopping || !this.isReady(here) ? 0 : this.rate;
     this.pace = this.calm() ? wanted : this.pace + (wanted - this.pace) * (1 - Math.exp(-passed * 6));
     this.clock = Math.min(this.length, this.clock + this.even(passed) * this.pace);
     if (this.calm()) this.goto(this.rests.findLast(({ at }) => at <= this.clock).y);
     else this.goto(this.track.sample(this.clock).y);
 
-    if (this.stopping && this.pace < 0.03) this.pause();
-    else if (this.clock >= this.length) this.pause();
-    else requestAnimationFrame(this.step);
+    if ((this.stopping && this.pace < 0.03) || this.clock >= this.length) this.pause();
+    return this.playing;
   }
 
   goto(y) {
@@ -227,7 +231,7 @@ export class Player {
     this.clock = this.moment(window.scrollY);
     this.stayAwake();
     this.onChange();
-    requestAnimationFrame(this.step);
+    this.wake();
   }
 
   /** Comes to rest softly. */

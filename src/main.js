@@ -260,11 +260,11 @@ function superellipse(center, radius, exponent = 4) {
   return `M${points.join('L')}Z`;
 }
 $('#playhead-track').setAttribute('d', superellipse(28, 24));
-$('#playhead-done').setAttribute('d', superellipse(28, 24));
+const playedRing = $('#playhead-done');
+playedRing.setAttribute('d', superellipse(28, 24));
 
 let last = 0; // where the page was, for the moment the window changes its size
-function follow() {
-  const position = window.scrollY;
+function follow(position = window.scrollY) {
   last = position;
   reveal(position);
   followPapers(position);
@@ -291,16 +291,20 @@ function follow() {
   });
   bar.classList.toggle('bar--opening', position < cues.view * 0.55);
   playhead.classList.toggle('playhead--opening', position < cues.view * 0.4);
-  playhead.style.setProperty('--played', clamp(position / Math.max(1, cues.length)).toFixed(4));
+  const missing = (1 - clamp(position / Math.max(1, cues.length))).toFixed(3);
+  if (playedRing.style.strokeDashoffset !== missing) playedRing.style.strokeDashoffset = missing;
 }
 
 let ticking = false;
+let scrolled = 0;
 window.addEventListener('scroll', () => {
+  // To ask for it later in the frame would cost a layout.
+  scrolled = window.scrollY;
   if (ticking) return;
   ticking = true;
   requestAnimationFrame(() => {
     ticking = false;
-    follow();
+    follow(scrolled);
   });
 }, { passive: true });
 
@@ -309,6 +313,7 @@ function remeasure() {
   decks.forEach((deck) => deck.measure());
   if (player.track) player.lay();
   measureFilm();
+  traces?.measure();
   film?.resize();
   sound?.lay();
   follow();
@@ -355,6 +360,7 @@ const player = new Player({
   calm: () => calmQuery.matches,
   isLoud: () => audible,
   isReady: (position) => film?.isReady(position) ?? false,
+  wake: () => film?.wake(),
   onStep: showTime,
   onChange: showPlayer,
 });
@@ -647,6 +653,7 @@ async function startFilm() {
     stops: pulse.parts.map(({ id }) => id),
     bench: workshop.items.map(({ id }) => id),
     calm,
+    onTick: (now) => player.step(now),
     onLead(label, rate) {
       if (leadText.textContent !== label) leadText.textContent = label;
       if (rateText.textContent !== String(rate)) rateText.textContent = rate;
@@ -687,6 +694,8 @@ async function startFilm() {
   setMotion(!calm);
   // For tests from the console.
   window.theFilm = Object.assign(film, { player });
+  // Somebody may have pressed play before it was here.
+  film.wake();
 }
 
 if (window.scrollY > cues.view * 0.5) $('#film').classList.add('film--late');
