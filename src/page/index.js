@@ -2,8 +2,9 @@
 // so the finished page is readable before, and without, any JavaScript.
 
 import argument from '../argument.json' with { type: 'json' };
+import dictation from '../dictation.json' with { type: 'json' };
 import {
-  artery, biosim, brain, chapters, colophon, contact, credits, heart, metrics, narrator, opening, papers,
+  artery, biosim, bolo, brain, chapters, colophon, contact, credits, heart, metrics, narrator, opening, papers,
   papersIntro, papersOutro, person, pulse, rhythms, site, teaching, workshop,
 } from '../content.js';
 import { html } from './html.js';
@@ -373,6 +374,42 @@ function biosimAct() {
             </div>`, skills(biosim.skills), html`<p class="actions">${biosim.links.map(textLink)}</p>`)}
         </div>
       </div>
+      ${line('bolo')}
+    </section>`;
+}
+
+function boloAct() {
+  // The text field into which Bolo writes, see showDictation in src/main.js.
+  const field = html`
+    <div class="table table--right" data-needs-film aria-hidden="true">
+      <p class="field" id="field"><span id="field-text"></span><i></i></p>
+    </div>`;
+  return html`
+    <section class="act" id="bolo" data-grade="bolo" aria-labelledby="bolo-title">
+      <div class="beat" data-cue="bolo" style="--length: 2.4">
+        <div class="beat__card beat__card--left">
+          <h2 class="act__title" id="bolo-title">${bolo.title}</h2>
+          ${what(bolo.what)}
+          <div class="beat__text">${paragraphs(bolo.text)}</div>
+          <div class="controls" data-needs-film>
+            <div class="choice" role="group" aria-label="What Bolo makes of it">
+              ${dictation.sentences.map((sentence, index) => html`
+                <button type="button" data-sentence="${sentence.id}" aria-pressed="${index === 0 ? 'true' : 'false'}">${sentence.label}</button>`)}
+            </div>
+          </div>
+          <p class="actions">
+            <a class="button" href="${bolo.windows}" ${external}>Download for Windows</a>
+            <a class="button button--quiet" href="${bolo.repository}" ${external}><span class="wide-only">Source on&nbsp;</span>GitHub</a>
+          </p>
+          ${more('bolo', html`
+            <div class="command">
+              <code id="bolo-install">${bolo.install}</code>
+              <button type="button" class="command__copy" data-copy="bolo-install">Copy for PowerShell</button>
+            </div>
+            <p class="fine">Version <span data-bolo-version>${bolo.version}</span>. ${bolo.terms}</p>`, skills(bolo.skills))}
+        </div>
+        ${field}
+      </div>
       ${line('workshop')}
     </section>`;
 }
@@ -585,6 +622,7 @@ export function renderPage() {
       ${papersAct()}
       ${pulseAct()}
       ${biosimAct()}
+      ${boloAct()}
       ${workshopAct()}
       ${teachingAct()}
       ${creditsAct()}

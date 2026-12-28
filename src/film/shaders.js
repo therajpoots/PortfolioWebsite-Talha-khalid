@@ -181,6 +181,21 @@ export const palettes = {
     edge: [0.16, 0.28, 0.85],
     cool: [0.42, 0.12, 0.2],
   },
+  // The orb of Bolo: dark teal glass with cream lines, in the light of its marigold dot.
+  voice: {
+    shadow: [0.0012, 0.0032, 0.0031],
+    body: [0.01, 0.062, 0.056],
+    line: [1.0, 0.93, 0.8],
+    edge: [0.95, 0.4, 0.05],
+    cool: [0.03, 0.52, 0.42],
+  },
+  keys: {
+    shadow: [0.0018, 0.0023, 0.0024],
+    body: [0.03, 0.037, 0.038],
+    line: [0.9, 0.92, 0.88],
+    edge: [0.5, 0.24, 0.06],
+    cool: [0.05, 0.28, 0.26],
+  },
   chip: {
     shadow: [0.002, 0.002, 0.0024],
     body: [0.03, 0.03, 0.036],

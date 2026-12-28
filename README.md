@@ -4,11 +4,11 @@ The portfolio of a biomedical engineer, told as a film. Press play, or scroll: *
 
 ![Eighteen moments of the film](docs/scenes.jpg)
 
-The page is one long camera move, and your scroll position is the playhead. It starts at a beating heart, goes through an MRI scanner, takes the ECG device UPEC apart, puts a graduation cap on the heart, flies up the carotid artery to the brain and follows a nerve into a hand. Then come the papers as a mountain range, a computer that opens for [Pulse](https://github.com/therajpoots/pulse-system-monitor), [Biosim](https://github.com/therajpoots/Biosim) running live, a new recorder and four older projects on a workbench, and the credits between two strands of DNA. Screenshots are dealt like playing cards. Between the chapters a narrator says one sentence that leads from what was to what comes.
+The page is one long camera move, and your scroll position is the playhead. It starts at a beating heart, goes through an MRI scanner, takes the ECG device UPEC apart, puts a graduation cap on the heart, flies up the carotid artery to the brain and follows a nerve into a hand. Then come the papers as a mountain range, a computer that opens for [Pulse](https://github.com/therajpoots/pulse-system-monitor), [Biosim](https://github.com/therajpoots/Biosim) running live, a voice that [Bolo](https://github.com/therajpoots/bolo) writes down while a key is held, a new recorder and four older projects on a workbench, and the credits between two strands of DNA. Screenshots are dealt like playing cards. Between the chapters a narrator says one sentence that leads from what was to what comes.
 
 **Play the film** scrolls by itself, at the pace of somebody who reads along: about seven minutes, or half of that at double speed. The controls fade, black bars close the picture to that of a cinema. Whoever scrolls, swipes or presses a key takes over at once; the space bar and a finger on the screen hold it.
 
-**The sound** belongs to the picture and starts with the film, or with the loudspeaker beside it: heart sounds in step with the beating heart, a ward with a scanner, the blood in the carotid as an ultrasound device lets it be heard, alpha waves that go quiet on one side when a hand is imagined, doctors who argue, and under the credits a name as a melody.
+**The sound** belongs to the picture and starts with the film, or with the loudspeaker beside it: heart sounds in step with the beating heart, a ward with a scanner, the blood in the carotid as an ultrasound device lets it be heard, alpha waves that go quiet on one side when a hand is imagined, doctors who argue, three sentences in Urdu for Bolo, and under the credits a name as a melody.
 
 ## What is real in it
 
@@ -25,6 +25,7 @@ The page is one long camera move, and your scroll position is the playhead. It s
 | Alpha waves | ten a second, one half of the brain in each ear. Too slow for a tone, so a tone swells with them |
 | The case at MedArgue | made up and spoken by synthetic voices, but the medicine holds: a depressed PR segment speaks for pericarditis, equal pulses do not rule out a dissection, a low D-dimer makes one unlikely |
 | Biosim | the signals and the noise of the library itself, clean in front, 0 dB at the back. With the sound on, the pens are tones: clean in one ear, spoilt in the other |
+| Bolo | a synthetic voice dictates, the rest is the program itself: what it heard and what it made of that, word for word. The orb is that voice, its contour lines the vowels, the fine ripples the hissing sounds. Only the moments at which single words appear are worked out |
 | Hydrogel beams | the peak displacements of the COMSOL model |
 | Liver | the heat equation around a probe, one contour line for every two degrees |
 | DNA | B-DNA in its real proportions. The sequence is written in human codons: `ATG CGG GCC AAC GCC ACC GCC CTG CAC GCC AAG CAC GCC CTG ATC GAC TAA`, start, RANATALHAKHALID, stop. The same bases are the melody: A, C and G are notes already, T becomes an E |
@@ -59,7 +60,7 @@ python tools/build_contact.py "Anybody[wdth,wght].ttf" <mail address> <phone num
 
 ## Light
 
-three.js and nothing else. The first screen costs about 310 KB, the whole film with its five recordings about 2.2 MB. The anatomy is small meshes that a web worker refines once; the contour lines are computed in the shader instead of stored. Everything after the heart comes in one file. Scenes load one at a time, the nearest first, and are built between two pictures, so that nothing stutters while the film runs. The sound costs nothing until somebody wants it. Then it is 8 KB of code that calculates almost everything it plays, 6 KB of heartbeats and, shortly before MedArgue, 137 KB of voices.
+three.js and nothing else. The first screen costs about 310 KB, the whole film with its five recordings about 2.2 MB. The anatomy is small meshes that a web worker refines once; the contour lines are computed in the shader instead of stored. Everything after the heart comes in one file. Scenes load one at a time, the nearest first, and are built between two pictures, so that nothing stutters while the film runs. The sound costs nothing until somebody wants it. Then it is 8 KB of code that calculates almost everything it plays, 6 KB of heartbeats and, each shortly before its scene, 137 KB of doctors and 83 KB of dictation.
 
 There is a version for every visitor. Phones get their own layout, on their side as well. `prefers-reduced-motion` gets cuts instead of camera moves, and the film becomes a slide show. Browsers without WebGL 2 or JavaScript get stills. A slow graphics card gets fewer pixels instead of fewer frames. Text and search engines need none of it: the page is plain HTML, written at build time.
 
@@ -83,6 +84,7 @@ Netlify builds and publishes every push to `main`. With `[skip netlify]` in the 
 |---|---|
 | `src/content.js` | every sentence, the narrator's as well |
 | `src/argument.json` | what the doctors say, and when |
+| `src/dictation.json` | what is dictated to Bolo, what it wrote, and when |
 | `src/papers.json`, `src/journals.json`, `src/scholar.json` | papers, impact factors, the last known numbers |
 | `src/page/` | turns the content into HTML at build time |
 | `src/main.js` | texts, lists, menu, live numbers |
@@ -103,6 +105,7 @@ Netlify builds and publishes every push to `main`. With `[skip netlify]` in the 
 | `tools/build_noise.py` | adds the kinds of noise, made with Biosim |
 | `tools/build_heart_sounds.py` | cuts the heart sounds out of the phonocardiogram |
 | `tools/build_voices.py` | lets the doctors argue |
+| `tools/build_dictation.py` | dictates to Bolo and writes down its answers |
 | `tools/build_contact.py` | draws the pictures of the check and seals the address |
 | `tools/build_fonts.py` | cuts the fonts down to the letters in use |
 

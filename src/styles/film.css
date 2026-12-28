@@ -850,7 +850,7 @@ html:not(.js) .film {
   height: 100svh;
 }
 
-:is(.no-film, html:not(.js)) :is(#heart, #education, #age, #brain, #papers, #pulse, #biosim, #workshop, #teaching, #contact)::before {
+:is(.no-film, html:not(.js)) :is(#heart, #education, #age, #brain, #papers, #pulse, #biosim, #bolo, #workshop, #teaching, #contact)::before {
   content: '';
   position: sticky;
   z-index: -1;
@@ -867,6 +867,7 @@ html:not(.js) .film {
 :is(.no-film, html:not(.js)) #papers { --still: url('/film/still-papers.webp'); }
 :is(.no-film, html:not(.js)) #pulse { --still: url('/film/still-pulse.webp'); }
 :is(.no-film, html:not(.js)) #biosim { --still: url('/film/still-biosim.webp'); }
+:is(.no-film, html:not(.js)) #bolo { --still: url('/film/still-bolo.webp'); }
 :is(.no-film, html:not(.js)) #workshop { --still: url('/film/still-workshop.webp'); }
 :is(.no-film, html:not(.js)) #teaching { --still: url('/film/still-teaching.webp'); }
 

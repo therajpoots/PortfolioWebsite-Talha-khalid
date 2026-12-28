@@ -76,5 +76,6 @@
 [data-grade='papers'] { --grade: #ffc48c; }
 [data-grade='pulse'] { --grade: #9fdf2f; }
 [data-grade='biosim'] { --grade: #ffb0a4; }
+[data-grade='bolo'] { --grade: #62dcc4; }
 [data-grade='workshop'] { --grade: #ff8f73; }
 [data-grade='credits'] { --grade: #f3d9cb; }

@@ -15,7 +15,11 @@ async function loadBeats(studio) {
   return { first: cut(first.beats), second: cut(second.beats), lead: first.before - second.before };
 }
 
-const loadVoices = async (studio) => studio.context.decodeAudioData(await load('/sound/argument.mp3', 'arrayBuffer'));
+// The recordings of voices, and the sounds that begin shortly before somebody comes to them.
+const VOICES = {
+  argument: ['brainwaves', 'hand', 'argument'],
+  dictation: ['cards', 'signals', 'dictation'],
+};
 
 /**
  * context    opened by the click that asked for sound; browsers insist on that
@@ -27,6 +31,7 @@ const loadVoices = async (studio) => studio.context.decodeAudioData(await load('
 export async function createSound({ context, film, cues, narrator, lists }) {
   const studio = new Studio(context);
   studio.beats = await loadBeats(studio);
+  studio.voices = {};
   const playing = new Map();
   const lay = () => layDesk((name, part) => cues.at(name, part));
   let desk = lay();
@@ -49,6 +54,7 @@ export async function createSound({ context, film, cues, narrator, lists }) {
       grip: acts.brain?.heard.grip,
       debate: acts.panel?.heard.debate ?? 0,
       pens: acts.ridge?.heard,
+      spoken: acts.voice?.heard,
       things: acts.workshop?.heard ?? {},
       paper: entry('range', position),
       part: entry('machine', position),
@@ -71,13 +77,13 @@ export async function createSound({ context, film, cues, narrator, lists }) {
     playing.delete(name);
   }
 
-  /** The doctors have to be there before somebody comes to their table. */
-  async function callDoctors() {
-    studio.called = true;
+  /** Whoever speaks has to be there before somebody comes. */
+  async function call(name) {
+    studio.voices[name] = null;
     try {
-      studio.voices = await loadVoices(studio);
+      studio.voices[name] = await context.decodeAudioData(await load(`/sound/${name}.mp3`, 'arrayBuffer'));
     } catch {
-      // Then they argue in silence.
+      // Then the picture speaks for itself.
     }
   }
 
@@ -92,7 +98,9 @@ export async function createSound({ context, film, cues, narrator, lists }) {
       if (!on || context.state !== 'running') return;
       const levels = desk.sample(position);
       levels.score = narrator.loudness;
-      if (!studio.called && levels.brainwaves + levels.hand + levels.argument > 0) callDoctors();
+      Object.entries(VOICES).forEach(([name, signs]) => {
+        if (!(name in studio.voices) && signs.some((sign) => levels[sign] > 0)) call(name);
+      });
       const scene = { ...listen(position), desk: levels };
       Object.keys(CHANNELS).forEach((name) => {
         const level = clamp(levels[name]);

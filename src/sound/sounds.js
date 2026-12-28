@@ -337,27 +337,62 @@ export function hand(studio, out) {
   };
 }
 
-/** The doctors argue. The picture has the clock: whoever speaks is lit. */
-export function argument(studio, out) {
-  let playing = null;
+/** A recording of voices that follows the clock of the picture. A place below zero is silence. */
+function speaking(studio, out) {
+  let source = null;
   let started = 0;
   const stop = () => {
-    playing?.source.stop();
-    playing = null;
+    source?.stop();
+    source = null;
   };
   return {
-    update({ debate }) {
-      const { voices } = studio;
+    follow(voices, place) {
       if (!voices) return;
-      const runs = debate > 0 && debate < voices.duration - 0.05;
-      if (playing && (!runs || Math.abs(studio.now - started - debate) > 0.3)) stop();
-      if (!runs || playing) return;
-      const source = studio.context.createBufferSource();
+      const runs = place > 0 && place < voices.duration - 0.05;
+      if (source && (!runs || Math.abs(studio.now - started - place) > 0.3)) stop();
+      if (!runs || source) return;
+      source = studio.context.createBufferSource();
       source.buffer = voices;
       source.connect(out);
-      source.start(0, debate);
-      started = studio.now - debate;
-      playing = { source };
+      source.start(0, place);
+      started = studio.now - place;
+    },
+    stop,
+  };
+}
+
+/** The doctors argue: whoever speaks is lit. */
+export function argument(studio, out) {
+  const { follow, stop } = speaking(studio, out);
+  return {
+    update({ debate }) {
+      follow(studio.voices.argument, debate);
+    },
+    stop,
+  };
+}
+
+/** Somebody dictates: a key goes down, Bolo answers with its two tones, and then there is the voice. */
+export function dictation(studio, out) {
+  const { follow, stop } = speaking(studio, out);
+  const press = onChange((held) => {
+    const { now } = studio;
+    studio.puff(out, { frequency: held ? 1500 : 2300, q: 0.9, decay: 0.035, gain: held ? 0.5 : 0.3 });
+    studio.pluck(out, { frequency: held ? 170 : 230, decay: 0.05, gain: held ? 0.3 : 0.16 });
+    // The tones are those of the program.
+    (held ? [587, 880] : [880, 587]).forEach((frequency, i) => (
+      studio.pluck(out, { at: now + 0.06 + i * 0.065, frequency, attack: 0.012, decay: 0.12, gain: 0.09 })
+    ));
+  });
+  const write = onChange((stage) => {
+    if (stage === 'wrote') studio.pluck(out, { frequency: 1175, type: 'triangle', attack: 0.01, decay: 0.3, gain: 0.05 });
+  });
+  return {
+    update({ spoken }) {
+      if (!spoken) return;
+      press(spoken.held);
+      write(spoken.stage);
+      follow(studio.voices.dictation, spoken.file);
     },
     stop,
   };

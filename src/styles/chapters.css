@@ -466,6 +466,58 @@
   color: #ff9a9d;
 }
 
+/* The text field into which Bolo writes. What it has only heard is still pale. */
+.field {
+  --r: 22px;
+  position: absolute;
+  inset: auto 0 calc(var(--margin) + 2.2rem);
+  margin: auto;
+  width: min(100% - 4rem, 29rem);
+  min-height: 5.5rem;
+  padding: 1.05rem 1.5rem 1.15rem;
+  border-radius: calc(var(--r) * var(--gain));
+  corner-shape: squircle;
+  background: rgb(7 9 10 / 0.86);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--grade) 38%, transparent);
+  color: var(--ivory);
+  font-size: 1.1875rem;
+  line-height: 1.4;
+  opacity: 0;
+  transition: color 0.35s, box-shadow 0.35s;
+}
+
+.field:is([data-stage='listens'], [data-stage='works']) {
+  color: var(--ivory-soft);
+}
+
+.field[data-stage='wrote'] {
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--grade) 78%, transparent);
+}
+
+/* The cursor. It only blinks while nobody writes. */
+.field i {
+  display: inline-block;
+  width: 1.5px;
+  height: 1.16em;
+  margin-left: 0.14em;
+  vertical-align: -0.2em;
+  background: var(--grade);
+}
+
+.field:is([data-stage='waits'], [data-stage='wrote']) i {
+  animation: blink 1.1s steps(1) infinite;
+}
+
+@keyframes blink {
+  55% { opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .field i {
+    animation: none !important;
+  }
+}
+
 /* The paper strip of UPEC: three rows, each with its name. */
 .traces__paper {
   position: absolute;

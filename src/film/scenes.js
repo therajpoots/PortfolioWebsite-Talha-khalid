@@ -1,4 +1,4 @@
-// Everything that joins the heart later, in one file: one request instead of seventeen that can get lost.
+// Everything that joins the heart later, in one file: one request instead of eighteen that can get lost.
 
 export { createArtery } from './artery.js';
 export { createBrain } from './brain.js';
@@ -13,4 +13,5 @@ export { createPanel } from './panel.js';
 export { createRange } from './range.js';
 export { createRidge } from './ridge.js';
 export { createScanner } from './scanner.js';
+export { createVoice } from './voice.js';
 export { createWorkshop } from './workshop.js';

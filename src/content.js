@@ -23,7 +23,7 @@ export const site = {
   url: 'https://talha-biomedical.netlify.app/',
   title: 'Rana Talha Khalid, biomedical engineer',
   description:
-    'Biomedical engineer from Lahore. Wearable biosensors, cardiac devices, EEG decoding and the open-source tools Pulse and Biosim, told as a film you scroll.',
+    'Biomedical engineer from Lahore. Wearable biosensors, cardiac devices, EEG decoding and the open-source tools Pulse, Biosim and Bolo, told as a film you scroll.',
 };
 
 export const opening = {
@@ -45,6 +45,7 @@ export const narrator = {
   papers: 'What I learn, I write down.',
   pulse: 'Then a different kind of patient came in.',
   biosim: 'And how do you test a listener? With noise.',
+  bolo: 'Then I built one that listens to me.',
   workshop: 'Some things you only learn with your hands.',
   teaching: 'And then I went back, to the other side of the bench.',
   contact: 'That was my signal. Now send me yours.',
@@ -352,6 +353,23 @@ export const biosim = {
   ],
 };
 
+const boloRepository = 'https://github.com/therajpoots/bolo';
+
+export const bolo = {
+  repository: boloRepository,
+  title: 'Bolo',
+  what: 'Offline dictation for Roman Urdu and English',
+  text: [
+    '“Bolo” is Urdu for “speak”. Hold a key, say it in Urdu, in English or in both at once, and let go: the text stands where your cursor is, in any program on Windows. Nothing you say leaves the computer.',
+    'Under the orb stands what Bolo really heard and wrote. A small language model adds the commas or translates, and no number and no “not” may get lost on the way.',
+  ],
+  skills: ['Rust', 'Speech recognition', 'Local language models', 'Vulkan', 'Windows internals'],
+  version: '0.2.1',
+  windows: `${boloRepository}/releases/latest`,
+  install: 'irm https://raw.githubusercontent.com/therajpoots/bolo/main/install.ps1 | iex',
+  terms: 'Free, MIT licence, no account, no telemetry.',
+};
+
 // ---------------------------------------------------------------- the workshop
 
 export const workshop = {
@@ -467,6 +485,7 @@ export const credits = [
       { left: 'Xlectrographer', right: 'Handheld recorder for the electrical signals of the body', note: '2026, not published yet' },
       { left: 'Pulse', right: 'Performance monitor for Windows and Linux, written in Rust', note: '2026, open source', href: pulse.repository },
       { left: 'Biosim', right: 'Python library for realistic body signals and their noise', note: '2026, open source, on PyPI', href: biosim.links[1].href },
+      { left: 'Bolo', right: 'Offline dictation for Roman Urdu and English on Windows, written in Rust', note: '2026, open source', href: bolo.repository },
       { left: 'MedArgue', right: 'Adversarial clinical decision-support system, a panel of AI agents', note: '2025' },
       { left: 'EEG-driven stroke rehabilitation', right: 'A game steered by a single EEG channel through a CNN-Transformer', note: '2025', href: brain[1].link.href },
       { left: 'UPEC', right: 'Multi-modal portable cardiac diagnostics device', note: '2024 to 2025, final-year project', href: heart[1].link.href },
@@ -531,7 +550,7 @@ export const contact = {
 
 export const colophon = [
   'Heart, arteries, brain, hand and airways are built from BodyParts3D, © The Database Center for Life Science licensed under CC Attribution 4.0 International.',
-  'Heart signals: Biosim. Heart sounds: PhysioNet/CinC Challenge 2016, ODC-BY 1.0. The voices at MedArgue are synthetic, Kokoro. Coastlines: Natural Earth. Typefaces: Anybody and Mona Sans.',
+  'Heart signals: Biosim. Heart sounds: PhysioNet/CinC Challenge 2016, ODC-BY 1.0. The voices at MedArgue and Bolo are synthetic, Kokoro. Coastlines: Natural Earth. Typefaces: Anybody and Mona Sans.',
 ];
 
 export const chapters = [
@@ -543,6 +562,7 @@ export const chapters = [
   { id: 'papers', label: 'Papers', nav: true },
   { id: 'pulse', label: 'Pulse', nav: true },
   { id: 'biosim', label: 'Biosim', nav: false },
+  { id: 'bolo', label: 'Bolo', nav: true },
   { id: 'workshop', label: 'Workshop', nav: false },
   { id: 'teaching', label: 'Teaching', nav: false },
   { id: 'credits', label: 'Credits', nav: true },

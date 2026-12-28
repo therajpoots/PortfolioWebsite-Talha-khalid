@@ -63,6 +63,10 @@
   -webkit-line-clamp: 4;
 }
 
+.js .beat[data-cue='bolo'] .beat__card:not(.beat__card--open) .beat__text p {
+  -webkit-line-clamp: 3;
+}
+
 /* The buttons stand in one row that can be pushed sideways. */
 .controls {
   flex-wrap: nowrap;
@@ -372,10 +376,19 @@ html:not(.playing) #rate {
   padding: calc(var(--bar) + 0.6rem) var(--side) 0;
 }
 
-/* What is said at the table stands under it, the strip of UPEC under its device. There the shadow behind
-   the words begins further down. */
-.beat:is([data-cue='upec'], [data-cue='medargue']) .beat__card::before {
+/* What is said at the table stands under it, the strip of UPEC under its device, what Bolo writes under
+   its keyboard. There the shadow behind the words begins further down. */
+.beat:is([data-cue='upec'], [data-cue='medargue'], [data-cue='bolo']) .beat__card::before {
   top: 51svh;
+}
+
+.field {
+  --r: 17px;
+  inset: auto var(--side) 0;
+  width: auto;
+  min-height: 3.9rem;
+  padding: 0.6rem 1rem 0.7rem;
+  font-size: 1rem;
 }
 
 .caption {
@@ -454,7 +467,7 @@ html:not(.playing) #rate {
 /* ------------------------------------------------------------------ without the film */
 
 /* There is no room beside the words, so the stills stay dim behind them. */
-:is(.no-film, html:not(.js)) :is(#heart, #brain, #papers, #pulse, #biosim, #workshop, #teaching, #contact)::before {
+:is(.no-film, html:not(.js)) :is(#heart, #brain, #papers, #pulse, #biosim, #bolo, #workshop, #teaching, #contact)::before {
   opacity: 0.34;
 }
 
@@ -498,7 +511,7 @@ html:not(.playing) #rate {
     margin-bottom: 52svh;
   }
 
-  .beat:is([data-cue='upec'], [data-cue='medargue']) .beat__card::before {
+  .beat:is([data-cue='upec'], [data-cue='medargue'], [data-cue='bolo']) .beat__card::before {
     top: 46svh;
   }
 }

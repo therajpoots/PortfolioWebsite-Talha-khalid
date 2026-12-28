@@ -205,6 +205,24 @@ function showCaption() {
   caption.textContent = turn.says;
 }
 
+/** The text field under Bolo's orb: word by word what it hears, and then what it writes. */
+const field = $('#field');
+const fieldText = $('#field-text');
+const sentenceButtons = $$('[data-sentence]');
+let dictated = '';
+function showDictation(position) {
+  const heard = film.acts.voice?.heard;
+  if (!heard) return;
+  const seen = (ramp(cues.at('bolo', -0.3), cues.at('bolo', 0), position) * (1 - ramp(cues.at('bolo', 1.05), cues.at('bolo', 1.4), position))).toFixed(3);
+  if (field.style.opacity !== seen) field.style.opacity = seen;
+  const now = `${heard.id} ${heard.stage} ${heard.text}`;
+  if (now === dictated) return;
+  dictated = now;
+  field.dataset.stage = heard.stage;
+  fieldText.textContent = heard.text;
+  sentenceButtons.forEach((button) => button.setAttribute('aria-pressed', String(button.dataset.sentence === heard.id)));
+}
+
 /** The three signals of UPEC run while its device is open. */
 let traces = null;
 whenNear('[data-cue="upec"]', async () => {
@@ -224,6 +242,7 @@ function withEveryFrame(position, delta) {
     sound?.follow(position, delta);
     trace(position);
     showCaption();
+    showDictation(position);
   }
   if (calmQuery.matches) return;
   narrator.follow(position);
@@ -622,9 +641,12 @@ function countUp() {
   });
 }
 
-async function refreshPulse() {
-  const { pulse: version } = await liveNumbers();
-  if (version) $('[data-pulse-version]').textContent = version;
+/** The newest versions of Pulse and Bolo. */
+async function refreshVersions() {
+  const numbers = await liveNumbers();
+  ['pulse', 'bolo'].forEach((name) => {
+    if (numbers[name]) $(`[data-${name}-version]`).textContent = numbers[name];
+  });
 }
 
 const numbersReady = new Promise((resolve) => {
@@ -635,7 +657,8 @@ new IntersectionObserver(([entry], observer) => {
   observer.disconnect();
   numbersReady.then(countUp);
 }, { threshold: 0.6 }).observe($('.numbers'));
-whenNear('#pulse', refreshPulse);
+whenNear('#pulse', refreshVersions);
+whenNear('#bolo', refreshVersions);
 
 // ------------------------------------------------------------------ the film
 
@@ -694,6 +717,7 @@ async function startFilm() {
   pressOne(document, 'data-grip', (grip) => film.tell('brain', 'grip', grip));
   pressOne(document, 'data-signal', (name) => film.tell('ridge', 'show', name));
   pressOne(document, 'data-noise', (name) => film.tell('ridge', 'spoil', name));
+  pressOne(document, 'data-sentence', (id) => film.tell('voice', 'speak', id));
   $$('[data-wish]').forEach((button) => {
     button.addEventListener('click', () => film.tell(...button.dataset.wish.split(' ')));
   });

@@ -10,7 +10,7 @@
 // 2. It looks for papers that are not in src/papers.json yet: on the profile, and in Crossref under
 //    the ORCID iD. A paper is only added if Crossref knows it as published and lists the author.
 //    Preprints and manuscripts under review are therefore never added.
-// 3. It notes the newest version of Pulse, so that the page does not have to ask for it.
+// 3. It notes the newest versions of Pulse and Bolo, so that the page does not have to ask for them.
 
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
@@ -26,7 +26,7 @@ const numbersFile = path.join(root, 'src', 'scholar.json');
 const numbersOnly = process.argv.includes('--numbers-only');
 const output = process.argv.slice(2).find((word) => !word.startsWith('--'));
 const REPOSITORY = 'https://raw.githubusercontent.com/therajpoots/PortfolioWebsite-Talha-khalid';
-const PULSE = 'https://github.com/therajpoots/pulse-system-monitor/releases/latest';
+const PROGRAMS = { pulse: 'pulse-system-monitor', bolo: 'bolo' };
 
 const pause = (milliseconds) => new Promise((resolve) => {
   setTimeout(resolve, milliseconds);
@@ -176,9 +176,10 @@ function moveOn(before, counted) {
   };
 }
 
-/** The newest version of Pulse, read from the address to which its download page leads. */
-async function readPulse() {
-  const { headers } = await fetch(PULSE, { redirect: 'manual', signal: AbortSignal.timeout(30000) });
+/** The newest version of a program, read from the address to which its download page leads. */
+async function readVersion(repository) {
+  const address = `https://github.com/therajpoots/${repository}/releases/latest`;
+  const { headers } = await fetch(address, { redirect: 'manual', signal: AbortSignal.timeout(30000) });
   return /\/tag\/v?(\d+(?:\.\d+)+)$/.exec(headers.get('location') ?? '')?.[1];
 }
 
@@ -221,7 +222,9 @@ if (scholar) {
 } else {
   numbers = { ...moveOn(before, counted), updated: now };
 }
-numbers.pulse = await readPulse().catch(() => null) ?? before.pulse;
+for (const [name, repository] of Object.entries(PROGRAMS)) {
+  numbers[name] = await readVersion(repository).catch(() => null) ?? before[name];
+}
 if (output) {
   await mkdir(output, { recursive: true });
   await writeFile(path.join(output, 'scholar.json'), `${JSON.stringify(numbers, null, 2)}\n`);
