@@ -374,6 +374,39 @@ function biosimAct() {
             </div>`, skills(biosim.skills), html`<p class="actions">${biosim.links.map(textLink)}</p>`)}
         </div>
       </div>
+      ${line('fiduwave')}
+    </section>`;
+}
+
+function fiduwaveAct() {
+  return html`
+    <section class="act" id="fiduwave" data-grade="fiduwave" aria-labelledby="fiduwave-title">
+      <div class="beat" data-cue="fiduwave" style="--length: 1.8">
+        <div class="beat__card fw-panel">
+          <div class="fw-story">
+            <p class="fw-label">Biomedical engineering · Rust · MIT</p>
+            <h2 class="act__title" id="fiduwave-title">Fiduwave</h2>
+            <p class="fw-copy">If I change the filter, does the result still hold? I built Fiduwave to repeat an analysis with different settings and show how much the answer changes.</p>
+            <p class="fw-detail">An offline desktop workspace for brain waves, muscle activity, heart and lung sounds, and more. Connect 312 processing blocks or start from 59 ready-made pipelines.</p>
+            <p class="actions">
+              <a class="button" href="https://therajpoots.github.io/Fiduwave/" ${external}>Explore Fiduwave</a>
+              <a class="link" href="https://therajpoots.github.io/Fiduwave/tutorials/" ${external}>97 tutorials</a>
+            </p>
+            <p class="fw-links">
+              <a class="link" href="https://github.com/therajpoots/Fiduwave" ${external}>GitHub</a>
+              <a class="link" href="https://github.com/therajpoots/Fiduwave/releases/latest" ${external}>Windows x64 download</a>
+            </p>
+          </div>
+          <figure class="fw-screen">
+            <video controls muted playsinline preload="none" width="1920" height="1080"
+              poster="/media/fiduwave.webp" aria-label="Fiduwave demo: EEG, muscle activity, blood pressure, sleep and robustness checks">
+              <source src="/media/fiduwave.mp4" type="video/mp4">
+              <a href="/media/fiduwave.mp4">Watch the Fiduwave demo</a>
+            </video>
+            <figcaption>Inside the workspace <span>00:22 · Silent demo</span></figcaption>
+          </figure>
+        </div>
+      </div>
       ${line('bolo')}
     </section>`;
 }
@@ -622,6 +655,7 @@ export function renderPage() {
       ${papersAct()}
       ${pulseAct()}
       ${biosimAct()}
+      ${fiduwaveAct()}
       ${boloAct()}
       ${workshopAct()}
       ${teachingAct()}

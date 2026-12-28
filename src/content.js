@@ -45,6 +45,7 @@ export const narrator = {
   papers: 'What I learn, I write down.',
   pulse: 'Then a different kind of patient came in.',
   biosim: 'And how do you test a listener? With noise.',
+  fiduwave: 'Making the signal is one thing. Knowing whether to trust it is another.',
   bolo: 'Then I built one that listens to me.',
   workshop: 'Some things you only learn with your hands.',
   teaching: 'And then I went back, to the other side of the bench.',
@@ -482,6 +483,7 @@ export const credits = [
   {
     title: 'Projects',
     rows: [
+      { left: 'Fiduwave', right: 'Offline biomedical signal analysis and robustness checks in Rust', note: '2026, MIT', href: 'https://therajpoots.github.io/Fiduwave/' },
       { left: 'Xlectrographer', right: 'Handheld recorder for the electrical signals of the body', note: '2026, not published yet' },
       { left: 'Pulse', right: 'Performance monitor for Windows and Linux, written in Rust', note: '2026, open source', href: pulse.repository },
       { left: 'Biosim', right: 'Python library for realistic body signals and their noise', note: '2026, open source, on PyPI', href: biosim.links[1].href },
@@ -562,6 +564,7 @@ export const chapters = [
   { id: 'papers', label: 'Papers', nav: true },
   { id: 'pulse', label: 'Pulse', nav: true },
   { id: 'biosim', label: 'Biosim', nav: false },
+  { id: 'fiduwave', label: 'Fiduwave', nav: true },
   { id: 'bolo', label: 'Bolo', nav: true },
   { id: 'workshop', label: 'Workshop', nav: false },
   { id: 'teaching', label: 'Teaching', nav: false },
