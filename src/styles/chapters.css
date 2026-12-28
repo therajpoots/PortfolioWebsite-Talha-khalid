@@ -583,6 +583,13 @@
     height: 100%;
   }
 
+  /* Clear of the words on one side and of the player on the other. */
+  .table > .field {
+    left: 4vw;
+    right: calc(var(--margin) + 6.4rem);
+    width: min(100% - 4vw - var(--margin) - 6.4rem, 29rem);
+  }
+
   /* A photograph in the corner, next to the model of the same thing. */
   .table--corner {
     position: absolute;

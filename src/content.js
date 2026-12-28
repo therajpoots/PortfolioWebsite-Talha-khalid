@@ -364,7 +364,7 @@ export const bolo = {
     'Under the orb stands what Bolo really heard and wrote. A small language model adds the commas or translates, and no number and no “not” may get lost on the way.',
   ],
   skills: ['Rust', 'Speech recognition', 'Local language models', 'Vulkan', 'Windows internals'],
-  version: '0.2.1',
+  version: '0.2.2',
   windows: `${boloRepository}/releases/latest`,
   install: 'irm https://raw.githubusercontent.com/therajpoots/bolo/main/install.ps1 | iex',
   terms: 'Free, MIT licence, no account, no telemetry.',

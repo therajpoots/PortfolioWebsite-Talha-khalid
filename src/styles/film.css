@@ -676,7 +676,7 @@ img[data-lost] {
 
 @media (min-width: 900px) and (min-height: 520px) {
   .bar {
-    gap: 1.6rem;
+    gap: clamp(1rem, 8vw - 3.4rem, 1.6rem);
   }
 
   .bar__name {
@@ -686,7 +686,8 @@ img[data-lost] {
 
   .bar__nav {
     display: flex;
-    gap: 1.7rem;
+    /* Eight chapters, a name and a button need about 1000 pixels. */
+    gap: clamp(0.9rem, 12vw - 5.9rem, 1.7rem);
   }
 
   .bar__nav a {
