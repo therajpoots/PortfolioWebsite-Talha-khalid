@@ -5,42 +5,69 @@
 @import './credits.css';
 @import './phone.css' (max-width: 899px), (max-height: 519px);
 
-/* A real, on-demand screen recording between the Biosim and Bolo scenes. */
-[data-grade='fiduwave'] { --grade: #92caff; }
-#fiduwave .beat { background: radial-gradient(ellipse at 78% 50%, #142c42, #080e16 58%, #060507 94%); }
+
+/* Fiduwave is composed as a widescreen shot with a lower-third caption. */
+[data-grade='fiduwave'] { --grade: #ffc28c; }
 #fiduwave .fw-panel {
-  display: grid;
-  grid-template-columns: minmax(0, 0.86fr) minmax(0, 1.24fr);
-  width: 100%;
-  align-items: center;
-  gap: clamp(1.5rem, 4vw, 6rem);
-  padding: calc(var(--bar) + 1.5rem) max(var(--side), 6vw) 5.5rem var(--side);
+  width: 100%; justify-content: space-between; padding: calc(var(--bar) + 4svh) max(var(--side), 7vw) max(9svh, 4.5rem) var(--side);
 }
 #fiduwave .fw-panel::before { display: none; }
-.fw-story { display: grid; gap: clamp(0.8rem, 2svh, 1.35rem); }
-.fw-label, .fw-screen figcaption { font-size: 0.77rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--grade); }
-.fw-copy { color: var(--ivory); line-height: 1.48; max-width: 40ch; font-size: clamp(1rem, 1.3vw, 1.4rem); }
-.fw-detail { color: var(--ivory-text); line-height: 1.55; font-size: 0.97rem; max-width: 48ch; }
-.fw-screen { min-width: 0; margin: 0; }
-.fw-screen video { display: block; width: 100%; height: auto; border-radius: 1rem; border: 1px solid #ffffff30; box-shadow: 0 1.4rem 4rem #0006; background: #10141c; }
-.fw-screen figcaption, .fw-links { display: flex; flex-wrap: wrap; gap: 0.5rem 1.2rem; }
-.fw-screen figcaption { justify-content: space-between; margin-top: 1rem; font-size: 0.7rem; }
-.fw-screen figcaption span { color: var(--ivory-text); }
-.fw-links { font-size: 0.92rem; }
-#fiduwave .actions { gap: 1rem; flex-wrap: wrap; }
-@media (max-width: 899px) {
-  #fiduwave .fw-panel { grid-template-columns: minmax(0,1fr); align-content: center; padding: calc(var(--bar) + 0.6rem) var(--side) 4.8rem; gap: 1.25rem; }
-  .fw-screen { grid-row: 1; width: min(100%, 55svh); justify-self: center; }
-  .fw-detail, .fw-screen figcaption { display: none; }
-  #fiduwave .fw-label { font-size: 0.68rem; }
-  .fw-story { gap: 0.7rem; justify-self: center; }
-}
+.fw-mast, .fw-tools, .fw-links, .fw-stops { display: flex; align-items: center; }
+.fw-mast { gap: 1.25rem; }
+.fw-mast h2 { font: 350 clamp(1.5rem, 2.5vw, 3rem)/1 var(--title); font-stretch: 135%; color: var(--ivory); }
+.fw-mast span, .fw-note span { font: 500 0.72rem/1.3 var(--text); letter-spacing: 0.15em; text-transform: uppercase; }
+.fw-mast span { border-left: 1px solid #fff4; padding-left: 1.25rem; }
+.fw-mast .link { margin-left:auto; font-size: 0.95rem; }
+.fw-caption { display: grid; grid-template-columns: 1fr auto; gap: 3vw; align-items: end; }
+.fw-notes { display: grid; gap: 1.2rem; }
+.fw-ready .fw-note { grid-area: 1 / 1; align-self: end; }
+.fw-ready .fw-note:not(.is-current) { visibility: hidden; }
+.fw-note span { display: block; color: var(--grade); margin-bottom: 0.55rem; }
+.fw-note h3 { font: 380 clamp(1.35rem, 2.18vw, 2.6rem)/1.14 var(--title); font-stretch: 113%; color: var(--ivory); margin-bottom: 0.55rem; text-wrap: balance; }
+#fiduwave .fw-note p { max-width: 61ch; font-size: clamp(0.91rem, 1.18vw, 1.17rem); line-height: 1.4; color: #d4c9c3; }
+.fw-console { width: 20rem; }
+.fw-tools, .fw-links { justify-content: space-between; }
+.fw-tools button { border: 1px solid #ffffff52; border-radius: 2rem; color: var(--ivory); font-size: 0.92rem; padding: 0.62rem 1rem; width: 48%; }
+.fw-tools #fw-replay { background: var(--ivory); color: #17110e; font-weight: 600; }
+.fw-tools #fw-replay::before { content: '▶'; margin-right: 0.5rem; font-size: 0.75em; }
+.fw-tools #fw-test:hover, .fw-tools #fw-test[aria-pressed=true] { color: var(--grade); border-color: currentColor; }
+.fw-stops { gap: 0.35rem; }
+.fw-stops button { flex: 1; padding: 0.9rem 0; }
+.fw-stops i { display: block; height: 3px; border-radius: 4px; background: linear-gradient(90deg, var(--grade) var(--progress,0%), #ffffff35 0); }
+.fw-stops button:hover i { background: white; }
+.fw-links a { color: #d7cac3; font-size: 0.81rem; text-underline-offset: 0.25em; text-decoration-color: #fff4; }
+.fw-links a:hover { color: white; }
+.fw-fallback { width: min(100%, 47rem); margin-block: 1.25rem; }
+.fw-ready .fw-fallback, html:not(.fw-ready) .fw-tools, html:not(.fw-ready) .fw-stops { display: none; }
+html:not(.fw-ready) #fiduwave .fw-panel { position: relative; justify-content: center; }
 @media (min-width: 900px) and (max-width: 1120px) {
   .bar .bar__nav { gap: 0.8rem; }
   .bar .bar__nav a { font-size: 0.91rem; }
 }
-@media (max-height: 650px) {
-  .fw-detail, .fw-screen figcaption { display: none; }
-  #fiduwave .fw-panel { position: relative; }
-  #fiduwave .beat { min-height: 0; }
+@media (max-width: 899px) and (orientation: portrait) {
+  #fiduwave .fw-panel { padding: calc(var(--bar) + 1.6svh) var(--side) max(5svh,2.25rem); }
+  .fw-mast span { display: none; }
+  .fw-mast .link { font-size: 0.81rem; }
+  .fw-caption { grid-template-columns: 1fr; gap: 2.1svh; }
+  .fw-note h3 { font-size: clamp(1.18rem, 2.75svh, 1.65rem); }
+  #fiduwave .fw-note p { font-size: 0.91rem; line-height: 1.36; }
+  .fw-console { width: 100%; }
+  .fw-tools button { font-size: 0.86rem; }
+  .fw-links a { font-size: 0.76rem; }
+}
+@media (max-height: 660px) and (orientation: landscape) {
+  #fiduwave .fw-panel { padding-block: 3.8rem 2.2rem; }
+  .fw-console { width: 16rem; }
+  .fw-mast span, .fw-note span { display: none; }
+  .fw-mast h2 { font-size: 1.25rem; }
+  #fiduwave .fw-note p, .fw-tools button, .fw-links a { font-size: 0.74rem; }
+  .fw-tools button { padding: 0.4rem; }
+  .fw-note h3 { font-size: 1.06rem; }
+  .fw-stops button { padding: 0.65rem 0; }
+}
+
+.fw-tools #fw-replay.fw-running::before { content: '■'; }
+@media (max-width: 420px) {
+  .fw-tools button { padding-inline: 0.6rem; }
+  .fw-links a { font-size: 0.7rem; }
 }

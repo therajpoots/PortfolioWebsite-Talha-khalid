@@ -15,3 +15,5 @@ export { createRidge } from './ridge.js';
 export { createScanner } from './scanner.js';
 export { createVoice } from './voice.js';
 export { createWorkshop } from './workshop.js';
+
+export { createFiduwave } from './fiduwave.js';

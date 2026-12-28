@@ -379,32 +379,45 @@ function biosimAct() {
 }
 
 function fiduwaveAct() {
+  const shots = [
+    ['Recording', 'What changes when you open your eyes?', 'One person. Two EEG recordings. Follow the highlighted trace from the back of the head.'],
+    ['Workspace', 'I built Fiduwave to follow a signal.', 'I open the recording, choose electrode Oz and connect it to a spectrum block. The pipeline keeps every setting.'],
+    ['Spectrum', 'One rhythm rises above the rest.', 'With eyes closed, the strongest peak sits at 10 Hz. Each ridge is a four-second window. The bright front edge shows the average on a log scale.'],
+    ['Comparison', 'The peak almost disappears.', 'I run the same pipeline with eyes open. At 10 Hz, power is about 72 times lower in this recording. Same electrode, same scale.'],
+  ];
   return html`
-    <section class="act" id="fiduwave" data-grade="fiduwave" aria-labelledby="fiduwave-title">
-      <div class="beat" data-cue="fiduwave" style="--length: 1.8">
+    <section id="fiduwave" class="act" data-grade="fiduwave" aria-label="Fiduwave, offline signal analysis">
+      <div class="beat" data-cue="fiduwave" style="--length: 5.3">
         <div class="beat__card fw-panel">
-          <div class="fw-story">
-            <p class="fw-label">Biomedical engineering · Rust · MIT</p>
-            <h2 class="act__title" id="fiduwave-title">Fiduwave</h2>
-            <p class="fw-copy">If I change the filter, does the result still hold? I built Fiduwave to repeat an analysis with different settings and show how much the answer changes.</p>
-            <p class="fw-detail">An offline desktop workspace for brain waves, muscle activity, heart and lung sounds, and more. Connect 312 processing blocks or start from 59 ready-made pipelines.</p>
-            <p class="actions">
-              <a class="button" href="https://therajpoots.github.io/Fiduwave/" ${external}>Explore Fiduwave</a>
-              <a class="link" href="https://therajpoots.github.io/Fiduwave/tutorials/" ${external}>97 tutorials</a>
-            </p>
-            <p class="fw-links">
-              <a class="link" href="https://github.com/therajpoots/Fiduwave" ${external}>GitHub</a>
-              <a class="link" href="https://github.com/therajpoots/Fiduwave/releases/latest" ${external}>Windows x64 download</a>
-            </p>
+          <div class="fw-mast">
+            <h2>Fiduwave</h2>
+            <span>Offline signal analysis</span>
+            <a class="link" ${external} href="https://therajpoots.github.io/Fiduwave/">Explore the app</a>
           </div>
-          <figure class="fw-screen">
-            <video controls muted playsinline preload="none" width="1920" height="1080"
-              poster="/media/fiduwave.webp" aria-label="Fiduwave demo: EEG, muscle activity, blood pressure, sleep and robustness checks">
-              <source src="/media/fiduwave.mp4" type="video/mp4">
-              <a href="/media/fiduwave.mp4">Watch the Fiduwave demo</a>
-            </video>
-            <figcaption>Inside the workspace <span>00:22 · Silent demo</span></figcaption>
+          <figure class="fw-fallback">
+            <video controls muted playsinline preload="none" width="1920" height="1080" poster="/media/fiduwave.webp"
+              aria-label="Fiduwave workspace, a silent demo" src="/media/fiduwave.mp4"></video>
           </figure>
+          <div class="fw-caption">
+            <div class="fw-notes" aria-live="polite">
+              ${shots.map(([label,title,copy],i) => html`<div class="fw-note"><span>0${i+1} / ${label}</span><h3>${title}</h3><p>${copy}</p></div>`)}
+            </div>
+            <div class="fw-console">
+              <div class="fw-tools" data-needs-film>
+                <button type="button" id="fw-replay">Play story</button>
+                <button type="button" id="fw-test" aria-pressed="false">Open eyes</button>
+              </div>
+              <div class="fw-stops" data-needs-film role="group" aria-label="Jump to a scene">
+                ${shots.map(([label], i) => html`<button type="button" data-fw-step="${i}" aria-label="${label}" title="${label}"><i></i></button>`)}
+              </div>
+              <div class="fw-links">
+                <a href="https://therajpoots.github.io/Fiduwave/tutorials/" ${external}>97 tutorials</a>
+                <a href="https://github.com/therajpoots/Fiduwave" ${external}>GitHub</a>
+                <a href="https://github.com/therajpoots/Fiduwave/releases/latest" ${external}>Windows</a>
+                <a href="https://doi.org/10.13026/C28G6P" ${external} title="Schalk, PhysioNet EEG Motor Movement/Imagery, subject 1, runs 1 and 2. ODC-BY 1.0">EEG data</a>
+              </div>
+            </div>
+          </div>
         </div>
       </div>
       ${line('bolo')}

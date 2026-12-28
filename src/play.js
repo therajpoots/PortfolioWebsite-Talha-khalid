@@ -70,7 +70,7 @@ export class Player {
         return {
           cue,
           kind: 'beat',
-          seconds: 1.2 + reading(element.querySelector('.beat__card')),
+          seconds: cue === 'fiduwave' ? 24 : 1.2 + reading(element.querySelector('.beat__card')),
           spoken: lasts ? Number(lasts.dataset.lasts) : 0,
         };
       }
@@ -118,6 +118,10 @@ export class Player {
           const place = (k) => cues.top(cue) + (k / steps.length) * cues.span(cue);
           stay(place(i), place(i + 1), time);
         });
+      } else if (cue === 'fiduwave') {
+        for (let i = 0; i < 4; i++) {
+          stay(cues.at(cue, i / 4), cues.at(cue, (i + 1) / 4), seconds / 4);
+        }
       } else if (cue === 'contact') {
         glide(cues.at(cue, 0));
         this.rests.push({ at: marks.at(-1).at, y: marks.at(-1).y });

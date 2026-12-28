@@ -239,6 +239,7 @@ function trace(position) {
 function withEveryFrame(position, delta) {
   // The very first picture is drawn before the film is handed over.
   if (film) {
+    followFiduwave(position);
     sound?.follow(position, delta);
     trace(position);
     showCaption();
@@ -407,6 +408,80 @@ const lights = dimTheLights({
   },
 });
 
+// A local replay uses the same playhead as the film and stops on the comparison.
+const fwReplay = $('#fw-replay');
+const fwTest = $('#fw-test');
+const fwSteps = $$('[data-fw-step]');
+const fwNotes = $$('.fw-note');
+let fwStep = -1;
+let fwPlaying = false;
+let fwOpen = false;
+let fwSeen = false;
+function setEyes(open) {
+  fwOpen = open;
+  fwTest.setAttribute('aria-pressed', String(open));
+  fwTest.textContent = open ? 'Close eyes' : 'Open eyes';
+  film?.tell('fiduwave', 'setEyes', open);
+  fwNotes[3].querySelector('h3').textContent = open ? 'The peak almost disappears.' : 'The peak returns.';
+  fwNotes[3].querySelector('p').textContent = open
+    ? 'I run the same pipeline with eyes open. At 10 Hz, power is about 72 times lower in this recording. Same electrode, same scale.'
+    : 'Back to the first recording. The 10 Hz peak stands out again. Compare the two runs without changing the scale.';
+}
+function followFiduwave(position) {
+  if (!film?.acts.fiduwave) return;
+  const fraction = (position - cues.top('fiduwave')) / cues.span('fiduwave');
+  if (fwPlaying && (fraction >= 0.95 || window.scrollY >= cues.at('fiduwave', 0.96) || (calmQuery.matches && player.clock >= player.moment(cues.at('fiduwave', 0.95))))) {
+    player.pause();
+  }
+  const step = Math.min(3, Math.floor(clamp(fraction) * 4));
+  if (fraction >= -0.15 && fraction <= 1.15) {
+    const fill = Math.round(clamp(fraction) * 400);
+    if (fwReplay.dataset.fill !== String(fill)) {
+      fwReplay.dataset.fill = String(fill);
+      fwSteps.forEach((button, i) => button.style.setProperty('--progress', `${clamp(fill - 100*i, 0, 100)}%`));
+    }
+  }
+  if (step === fwStep) return;
+  fwStep = step;
+  if (fraction >= 0.1) fwSeen = true;
+  if (step < 3 && fwOpen) setEyes(false);
+  if (step === 3) setEyes(true);
+  fwNotes.forEach((note, i) => note.classList.toggle('is-current', step === i));
+  fwSteps.forEach((button, i) => button.setAttribute('aria-current', String(step === i)));
+  if (!fwPlaying) fwReplay.textContent = fwSeen ? 'Replay story' : 'Play story';
+}
+window.addEventListener('fiduwave-ready', () => {
+  root.classList.add('fw-ready');
+  remeasure();
+  followFiduwave(window.scrollY);
+});
+function seekStory(fraction) {
+  player.pause();
+  const position = cues.at('fiduwave', fraction);
+  window.scrollTo({ top: position, behavior: 'instant' });
+  film?.cut(position);
+  followFiduwave(position);
+}
+fwSteps.forEach((button, i) => button.addEventListener('click', () => seekStory((i + 0.5) / 4)));
+fwTest.addEventListener('click', () => {
+  const target = !fwOpen;
+  seekStory(0.9);
+  setEyes(target);
+});
+fwReplay.addEventListener('click', () => {
+  if (fwPlaying) {
+    player.pause();
+    return;
+  }
+  setEyes(false);
+  seekStory(0.02);
+  fwPlaying = true;
+  fwSeen = true;
+  fwReplay.textContent = 'Stop story';
+  fwReplay.classList.add('fw-running');
+  player.play();
+});
+
 const ring = $('#play');
 const rate = $('#rate');
 const left = $('#left');
@@ -417,6 +492,11 @@ function showTime(position) {
 }
 
 function showPlayer() {
+  if (fwPlaying && !player.playing) {
+    fwPlaying = false;
+    fwReplay.textContent = 'Replay story';
+    fwReplay.classList.remove('fw-running');
+  }
   const plays = player.playing && !player.stopping;
   const label = plays ? 'Pause the film' : 'Play the film';
   root.classList.toggle('playing', plays);

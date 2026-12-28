@@ -21,7 +21,7 @@ import { applyOrbit, clamp, mix } from './track.js';
 const MAX_PIXELS = 3.4e6;
 
 // In the order in which they are drawn: a later act covers an earlier one.
-const ORDER = ['brain', 'heart', 'artery', 'panel', 'globe', 'range', 'machine', 'ridge', 'voice', 'workshop', 'helix'];
+const ORDER = ['brain', 'heart', 'artery', 'panel', 'globe', 'range', 'machine', 'ridge', 'fiduwave', 'voice', 'workshop', 'helix'];
 
 export async function createFilm({ canvas, stripCanvas, cues, papers, stops, bench, onTick, onLead, onReady, onCut, onFrame, calm }) {
   const small = window.matchMedia('(max-width: 899px), (max-height: 519px)').matches; // as in phone.css
@@ -375,6 +375,7 @@ export async function createFilm({ canvas, stripCanvas, cues, papers, stops, ben
     await renderer.compileAsync(act.scene, act.camera ?? camera);
     await warm(act.scene);
     acts[name] = act;
+    if (name === 'fiduwave') window.dispatchEvent(new Event('fiduwave-ready'));
     plan();
     schedule();
     return act;
@@ -401,6 +402,7 @@ export async function createFilm({ canvas, stripCanvas, cues, papers, stops, ben
     { cue: 'pulse', load: (kit) => open('machine', () => kit.createMachine({ stops, light })) },
     { cue: 'tour', load: (kit) => open('globe', () => kit.createGlobe({ light })) },
     { cue: 'biosim', load: (kit) => open('ridge', () => kit.createRidge({ light })) },
+    { cue: 'fiduwave', load: (kit) => open('fiduwave', () => kit.createFiduwave({ light })) },
     { cue: 'bolo', load: (kit) => open('voice', () => kit.createVoice({ light })) },
     { cue: 'workshop', load: (kit) => open('workshop', () => kit.createWorkshop({ items: bench, light })) },
     { cue: 'teaching', load: (kit) => open('helix', () => kit.createHelix({ light })) },
