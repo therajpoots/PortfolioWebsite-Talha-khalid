@@ -1,0 +1,119 @@
+{
+  "updated": "2027-01-02T09:09:03.346Z",
+  "scholar": "2027-01-02T09:09:03.346Z",
+  "profile": "5fxhlsQAAAAJ",
+  "citations": 183,
+  "h": 6,
+  "i10": 5,
+  "years": {
+    "2025": 18,
+    "2026": 157
+  },
+  "cited": {
+    "10.1016/j.jsamd.2025.100889": 39,
+    "10.1016/j.nanoen.2025.111296": 50,
+    "10.3390/materproc2025023005": 3,
+    "10.1016/j.jsamd.2025.101030": 23,
+    "10.1016/j.cej.2025.170117": 40,
+    "10.3390/gels12050447": 0,
+    "10.1002/smll.74020": 7,
+    "10.1016/j.pmatsci.2026.101769": 18,
+    "10.1002/admt.71182": 3,
+    "10.1002/smmd.70053": 0,
+    "10.2991/978-94-6239-903-7_16": 0,
+    "10.1109/ai2ml72084.2026.11845016": 0,
+    "10.1002/adma.76236": 0
+  },
+  "list": [
+    {
+      "title": "Advances in polyvinylidene fluoride (PVDF) for self-powered wearable physiological monitoring and energy harvesting applications",
+      "cited": 50
+    },
+    {
+      "title": "Next-generation wearable ECG systems: Soft materials, AI integration, and personalized healthcare applications",
+      "cited": 40
+    },
+    {
+      "title": "Hybrid sensor integration in wearable devices for improved cardiovascular health monitoring",
+      "cited": 39
+    },
+    {
+      "title": "Electrospun nanofibers for wearable cardiovascular health monitoring",
+      "cited": 23
+    },
+    {
+      "title": "Emerging trends in conductive PVA hydrogels for wearable personalised health monitoring",
+      "cited": 18
+    },
+    {
+      "title": "MXene‐Based Piezoelectric and Triboelectric Energy Harvesters for Personalized Monitoring and Therapeutics",
+      "cited": 7
+    },
+    {
+      "title": "Chemistry‑Driven Engineering of PEDOT: PSS Hydrogels for Next‑Generation Bioelectronic Interfaces",
+      "cited": 3
+    },
+    {
+      "title": "A Semi-Automated Framework for Standardized Vertebral Measurement with Enhanced Reproducibility in Lumbar Spine MRI Analysis",
+      "cited": 3
+    },
+    {
+      "title": "IoT-Enabled Indoor Air Quality Monitoring and Active Mitigation System with Edge AI and Quantum-Enhanced Multi-Zone Optimization",
+      "cited": 0
+    },
+    {
+      "title": "Model Context Protocol-Server Framework for Transparent Breast Cancer Diagnostics and Automated Reporting",
+      "cited": 0
+    },
+    {
+      "title": "Next‐Generation Brain Health Monitoring Enabled by Integrated Wearable AI Infrastructure",
+      "cited": 0
+    },
+    {
+      "title": "Advancements in Ultrasound Gel Pad Technologies: Enhancing Diagnostic Precision, Procedural Efficiency, and Therapeutic Applications",
+      "cited": 0
+    },
+    {
+      "title": "Advanced Liquid Metal‐Hydrogel Bioelectronics for Next‐Generation Soft and Wearable Devices",
+      "cited": 0
+    }
+  ],
+  "base": {
+    "citations": 183,
+    "h": 6,
+    "i10": 5,
+    "cited": {
+      "10.1016/j.jsamd.2025.100889": 39,
+      "10.1016/j.nanoen.2025.111296": 50,
+      "10.3390/materproc2025023005": 3,
+      "10.1016/j.jsamd.2025.101030": 23,
+      "10.1016/j.cej.2025.170117": 40,
+      "10.3390/gels12050447": 0,
+      "10.1002/smll.74020": 7,
+      "10.1016/j.pmatsci.2026.101769": 18,
+      "10.1002/admt.71182": 3,
+      "10.1002/smmd.70053": 0,
+      "10.2991/978-94-6239-903-7_16": 0,
+      "10.1109/ai2ml72084.2026.11845016": 0,
+      "10.1002/adma.76236": 0
+    },
+    "counted": {
+      "10.3390/materproc2025023005": 1,
+      "10.1016/j.cej.2025.159478": 29,
+      "10.1016/j.jsamd.2025.100889": 24,
+      "10.3390/gels12050447": 0,
+      "10.1016/j.jsamd.2025.101030": 12,
+      "10.1016/j.cej.2025.170117": 31,
+      "10.1002/admt.71182": 4,
+      "10.2991/978-94-6239-903-7_16": 0,
+      "10.1109/ai2ml72084.2026.11845016": 0,
+      "10.1002/adma.76236": 0,
+      "10.1016/j.nanoen.2025.111296": 51,
+      "10.1016/j.pmatsci.2026.101769": 18,
+      "10.1002/smmd.70053": 1,
+      "10.1002/smll.74020": 7
+    }
+  },
+  "pulse": "0.16.0",
+  "bolo": "0.6.1"
+}
